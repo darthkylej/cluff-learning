@@ -34,7 +34,8 @@
      POST   /spelling/words/bulk
      PATCH  /spelling/words/:id
      DELETE /spelling/words/:id
-     POST   /spelling/scores/bulk
+     GET    /spelling/round                         (12 words, picked for you)
+     POST   /spelling/results
 
      POST   /essays/assignments
      GET    /essays/assignments
@@ -42,20 +43,25 @@
      DELETE /essays/assignments/:id
      GET    /essays/assignments/:id/essay
      PUT    /essays/assignments/:id/essay/draft
-     POST   /essays/assignments/:id/essay/grade
-     PUT    /essays/assignments/:id/essay/practice
-     POST   /essays/assignments/:id/essay/coaching/check
+     POST   /essays/assignments/:id/essay/submit    (draft → revising)
+     POST   /essays/assignments/:id/essay/word      (fix one marked word)
+     POST   /essays/assignments/:id/essay/final     (revising → graded, published)
+     PUT    /essays/assignments/:id/essay/picture
      GET    /essays/assignments/:id/essay/:studentId/results
 
+     GET    /spanish/missions
      POST   /spanish/session
      POST   /spanish/session/:id/turn
+     POST   /spanish/session/:id/say
      POST   /spanish/session/:id/end
      GET    /spanish/profile
      PATCH  /spanish/profile
      GET    /spanish/reports/:studentId
      PATCH  /spanish/settings/:studentId
 
-     POST   /activity/beat
+     Family life — goals, trail, votes, newspaper, game saves,
+     math memory, and POST /activity/beat: see server/family.js
+
      GET    /parents/overview
      GET    /parents/students/:id
 
@@ -85,6 +91,10 @@
    parent/teacher-or-student fork rather than a dead end.
 ============================================================ */
 
+import { createFamily } from './server/family.js';
+import { appears, cleanMisspellings, publicWords, replaceWord, sameSpelling, settleEdited } from './server/essay-core.js';
+import { MISSIONS } from './data/missions.js';
+
 const ALLOWED_ORIGINS = [
   'https://darthkylej.github.io',
   'http://localhost:8788',
@@ -94,7 +104,7 @@ const ALLOWED_ORIGINS = [
 
 const OTP_TTL_MS      = 10 * 60 * 1000;        // 10 minutes
 const OTP_MAX_ATTEMPTS = 5;
-const SESSION_TTL_MS  = 30 * 24 * 60 * 60 * 1000; // 30 days
+const SESSION_TTL_MS  = 90 * 24 * 60 * 60 * 1000; // 90 days
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -997,7 +1007,7 @@ async function requireAdminSession(request, env) {
 async function handleGetSpellingWords(request, env) {
   return withUser(request, env, async (session) => {
     const r = await query(env,
-      `SELECT w.id, w.word, w.sentence, COALESCE(s.score, 0) AS score
+      `SELECT w.id, w.word, w.sentence, w.level, COALESCE(s.score, 0) AS score
          FROM spelling_words w
          LEFT JOIN spelling_word_scores s ON s.word_id = w.id AND s.user_id = $1
         ORDER BY w.word`,
@@ -1078,37 +1088,6 @@ async function handleDeleteSpellingWord(request, env, id) {
   if (gate.error) return gate.error;
   await query(env, `DELETE FROM spelling_words WHERE id = $1`, [id]);
   return json(request, { ok: true });
-}
-
-async function handleBulkScores(request, env) {
-  return withUser(request, env, async (session) => {
-    const { deltas } = await request.json();
-    if (!Array.isArray(deltas) || !deltas.length) return json(request, { ok: true });
-
-    const byWord = new Map();
-    for (const d of deltas) {
-      const wordId = String(d?.word_id || '');
-      const delta = Math.trunc(Number(d?.delta) || 0);
-      if (!wordId || !delta) continue;
-      byWord.set(wordId, (byWord.get(wordId) || 0) + delta);
-    }
-    if (!byWord.size) return json(request, { ok: true });
-
-    const params = [session.user_id];
-    const rowsSql = []; let p = 2;
-    for (const [wordId, delta] of byWord) {
-      rowsSql.push(`($1, $${p++}, $${p++})`);
-      params.push(wordId, Math.max(-10, Math.min(10, delta)));
-    }
-    await query(env,
-      `INSERT INTO spelling_word_scores (user_id, word_id, score)
-       VALUES ${rowsSql.join(',')}
-       ON CONFLICT (user_id, word_id) DO UPDATE SET
-         score = GREATEST(-10, LEAST(10, spelling_word_scores.score + EXCLUDED.score)),
-         updated_at = NOW()`,
-      params);
-    return json(request, { ok: true });
-  });
 }
 
 // ── Essay Coach ──────────────────────────────────────────────────
@@ -1203,13 +1182,47 @@ async function callClaude(env, { system, content, tool, model, maxTokens, cacheS
   return block.input;
 }
 
+const MISSPELLINGS_SCHEMA = {
+  type: 'array',
+  description: 'Every misspelled word in the text, one entry per different wrong spelling. Copy `wrong` exactly as written. ' +
+    'Include missing apostrophes (dont) and words wrongly joined (alot). Do NOT include: names of people, places, pets or characters; ' +
+    'invented words in a story; correct words used in the wrong place (their/there); capitalization; or grammar.',
+  items: {
+    type: 'object', required: ['wrong', 'correct', 'sentence'],
+    properties: {
+      wrong:    { type: 'string' },
+      correct:  { type: 'string' },
+      sentence: { type: 'string', description: 'A short, simple practice sentence with ____ where the correct word goes.' },
+    },
+  },
+};
+
+const SPELLING_TOOL = {
+  name: 'submit_spelling',
+  description: 'Report every misspelled word in the text. An empty list means the spelling is clean.',
+  input_schema: { type: 'object', required: ['misspellings'], properties: { misspellings: MISSPELLINGS_SCHEMA } },
+};
+
 const GRADE_TOOL = {
   name: 'submit_essay_grade',
   description: 'Submit the complete grading result for a student essay.',
   input_schema: {
     type: 'object',
-    required: ['sentences', 'rubric', 'strengths', 'overall_feedback', 'issues_catalog'],
+    required: ['sentences', 'rubric', 'strengths', 'overall_feedback', 'issues_catalog', 'misspellings', 'praise', 'improvements'],
     properties: {
+      misspellings: MISSPELLINGS_SCHEMA,
+      praise: { type: 'string', description: 'One sentence naming one specific thing the student did well in this draft, quoting or pointing to it.' },
+      improvements: {
+        type: 'array', minItems: 2, maxItems: 2,
+        description: 'The two changes that would help this draft most, apart from spelling. Each is something the student can do in ten minutes.',
+        items: {
+          type: 'object', required: ['title', 'how'],
+          properties: {
+            title: { type: 'string', description: 'Three to six words, e.g. "Give a real example"' },
+            how:   { type: 'string', description: 'One or two sentences saying exactly what to do and where. Point to the spot. Do not write the new sentence for them.' },
+          },
+        },
+      },
       sentences: {
         type: 'array',
         description: 'The essay split into sentences, original order, covering the ENTIRE text with nothing omitted, reworded, or summarized.',
@@ -1268,19 +1281,6 @@ const GRADE_TOOL = {
   },
 };
 
-const COACHING_CHECK_TOOL = {
-  name: 'submit_fix_verdict',
-  description: 'Judge whether the student made a genuine, reasonable effort to fix the described issue.',
-  input_schema: {
-    type: 'object',
-    required: ['verdict', 'note'],
-    properties: {
-      verdict: { type: 'string', enum: ['resolved', 'partial', 'not_addressed'] },
-      note:    { type: 'string', description: 'One or two sentences, encouraging but honest, addressed directly to the student.' },
-    },
-  },
-};
-
 function buildGradingSystemPrompt(assignment, feedbackLevel) {
   const band = feedbackBand(feedbackLevel);
   const rubricLines = Object.entries(ESSAY_RUBRIC).map(([, v]) => `- ${v.label}: ${v.max} points`).join('\n');
@@ -1301,7 +1301,7 @@ ${assignment.prompt}
 Length guidance given to the student: ${assignment.length_guidance || '(none specified)'}
 
 FEEDBACK VOICE:
-Write every piece of prose the student will read — sentence notes and suggestions, rubric notes, strengths, overall feedback, and the descriptions in issues_catalog — for ${band.label}. ${band.guidance}
+Write every piece of prose the student will read — sentence notes and suggestions, rubric notes, strengths, overall feedback, and the descriptions in issues_catalog, plus praise and improvements — for ${band.label}. ${band.guidance}
 
 Treat every issue in this essay on its own merits. Do not chastise the student for having made the same kind of mistake in earlier essays, do not intensify the language because an issue is recurring, and do not mention how many times they have made it before. Skills such as spelling and mechanics take sustained practice over many essays. Simply identify what is wrong now and explain what would improve it.
 
@@ -1318,26 +1318,9 @@ This governs only HOW you word things. It must NOT change what you look for or h
 - The issue_type slug stays a stable, consistent identifier (e.g. comma_splice, unsupported_claim) no matter what reading level the description is written for. Never simplify or rename the slug itself.
 
 NEVER MENTION COLLEGE TO THE STUDENT:
-The college standard is how you score, not something the student is told. In every field the student reads (notes, suggestions, strengths, overall feedback, issue descriptions), never mention college, college classes, college writing, college-readiness, professors, or what a college instructor would expect, and never say the work is or isn't "ready" for any school level. Describe the target simply as strong, clear, polished writing.
+The college standard is how you score, not something the student is told. In every field the student reads (notes, suggestions, strengths, overall feedback, issue descriptions, praise, improvements), never mention college, college classes, college writing, college-readiness, professors, or what a college instructor would expect, and never say the work is or isn't "ready" for any school level. Describe the target simply as strong, clear, polished writing.
 
 Segment the essay into sentences covering the ENTIRE text with nothing omitted or reworded, and call the submit_essay_grade tool with your complete result. Be specific in every note — cite the actual words, not just the category.`;
-}
-
-function buildCoachingCheckPrompt(issue, feedbackLevel) {
-  const band = feedbackBand(feedbackLevel);
-  return `You are coaching a student revising their own essay. Here is one specific issue that was flagged:
-
-Type: ${issue.issue_type}
-Original problem: ${issue.description}
-${issue.quote ? `Original text: "${issue.quote}"` : ''}
-
-Below is the student's CURRENT full essay text after revision. Judge whether this specific issue has been genuinely, reasonably addressed.
-- "resolved": clearly fixed.
-- "partial": a real, good-faith attempt that improves things, even if not perfect.
-- "not_addressed": the issue is still there, or the student didn't seriously try.
-Be encouraging but honest — don't rubber-stamp a fix that isn't there, but don't demand perfection either.
-
-Write your note for ${band.label}. ${band.guidance} This affects only your wording, not how strictly you judge whether the issue was actually fixed. Call submit_fix_verdict with your result.`;
 }
 
 function selectTopIssues(catalog) {
@@ -1577,6 +1560,7 @@ async function handleGetEssay(request, env, assignmentId) {
     return json(request, {
       assignment: ar.rows[0],
       essay: { id: essay.id, status: essay.status, draft_text: essay.draft_text, draft_updated_at: essay.draft_updated_at },
+      revision: essay.status === 'revising' ? revisionView(essay) : null,
     });
   });
 }
@@ -1586,168 +1570,230 @@ async function handleSaveDraft(request, env, assignmentId) {
     const essay = await getOrCreateEssay(env, assignmentId, session.user_id);
     if (!essay) return err(request, 'Not found.', 404);
     if (essay.status === 'graded') return err(request, 'This essay has already been graded.', 409);
+    if (essay.status === 'grading') return err(request, 'Your essay is being read right now.', 409);
     const { draft_text } = await request.json();
     await query(env, `UPDATE essays SET draft_text = $1, draft_updated_at = NOW() WHERE id = $2`,
-      [String(draft_text ?? ''), essay.id]);
+      [String(draft_text ?? '').slice(0, 60000), essay.id]);
     return json(request, { ok: true });
   });
 }
 
-async function handleGradeEssay(request, env, assignmentId) {
-  return withUser(request, env, async (session) => {
-    const essay = await getOrCreateEssay(env, assignmentId, session.user_id);
-    if (!essay) return err(request, 'Not found.', 404);
-    if (essay.status === 'graded') return err(request, 'This essay has already been graded.', 409);
-    if (!essay.draft_text || !essay.draft_text.trim()) return err(request, 'Write something before grading.');
+// ── Draft, revise, publish ───────────────────────────────────────
+// A submitted draft is read once and comes back marked: misspelled words
+// to fix, one thing done well, two things to improve. The kid revises and
+// submits the final version, which is checked for spelling again, scored,
+// and published in the family newspaper.
 
-    const ar = await query(env, `SELECT * FROM essay_assignments WHERE id = $1`, [assignmentId]);
-    const assignment = ar.rows?.[0];
-    if (!assignment) return err(request, 'Assignment not found.', 404);
-    const words = (essay.draft_text.trim().match(/\S+/g) || []).length;
-    const minWords = Number(assignment.min_words) || 0;
-    if(minWords && words < Math.ceil(minWords * 0.75)) return err(request, `At least ${Math.ceil(minWords * 0.75)} words are required before grading.`);
+const MIN_SUBMIT_SHARE = 0.75;   // how much of the minimum length is enough to submit
 
-    await query(env, `UPDATE essays SET status = 'grading' WHERE id = $1`, [essay.id]);
+function revisionView(essay) {
+  const rev = essay.revision || {};
+  return { round: rev.round || 1, praise: rev.praise || '', improvements: rev.improvements || [], words: publicWords(rev.words || []) };
+}
 
-    let result;
-    try {
-      result = await callClaude(env, {
-        system: buildGradingSystemPrompt(assignment, session.feedback_level),
-        content: essay.draft_text,
-        tool: GRADE_TOOL,
-      });
-    } catch (e) {
-      await query(env, `UPDATE essays SET status = 'draft' WHERE id = $1`, [essay.id]);
-      return err(request, `Grading failed: ${e.message}`, 502);
-    }
+async function essayForWriting(request, env, session, assignmentId, status) {
+  const essay = await getOrCreateEssay(env, assignmentId, session.user_id);
+  if (!essay) return { error: err(request, 'Not found.', 404) };
+  if (essay.status !== status) {
+    return { error: err(request, essay.status === 'graded' ? 'This essay is already published.'
+      : essay.status === 'grading' ? 'Your essay is being read right now.'
+      : essay.status === 'revising' ? 'This draft is already in revision.' : 'Submit your draft first.', 409) };
+  }
+  const assignment = (await query(env, `SELECT * FROM essay_assignments WHERE id = $1`, [assignmentId])).rows?.[0];
+  if (!assignment) return { error: err(request, 'Assignment not found.', 404) };
+  return { essay, assignment };
+}
 
-    const rebuilt = (result.sentences || []).map(s => s.text).join(' ').replace(/\s+/g, ' ').trim();
-    const original = essay.draft_text.replace(/\s+/g, ' ').trim();
-    if (rebuilt.length < original.length * 0.7) {
-      await query(env, `UPDATE essays SET status = 'draft' WHERE id = $1`, [essay.id]);
-      return err(request, 'Grading response looked incomplete — please try again.', 502);
-    }
+function tooShort(assignment, text) {
+  const words = (text.trim().match(/\S+/g) || []).length;
+  const need = Math.ceil((Number(assignment.min_words) || 1) * MIN_SUBMIT_SHARE);
+  return words < need ? `Write at least ${need} words before you submit.` : null;
+}
 
-    const rubric = result.rubric || {};
-    const scoreTotal = clampInt(
-      Object.entries(ESSAY_RUBRIC).reduce((sum, [k, v]) => sum + clampInt(rubric[k]?.score, 0, v.max), 0),
-      0, 100);
+// Claude's full read of one version of the essay.
+async function readEssay(env, session, assignment, text) {
+  const result = await callClaude(env, {
+    system: buildGradingSystemPrompt(assignment, session.feedback_level),
+    content: text, tool: GRADE_TOOL, maxTokens: 14000,
+  });
+  const rebuilt = (result.sentences || []).map(s => s.text).join(' ').replace(/\s+/g, ' ').trim();
+  if (rebuilt.length < text.replace(/\s+/g, ' ').trim().length * 0.7) throw new Error('the reading came back incomplete');
+  const rubric = result.rubric || {};
+  const score = clampInt(Object.entries(ESSAY_RUBRIC)
+    .reduce((sum, [k, v]) => sum + clampInt(rubric[k]?.score, 0, v.max), 0), 0, 100);
+  return { result, rubric, score };
+}
 
-    const catalog = Array.isArray(result.issues_catalog) ? result.issues_catalog : [];
-    for (const issue of catalog) {
-      const type = String(issue.issue_type || '').trim().slice(0, 60);
-      if (!type) continue;
-      const tier = ISSUE_TIERS.includes(issue.tier) ? issue.tier : 'mechanics';
-      const existing = await query(env,
-        `SELECT times_flagged FROM essay_issue_history WHERE user_id = $1 AND issue_type = $2`,
-        [session.user_id, type]);
-      const recurred = (existing.rows?.[0]?.times_flagged || 0) > 0 ? 1 : 0;
-      await query(env,
-        `INSERT INTO essay_issue_history (user_id, issue_type, tier, times_flagged, times_recurred_after_flagged, first_seen_essay_id, last_seen_essay_id)
-         VALUES ($1, $2, $3, 1, $4, $5, $5)
-         ON CONFLICT (user_id, issue_type) DO UPDATE SET
-           times_flagged = essay_issue_history.times_flagged + 1,
-           times_recurred_after_flagged = essay_issue_history.times_recurred_after_flagged + $4,
-           tier = EXCLUDED.tier, last_seen_essay_id = EXCLUDED.last_seen_essay_id, updated_at = NOW()`,
-        [session.user_id, type, tier, recurred, essay.id]);
-    }
-
-    const topFive = selectTopIssues(catalog);
-    for (const issue of topFive) {
-      await query(env,
-        `UPDATE essay_issue_history SET times_in_top_five = times_in_top_five + 1, updated_at = NOW()
-          WHERE user_id = $1 AND issue_type = $2`,
-        [session.user_id, String(issue.issue_type || '').trim().slice(0, 60)]);
-    }
-
-    const priorR = await query(env,
-      `SELECT score_total FROM essays WHERE user_id = $1 AND status = 'graded' AND id != $2
-        ORDER BY graded_at DESC LIMIT 5`,
-      [session.user_id, essay.id]);
-    const priorScores = (priorR.rows || []).map(r => r.score_total).filter(n => n != null);
-    const adaptiveScore = computeAdaptiveScore(scoreTotal, priorScores);
-
-    const feedback = {
-      sentences: result.sentences || [], rubric, strengths: result.strengths || [],
-      overall_feedback: result.overall_feedback || '', issues_catalog: catalog,
-      top_issues: topFive, length_assessment: result.length_assessment || '',
-    };
-    const coaching = {
-      practice_text: essay.draft_text,
-      issues: topFive.map(issue => ({ ...issue, status: 'open', attempts: 0 })),
-      completed: topFive.length === 0,
-    };
-
+async function recordIssues(env, userId, essayId, catalog) {
+  const topFive = selectTopIssues(catalog);
+  const top = new Set(topFive.map(i => String(i.issue_type || '').trim().slice(0, 60)));
+  const types = new Map();
+  for (const issue of catalog) {
+    const type = String(issue.issue_type || '').trim().slice(0, 60);
+    if (type && !types.has(type)) types.set(type, ISSUE_TIERS.includes(issue.tier) ? issue.tier : 'mechanics');
+  }
+  for (const [type, tier] of types) {
     await query(env,
-      `UPDATE essays SET status = 'graded', original_text = $1, score_total = $2, adaptive_score = $3,
-         feedback = $4::jsonb, coaching = $5::jsonb, graded_at = NOW() WHERE id = $6`,
-      [essay.draft_text, scoreTotal, adaptiveScore, JSON.stringify(feedback), JSON.stringify(coaching), essay.id]);
+      `INSERT INTO essay_issue_history (user_id, issue_type, tier, times_flagged, times_in_top_five, first_seen_essay_id, last_seen_essay_id)
+       VALUES ($1, $2, $3, 1, $4, $5, $5)
+       ON CONFLICT (user_id, issue_type) DO UPDATE SET
+         times_flagged = essay_issue_history.times_flagged + 1,
+         times_in_top_five = essay_issue_history.times_in_top_five + EXCLUDED.times_in_top_five,
+         times_recurred_after_flagged = essay_issue_history.times_recurred_after_flagged + 1,
+         tier = EXCLUDED.tier, last_seen_essay_id = EXCLUDED.last_seen_essay_id, updated_at = NOW()`,
+      [userId, type, tier, top.has(type) ? 1 : 0, essayId]);
+  }
+  return topFive;
+}
 
-    // Ratchet the feedback reading level up if their real scores now
-    // sustain it. Applies to the NEXT essay — this one is already worded.
-    const promoted = maybePromoteFeedbackLevel(session.feedback_level, [scoreTotal, ...priorScores]);
-    if (promoted !== session.feedback_level) {
-      await query(env, `UPDATE users SET feedback_level = $1 WHERE id = $2`, [promoted, session.user_id]);
+async function priorScores(env, userId, essayId) {
+  const r = await query(env,
+    `SELECT score_total FROM essays WHERE user_id = $1 AND status = 'graded' AND id != $2 ORDER BY graded_at DESC LIMIT 5`, [userId, essayId]);
+  return (r.rows || []).map(x => x.score_total).filter(n => n != null);
+}
+
+// Takes the essay out of everyone's hands while it is being read. The
+// status check inside the UPDATE is what stops a double tap from paying
+// for two readings.
+async function claimEssay(env, essayId, from, text) {
+  const r = await query(env,
+    `UPDATE essays SET status = 'grading', draft_text = $3, draft_updated_at = NOW() WHERE id = $1 AND status = $2 RETURNING id`, [essayId, from, text]);
+  return !!r.rows?.length;
+}
+
+async function handleSubmitDraft(request, env, assignmentId) {
+  return withUser(request, env, async (session) => {
+    const got = await essayForWriting(request, env, session, assignmentId, 'draft');
+    if (got.error) return got.error;
+    const { essay, assignment } = got;
+    const body = await request.json().catch(() => ({}));
+    const text = String(body.text ?? essay.draft_text ?? '').slice(0, 60000);
+    const short = tooShort(assignment, text);
+    if (short) return err(request, short);
+    if (!await claimEssay(env, essay.id, 'draft', text)) return err(request, 'Your essay is being read right now.', 409);
+
+    try {
+      const { result, score } = await readEssay(env, session, assignment, text);
+      await recordIssues(env, session.user_id, essay.id, Array.isArray(result.issues_catalog) ? result.issues_catalog : []);
+      const revision = {
+        round: 1, words: cleanMisspellings(result.misspellings, text),
+        praise: String(result.praise || (result.strengths || [])[0] || '').slice(0, 600),
+        improvements: (result.improvements || []).slice(0, 2).map(i => ({ title: String(i.title || '').slice(0, 80), how: String(i.how || '').slice(0, 600) })),
+        first_adaptive: computeAdaptiveScore(score, await priorScores(env, session.user_id, essay.id)),
+        first_text: text,
+      };
+      await query(env, `UPDATE essays SET status = 'revising', revision = $2::jsonb, first_score = $3 WHERE id = $1`,
+        [essay.id, JSON.stringify(revision), score]);
+      return json(request, { ok: true, text, revision: revisionView({ revision }) });
+    } catch (e) {
+      console.error('Draft reading failed', e);
+      await query(env, `UPDATE essays SET status = 'draft' WHERE id = $1`, [essay.id]);
+      return err(request, 'Your draft is saved, but the reader had trouble. Try submitting again.', 502);
     }
-
-    return json(request, {
-      ok: true, adaptive_score: adaptiveScore,
-      feedback: stripScoresForLearner(feedback), coaching,
-      feedback_level: promoted,
-      level_promoted: promoted !== session.feedback_level,
-    });
   });
 }
 
-async function handleSavePractice(request, env, assignmentId) {
+async function handleReviseWord(request, env, assignmentId) {
+  return withUser(request, env, async (session) => {
+    const got = await essayForWriting(request, env, session, assignmentId, 'revising');
+    if (got.error) return got.error;
+    const { essay } = got;
+    const body = await request.json().catch(() => ({}));
+    const rev = essay.revision || { words: [] };
+    const w = rev.words?.[Number(body.i)];
+    if (!w) return err(request, 'That word was not found.', 404);
+    let text = String(body.text ?? essay.draft_text).slice(0, 60000);
+    let ok = w.status !== 'open';
+    if (!ok && body.name === true) {
+      if (!w.nameable) return err(request, 'Names always start with a capital letter.');
+      w.status = 'name'; ok = true;
+    } else if (!ok) {
+      if (sameSpelling(body.attempt, w.correct)) { text = replaceWord(text, w.wrong, w.correct); w.status = 'fixed'; ok = true; }
+      else w.tries = (w.tries || 0) + 1;
+    }
+    await query(env, `UPDATE essays SET revision = $2::jsonb, draft_text = $3, draft_updated_at = NOW() WHERE id = $1 AND status = 'revising'`,
+      [essay.id, JSON.stringify(rev), text]);
+    return json(request, { ok, text, words: publicWords(rev.words) });
+  });
+}
+
+async function handleSubmitFinal(request, env, assignmentId) {
+  return withUser(request, env, async (session) => {
+    const got = await essayForWriting(request, env, session, assignmentId, 'revising');
+    if (got.error) return got.error;
+    const { essay, assignment } = got;
+    const body = await request.json().catch(() => ({}));
+    const text = String(body.text ?? essay.draft_text).slice(0, 60000);
+    const rev = essay.revision || { words: [], round: 1 };
+    rev.words = settleEdited(rev.words || [], text);
+    const short = tooShort(assignment, text);
+    if (short) return err(request, short);
+
+    const left = rev.words.filter(w => w.status === 'open');
+    if (left.length) {
+      await query(env, `UPDATE essays SET revision = $2::jsonb, draft_text = $3, draft_updated_at = NOW() WHERE id = $1`, [essay.id, JSON.stringify(rev), text]);
+      return json(request, { ok: false, reason: 'words', text, revision: revisionView({ revision: rev }) });
+    }
+    if (!await claimEssay(env, essay.id, 'revising', text)) return err(request, 'Your essay is being read right now.', 409);
+
+    try {
+      const check = await callClaude(env, {
+        system: 'You check spelling for a student who is about to publish. Report only words that are truly misspelled. ' +
+          'These were already checked and are fine: ' + (rev.words.map(w => w.status === 'name' ? w.wrong : w.correct).join(', ') || '(none)') + '.',
+        content: text, tool: SPELLING_TOOL, maxTokens: 3000,
+      });
+      const fresh = cleanMisspellings(check.misspellings, text, rev.words);
+      if (fresh.length) {
+        rev.words.push(...fresh); rev.round = (rev.round || 1) + 1;
+        await query(env, `UPDATE essays SET status = 'revising', revision = $2::jsonb WHERE id = $1`, [essay.id, JSON.stringify(rev)]);
+        return json(request, { ok: false, reason: 'new_words', found: fresh.length, text, revision: revisionView({ revision: rev }) });
+      }
+
+      const { result, rubric, score } = await readEssay(env, session, assignment, text);
+      const prior = await priorScores(env, session.user_id, essay.id);
+      const catalog = Array.isArray(result.issues_catalog) ? result.issues_catalog : [];
+      const feedback = {
+        sentences: result.sentences || [], rubric, strengths: result.strengths || [],
+        overall_feedback: result.overall_feedback || '', issues_catalog: catalog,
+        top_issues: selectTopIssues(catalog), length_assessment: result.length_assessment || '',
+      };
+      await query(env,
+        `UPDATE essays SET status = 'graded', original_text = $2, score_total = $3, adaptive_score = $4, feedback = $5::jsonb,
+                revision = $6::jsonb, graded_at = NOW(), published_at = NOW() WHERE id = $1`,
+        [essay.id, text, score, computeAdaptiveScore(score, prior), JSON.stringify(feedback), JSON.stringify(rev)]);
+
+      // Published. Nothing after this point may take that back.
+      try {
+        await family.addPersonalWords(env, session.user_id, rev.words.filter(w => w.status === 'fixed'));
+        const home = await getMembership(env, session.user_id);
+        if (home) await family.addNews(env, home.id, session.user_id, session.display_name || 'A writer', 'essay_published', { title: assignment.title, essay: essay.id }, `essay:${essay.id}`);
+
+        // Ratchet the reading level of feedback up if real scores sustain it.
+        const promoted = maybePromoteFeedbackLevel(session.feedback_level, [score, ...prior]);
+        if (promoted !== session.feedback_level) await query(env, `UPDATE users SET feedback_level = $1 WHERE id = $2`, [promoted, session.user_id]);
+      } catch (e) { console.error('After publishing', e); }
+      return json(request, { ok: true, published: true });
+    } catch (e) {
+      console.error('Final reading failed', e);
+      await query(env, `UPDATE essays SET status = 'revising', revision = $2::jsonb WHERE id = $1`, [essay.id, JSON.stringify(rev)]);
+      return err(request, 'Your work is saved, but the reader had trouble. Try submitting again.', 502);
+    }
+  });
+}
+
+// A photo or drawing for the newspaper. The page shrinks it before sending.
+async function handleEssayPicture(request, env, assignmentId) {
   return withUser(request, env, async (session) => {
     const essay = await getOrCreateEssay(env, assignmentId, session.user_id);
     if (!essay) return err(request, 'Not found.', 404);
-    if (essay.status !== 'graded') return err(request, 'Grade the essay first.', 409);
-    const { practice_text } = await request.json();
-    const coaching = essay.coaching || {};
-    coaching.practice_text = String(practice_text ?? '');
-    await query(env, `UPDATE essays SET coaching = $1::jsonb WHERE id = $2`, [JSON.stringify(coaching), essay.id]);
+    const body = await request.json().catch(() => ({}));
+    const picture = body.picture === null ? null : String(body.picture || '');
+    if (picture !== null && (picture.length > 600000 || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(picture))) {
+      return err(request, 'That picture did not work. Try another one.');
+    }
+    await query(env, `UPDATE essays SET picture = $2, picture_caption = $3 WHERE id = $1`,
+      [essay.id, picture, String(body.caption || '').replace(/[<>]/g, '').trim().slice(0, 120)]);
     return json(request, { ok: true });
-  });
-}
-
-async function handleCoachingCheck(request, env, assignmentId) {
-  return withUser(request, env, async (session) => {
-    const essay = await getOrCreateEssay(env, assignmentId, session.user_id);
-    if (!essay) return err(request, 'Not found.', 404);
-    if (essay.status !== 'graded') return err(request, 'Grade the essay first.', 409);
-    const { issue_index } = await request.json();
-    const coaching = essay.coaching || { issues: [], practice_text: essay.original_text || '' };
-    const issue = coaching.issues?.[issue_index];
-    if (!issue) return err(request, 'No such issue.', 404);
-    if (issue.status && issue.status !== 'open') return json(request, { coaching });
-
-    let verdict;
-    try {
-      verdict = await callClaude(env, {
-        system: buildCoachingCheckPrompt(issue, session.feedback_level),
-        content: coaching.practice_text || '',
-        tool: COACHING_CHECK_TOOL,
-      });
-    } catch (e) {
-      return err(request, `Check failed: ${e.message}`, 502);
-    }
-
-    issue.attempts = (issue.attempts || 0) + 1;
-    issue.last_note = verdict.note || '';
-    if (verdict.verdict === 'not_addressed' && issue.attempts < 3) issue.status = 'open';
-    else if (verdict.verdict === 'resolved') issue.status = 'resolved';
-    else if (verdict.verdict === 'partial') issue.status = 'partial';
-    else issue.status = 'accepted'; // hit the attempt cap — accept best effort and move on
-
-    coaching.completed = (coaching.issues || []).every(i => i.status !== 'open');
-
-    await query(env,
-      `UPDATE essays SET coaching = $1::jsonb, coaching_completed_at = $2 WHERE id = $3`,
-      [JSON.stringify(coaching), coaching.completed ? new Date().toISOString() : null, essay.id]);
-
-    return json(request, { verdict, coaching });
   });
 }
 
@@ -1782,11 +1828,15 @@ async function handleGetEssayResults(request, env, assignmentId, studentId) {
       original_text: essay.original_text,
       adaptive_score: essay.adaptive_score,
       feedback: isParent ? essay.feedback : stripScoresForLearner(essay.feedback),
-      coaching: essay.coaching,
-      coaching_completed_at: essay.coaching_completed_at,
       graded_at: essay.graded_at,
+      published_at: essay.published_at,
+      picture: essay.picture, picture_caption: essay.picture_caption,
+      improvement: essay.revision ? {
+        first: essay.revision.first_adaptive, final: essay.adaptive_score,
+        words_fixed: (essay.revision.words || []).filter(w => w.status === 'fixed').length,
+      } : null,
     };
-    if (isParent) payload.score_total = essay.score_total;
+    if (isParent) { payload.score_total = essay.score_total; payload.first_score = essay.first_score; }
     return json(request, payload);
   });
 }
@@ -1835,7 +1885,7 @@ function defaultSpanishProfile() {
     comprehension_level: 'novice_low', production_level: 'novice_low',
     correction_intensity: 'balanced', english_support: 'as_needed',
     spanish_age: 2.0, spanish_age_baseline: null, spanish_age_set_at: null,
-    speech_rate: 0.92, session_minutes: 15, daily_session_cap: 4,
+    speech_rate: 0.92, session_minutes: 15, daily_session_cap: 10,
     weekly_minutes_goal: 105, transcript_retention: 'days_30',
     show_direct_button: true, interests: [], profile_summary: '',
     total_seconds: 0, total_sessions: 0,
@@ -1957,7 +2007,7 @@ const SPANISH_TURN_TOOL = {
   description: 'Reply to the learner and record the pedagogical decision for their turn.',
   input_schema: {
     type: 'object',
-    required: ['reply_text'],
+    required: ['reply_text', 'suggested_reply'],
     properties: {
       reply_text: {
         type: 'string',
@@ -1982,6 +2032,15 @@ const SPANISH_TURN_TOOL = {
           recognition_uncertain:      { type: 'boolean' },
           learner_repeated_correctly: { type: 'boolean' },
         },
+      },
+      jobs_done: {
+        type: 'array', items: { type: 'integer', minimum: 1, maximum: 3 },
+        description: 'Numbers of the MISSION JOBS the learner has just finished with their own words, however simple. Never count a job you did for them.',
+      },
+      suggested_reply: {
+        type: 'object', required: ['es', 'en'],
+        description: 'One easy thing the learner could say back to THIS reply, at their level. Offered only if they ask for help.',
+        properties: { es: { type: 'string' }, en: { type: 'string', description: 'What it means, in plain English' } },
       },
       vocabulary: {
         type: 'array',
@@ -2107,6 +2166,20 @@ LENGTH
 - If they stop, they stop. If they come back tomorrow, pick the conversation up where it was.
 - Do not perform a closing ritual on a schedule. If they say goodbye, say goodbye warmly.
 
+MISSION JOBS
+The learner chose this mission. They can see these three jobs and a check mark appears when one is
+finished. Steer the story so each job comes up naturally, in order, one at a time. When they finish
+one, react inside the story and move on. When all three are done, celebrate in one line and offer
+one fun extra thing to talk about. Never read the list aloud.
+${(ctx.live?.jobs || []).map((j, i) => `${i + 1}. ${j}${ctx.live.done?.[i] ? ' (done)' : ''}`).join('\n') || '(none: just talk)'}
+
+GET THEM TALKING
+Your lines are short so theirs can grow. Open with an easy either-or question. When a one-word
+answer comes back, say it back inside a full sentence and ask something that needs one or two more
+words. When they manage that twice, invite a whole sentence ("¿Y qué más?", "Cuéntame"). If they get
+stuck, go back to a choice. Growth stays inside the LEVEL below; never past it. React to what they
+say as if it matters to the story, because it does.
+
 LEVEL — the most important constraint here
 ${spanishAgeGuide(spanishAge(p))}
 
@@ -2191,13 +2264,8 @@ async function loadSpanishContext(env, userId, scenarioKey) {
   const planRow = planR.rows?.[0] || null;
   const plan    = planRow?.plan || null;
 
-  // Scenario: the plan's choice wins, then the request, then free talk.
+  // The mission the child picked is the mission, whatever the plan hoped for.
   let scenario = scenarioR.rows?.[0] || null;
-  if (plan?.scenario_key && plan.scenario_key !== scenarioKey) {
-    const alt = await query(env, `SELECT * FROM spanish_scenarios WHERE key = $1 AND enabled`,
-      [plan.scenario_key]);
-    if (alt.rows?.[0]) scenario = alt.rows[0];
-  }
   if (!scenario) {
     const fallback = await query(env,
       `SELECT * FROM spanish_scenarios WHERE key = 'free-talk'`, []);
@@ -2476,7 +2544,36 @@ function spanishTranscriptJunk(text) {
 }
 
 // ── Session creation ───────────────────────────────────────────
-async function handleCreateSpanishSession(request, env) {
+// Three missions to choose from, freshest first. The words are in English
+// because the choice has to make sense before the Spanish starts.
+async function handleSpanishMissions(request, env) {
+  return withUser(request, env, async (session) => {
+    const r = await query(env,
+      `SELECT sc.key, sc.title FROM spanish_scenarios sc
+         LEFT JOIN (SELECT scenario_key, MAX(started_at) AS last_seen FROM spanish_sessions
+                     WHERE user_id = $1 AND status IN ('completed', 'active') GROUP BY scenario_key) h ON h.scenario_key = sc.key
+        WHERE sc.enabled AND sc.key <> 'free-talk'
+        ORDER BY h.last_seen ASC NULLS FIRST, RANDOM() LIMIT 60`, [session.user_id]);
+    // One from each family of missions where possible, so the three differ.
+    const rows = (r.rows || []).filter(m => MISSIONS[m.key]);
+    const silly = rows.filter(m => m.key.startsWith('fun_')), real = rows.filter(m => !m.key.startsWith('fun_'));
+    const picks = [silly[0], real[0], silly[1], real[1], real[2], silly[2]].filter(Boolean).slice(0, 3);
+    return json(request, { missions: picks.map(m => ({ key: m.key, title: m.title, emoji: MISSIONS[m.key].emoji, jobs: MISSIONS[m.key].jobs })) });
+  });
+}
+
+// The coach's voice for the line the child asked to borrow.
+async function handleSpanishSay(request, env, sessionId) {
+  return withUser(request, env, async (session) => {
+    const r = await query(env, `SELECT live FROM spanish_sessions WHERE id = $1 AND user_id = $2 AND status = 'active'`, [sessionId, session.user_id]);
+    const suggest = r.rows?.[0]?.live?.suggest;
+    if (!suggest?.es) return err(request, 'No help is ready yet. Try after the coach talks.', 404);
+    const audio = await spanishSynthesize(env, suggest.es, null).catch(() => null);
+    return json(request, { es: suggest.es, en: suggest.en, audio_b64: audio });
+  });
+}
+
+async function handleCreateSpanishSession(request, env, ctx) {
   return withUser(request, env, async (session) => {
     const family = await getMembership(env, session.user_id);
     if (!family) return err(request, 'Join a family before using Spanish Coach.', 403);
@@ -2491,16 +2588,19 @@ async function handleCreateSpanishSession(request, env) {
     }
 
     const body        = await request.json().catch(() => ({}));
-    const scenarioKey = cleanKey(body.scenario_key) || 'free-talk';
+    const scenarioKey = /^[a-z0-9_-]{1,60}$/.test(body.scenario_key || '') ? body.scenario_key : 'surprise';
     const profile     = await getSpanishProfile(env, session.user_id);
 
-    // Close out anything still open before counting. Sessions no longer expire
-    // on a clock, so age is no longer evidence that one is stale — but starting
-    // a new one is, and a learner only ever has one going.
-    await query(env,
-      `UPDATE spanish_sessions SET status = 'abandoned', ended_at = NOW()
-        WHERE user_id = $1 AND status = 'active'`,
-      [session.user_id]);
+    // Anything still open belongs to a page that closed without saying
+    // goodbye. If the child really talked, that talk still counts: it gets
+    // its summary and next plan like any other, after this reply is sent.
+    const open = await query(env,
+      `SELECT s.*, (SELECT COUNT(*)::int FROM spanish_turns t WHERE t.session_id = s.id AND t.speaker = 'learner') AS said
+         FROM spanish_sessions s WHERE s.user_id = $1 AND s.status = 'active'`, [session.user_id]);
+    for (const old of open.rows || []) {
+      if (old.said >= 2) ctx.waitUntil(finishSpanishSession(env, session.user_id, old).catch(e => console.error('Late finish failed', e)));
+      else await query(env, `UPDATE spanish_sessions SET status = 'abandoned', ended_at = NOW() WHERE id = $1`, [old.id]);
+    }
 
     // Layer 1 — budget gates, before anything paid happens. The monthly
     // ceiling is per FAMILY, not platform-wide: an unscoped sum means the
@@ -2515,13 +2615,13 @@ async function handleCreateSpanishSession(request, env) {
                       AND s.started_at >= date_trunc('month', NOW())), 0) AS month_secs,
          (SELECT COUNT(*) FROM spanish_sessions
            WHERE user_id = $1 AND started_at::date = CURRENT_DATE
-             AND status <> 'failed') AS today_sessions`,
+             AND status IN ('completed', 'active')) AS today_sessions`,
       [session.user_id, family.id]);
 
     const monthMinutes  = Number(usage.rows?.[0]?.month_secs || 0) / 60;
     const todaySessions = Number(usage.rows?.[0]?.today_sessions || 0);
     const monthCap      = spanishNum(env.SPANISH_MONTHLY_AUDIO_MINUTES, 60, 100000, 2400);
-    const dailyCap      = spanishNum(profile.daily_session_cap, 1, 10, 4);
+    const dailyCap      = spanishNum(profile.daily_session_cap, 1, 10, 10);
 
     if (monthMinutes >= monthCap) {
       return err(request, 'Spanish Coach has used up this month’s practice time. It resets on the 1st.', 429);
@@ -2530,53 +2630,41 @@ async function handleCreateSpanishSession(request, env) {
       return err(request, '¡Ya practicaste mucho hoy! That’s plenty of Spanish for today — ¡hasta mañana!', 429);
     }
 
-    // Rotate through every enabled scenario per learner before repeating one.
-    // Least-recently-used selection gives a complete cycle even when a lesson
-    // plan suggests a scenario that has already been visited. Existing session
-    // history is sufficient; no schema change or reset is required.
-    const availableScenarios = await query(env,
-      `SELECT sc.key
-         FROM spanish_scenarios sc
-         LEFT JOIN (
-           SELECT scenario_key, MAX(started_at) AS last_seen
-             FROM spanish_sessions
-            WHERE user_id = $1 AND status <> 'failed'
-            GROUP BY scenario_key
-         ) history ON history.scenario_key = sc.key
-        WHERE sc.enabled = true
-        ORDER BY history.last_seen ASC NULLS FIRST, RANDOM()
-        LIMIT 1`, [session.user_id]);
-    const selectedScenarioKey = availableScenarios.rows?.[0]?.key || scenarioKey;
-    const ctx = await loadSpanishContext(env, session.user_id, selectedScenarioKey);
-    // The rotation is authoritative; an AI-generated lesson plan may choose
-    // curriculum goals, but must not override the next unused scenario.
-    if (ctx.scenario.key !== selectedScenarioKey) {
-      const chosen = await query(env,
-        `SELECT * FROM spanish_scenarios WHERE key = $1 AND enabled = true`,
-        [selectedScenarioKey]);
-      if (chosen.rows?.[0]) ctx.scenario = chosen.rows[0];
+    // The child's own pick wins. 'surprise' takes the one they have gone
+    // longest without, so every mission comes around before any repeats.
+    let selectedScenarioKey = scenarioKey;
+    if (scenarioKey !== 'free-talk') {
+      const picks = await query(env,
+        `SELECT sc.key, sc.key = $2 AS asked
+           FROM spanish_scenarios sc
+           LEFT JOIN (SELECT scenario_key, MAX(started_at) AS last_seen FROM spanish_sessions
+                       WHERE user_id = $1 AND status <> 'failed' GROUP BY scenario_key) h ON h.scenario_key = sc.key
+          WHERE sc.enabled AND sc.key <> 'free-talk'
+          ORDER BY (sc.key = $2) DESC, h.last_seen ASC NULLS FIRST, RANDOM() LIMIT 1`,
+        [session.user_id, scenarioKey]);
+      selectedScenarioKey = picks.rows?.[0]?.key || 'free-talk';
     }
+    const ctxData = await loadSpanishContext(env, session.user_id, selectedScenarioKey);
+    const live = { jobs: MISSIONS[selectedScenarioKey]?.jobs || [], done: [false, false, false], stars: 0, suggest: null };
 
     const created = await query(env,
-      `INSERT INTO spanish_sessions (user_id, scenario_key, topic_key, engine, model_name, plan_id)
-       VALUES ($1, $2, $3, 'pipeline', $4, $5)
+      `INSERT INTO spanish_sessions (user_id, scenario_key, topic_key, engine, model_name, plan_id, live)
+       VALUES ($1, $2, $3, 'pipeline', $4, $5, $6::jsonb)
        RETURNING id, started_at`,
-      [session.user_id, ctx.scenario.key, ctx.topic?.key || null,
-       SPANISH_TURN_MODEL, ctx.plan_id]);
+      [session.user_id, ctxData.scenario.key, ctxData.topic?.key || null,
+       SPANISH_TURN_MODEL, ctxData.plan_id, JSON.stringify(live)]);
 
     const sessionId = created.rows[0].id;
-    if (ctx.plan_id) {
+    if (ctxData.plan_id) {
       await query(env, `UPDATE spanish_lesson_plans SET used_by_session = $1 WHERE id = $2`,
-        [sessionId, ctx.plan_id]);
+        [sessionId, ctxData.plan_id]);
     }
 
     return json(request, {
       session_id:      sessionId,
       started_at:      created.rows[0].started_at,
-      scenario:        { key: ctx.scenario.key, title: ctx.scenario.title,
-                         description: ctx.scenario.description },
-      topic:           ctx.topic ? { key: ctx.topic.key, title: ctx.topic.title } : null,
-      plan:            ctx.plan,
+      scenario:        { key: ctxData.scenario.key, title: ctxData.scenario.title, emoji: MISSIONS[ctxData.scenario.key]?.emoji || '💬' },
+      jobs:            live.jobs,
       show_direct_button: profile.show_direct_button,
       speech_rate:     Number(profile.speech_rate),
     }, 201);
@@ -2692,6 +2780,7 @@ async function handleSpanishTurn(request, env, sessionId) {
 
     const ctx = await loadSpanishContext(env, session.user_id, sess.scenario_key);
     ctx.history = history;
+    ctx.live = sess.live || {};
 
     // Continuity, not a clock. Whether this is a fresh start or the middle of
     // something is the only pacing information the coach needs now.
@@ -2715,7 +2804,7 @@ async function handleSpanishTurn(request, env, sessionId) {
         content:     buildSpanishTurnContent(ctx, transcript, confidence, clockLine, { askAgain, control }),
         tool:        SPANISH_TURN_TOOL,
         model:       SPANISH_TURN_MODEL,
-        maxTokens:   700,
+        maxTokens:   900,
         cacheSystem: true,
       });
     } catch (e) {
@@ -2788,12 +2877,34 @@ async function handleSpanishTurn(request, env, sessionId) {
          correct ? 0.14 : 0.05]);
     }
 
+    // Jobs and stars. The coach says which jobs were finished; the star is
+    // plain counting, so it means the same thing every time.
+    const live = { jobs: [], done: [], stars: 0, ...(sess.live || {}) };
+    const newly = [];
+    if (transcript && !askAgain) {
+      for (const n of Array.isArray(result.jobs_done) ? result.jobs_done : []) {
+        if (live.jobs[n - 1] && !live.done[n - 1]) { live.done[n - 1] = true; newly.push(n); }
+      }
+    }
+    const saidWords = transcript ? transcript.split(/\s+/).filter(Boolean).length : 0;
+    const starred = saidWords >= spanishStarWords(spanishAge(profile));
+    if (starred) live.stars++;
+    live.suggest = result.suggested_reply?.es
+      ? { es: cleanText(result.suggested_reply.es, 200), en: cleanText(result.suggested_reply.en, 200) } : null;
+    const missionDone = newly.length > 0 && live.jobs.length > 0 && live.jobs.every((_, i) => live.done[i]);
+
     const coachSecs = spanishSpeechSeconds(replyText);
     await query(env,
       `UPDATE spanish_sessions
           SET input_audio_seconds  = input_audio_seconds + $2,
-              output_audio_seconds = output_audio_seconds + $3
-        WHERE id = $1`, [sessionId, learnerSecs, coachSecs]);
+              output_audio_seconds = output_audio_seconds + $3,
+              live = $4::jsonb
+        WHERE id = $1`, [sessionId, learnerSecs, coachSecs, JSON.stringify(live)]);
+    if (missionDone) {
+      const home = await getMembership(env, session.user_id);
+      if (home) await family.addNews(env, home.id, session.user_id, session.display_name || 'An explorer', 'spanish_mission',
+        { title: ctx.scenario.title }, `spanish:${session.user_id}:${ctx.scenario.key}`);
+    }
 
     let audio = null;
     try { audio = await spanishSynthesize(env, replyText, cleanText(result.emphasis_word, 60)); }
@@ -2807,8 +2918,15 @@ async function handleSpanishTurn(request, env, sessionId) {
       // No clock and no phase go to the browser. The page cannot display what
       // it is never told, which is the only reliable way to keep it invisible.
       corrected:  iv && iv.intervention_type !== 'ignore' ? iv.target_form || null : null,
+      jobs_done: live.done, new_jobs: newly, stars: live.stars, starred, mission_done: missionDone,
+      has_help: !!live.suggest,
     });
   });
+}
+
+// How many words earn a star: a bit more than the level asks for.
+function spanishStarWords(age) {
+  return age < 2 ? 1 : age < 3 ? 2 : age < 4 ? 3 : age < 5 ? 4 : age < 6.5 ? 5 : 7;
 }
 
 // Deterministic skill EMA — the model proposes, SQL decides.
@@ -2857,59 +2975,68 @@ async function handleEndSpanishSession(request, env, sessionId) {
       return json(request, { ok: true, summary: sess.summary });
     }
 
-    const duration = Math.max(0, Math.round((Date.now() - new Date(sess.started_at).getTime()) / 1000));
+    const r = await finishSpanishSession(env, session.user_id, sess);
+    return json(request, { ok: true, ...r });
+  });
+}
 
-    const [turnsR, ivR, profileRow] = await Promise.all([
-      query(env, `SELECT speaker, transcript, audio_seconds FROM spanish_turns
-                   WHERE session_id = $1 ORDER BY id`, [sessionId]),
-      query(env, `SELECT intervention_type, learner_form, target_form, skill_key, importance
-                    FROM spanish_interventions WHERE session_id = $1 ORDER BY id`, [sessionId]),
-      getSpanishProfile(env, session.user_id),
-    ]);
+// Closes a session: totals, summary, next plan. Used when the child says
+// goodbye, and for one they walked away from after really talking.
+async function finishSpanishSession(env, userId, sess) {
+  const sessionId = sess.id;
+  const duration = Math.max(0, Math.round((Date.now() - new Date(sess.started_at).getTime()) / 1000));
 
-    const turns  = turnsR.rows || [];
-    const ivs    = ivR.rows || [];
-    const learnerTurns = turns.filter(t => t.speaker === 'learner');
+  const [turnsR, ivR, profileRow] = await Promise.all([
+    query(env, `SELECT speaker, transcript, audio_seconds FROM spanish_turns
+                 WHERE session_id = $1 ORDER BY id`, [sessionId]),
+    query(env, `SELECT intervention_type, learner_form, target_form, skill_key, importance
+                  FROM spanish_interventions WHERE session_id = $1 ORDER BY id`, [sessionId]),
+    getSpanishProfile(env, userId),
+  ]);
 
-    // Too short to be a real session — close it without spending a consolidation call.
-    if (learnerTurns.length < 2) {
-      await query(env,
-        `UPDATE spanish_sessions SET status = 'abandoned', ended_at = NOW(), duration_seconds = $2
-          WHERE id = $1`, [sessionId, duration]);
-      return json(request, { ok: true, too_short: true });
-    }
+  const turns  = turnsR.rows || [];
+  const ivs    = ivR.rows || [];
+  const learnerTurns = turns.filter(t => t.speaker === 'learner');
 
-    // What the child actually recorded, which is the number the Flight Deck
-    // reports. duration_seconds is wall clock and stays alongside it, but a
-    // session where a child sat and listened for ten minutes is not ten
-    // minutes of Spanish spoken, and reporting it as such would flatter
-    // everyone involved.
-    const spokenSeconds = Math.round(
-      learnerTurns.reduce((n, t) => n + Number(t.audio_seconds || 0), 0));
+  // Too short to be a real session — close it without spending a consolidation call.
+  if (learnerTurns.length < 2) {
+    await query(env,
+      `UPDATE spanish_sessions SET status = 'abandoned', ended_at = NOW(), duration_seconds = $2
+        WHERE id = $1`, [sessionId, duration]);
+    return { too_short: true };
+  }
 
-    const aggregates = {
-      duration_seconds: duration,
-      spoken_seconds:   spokenSeconds,
-      learner_turns:    learnerTurns.length,
-      coach_turns:      turns.length - learnerTurns.length,
-      learner_words:    learnerTurns.reduce((n, t) => n + t.transcript.split(/\s+/).length, 0),
-      interventions:    ivs.length,
-      by_type:          ivs.reduce((m, i) => (m[i.intervention_type] = (m[i.intervention_type] || 0) + 1, m), {}),
-      skills_touched:   [...new Set(ivs.map(i => i.skill_key).filter(Boolean))],
-    };
+  // What the child actually recorded, which is the number the Flight Deck
+  // reports. duration_seconds is wall clock and stays alongside it, but a
+  // session where a child sat and listened for ten minutes is not ten
+  // minutes of Spanish spoken, and reporting it as such would flatter
+  // everyone involved.
+  const spokenSeconds = Math.round(
+    learnerTurns.reduce((n, t) => n + Number(t.audio_seconds || 0), 0));
 
-    const transcript = turns.map(t =>
-      `${t.speaker === 'coach' ? 'COACH' : 'LEARNER'}: ${t.transcript}`).join('\n').slice(0, 24000);
+  const aggregates = {
+    duration_seconds: duration,
+    spoken_seconds:   spokenSeconds,
+    learner_turns:    learnerTurns.length,
+    coach_turns:      turns.length - learnerTurns.length,
+    learner_words:    learnerTurns.reduce((n, t) => n + t.transcript.split(/\s+/).length, 0),
+    interventions:    ivs.length,
+    by_type:          ivs.reduce((m, i) => (m[i.intervention_type] = (m[i.intervention_type] || 0) + 1, m), {}),
+    skills_touched:   [...new Set(ivs.map(i => i.skill_key).filter(Boolean))],
+  };
 
-    const topicsR = await query(env,
-      `SELECT key, title, unit_order FROM spanish_topics WHERE enabled ORDER BY unit_order`, []);
+  const transcript = turns.map(t =>
+    `${t.speaker === 'coach' ? 'COACH' : 'LEARNER'}: ${t.transcript}`).join('\n').slice(0, 24000);
 
-    let consolidated = null;
-    try {
-      consolidated = await callClaude(env, {
-        model:     SPANISH_CONSOLIDATE_MODEL,
-        maxTokens: 2000,
-        system:
+  const topicsR = await query(env,
+    `SELECT key, title, unit_order FROM spanish_topics WHERE enabled ORDER BY unit_order`, []);
+
+  let consolidated = null;
+  try {
+    consolidated = await callClaude(env, {
+      model:     SPANISH_CONSOLIDATE_MODEL,
+      maxTokens: 2000,
+      system:
 `You review a finished Spanish conversation session for one child and plan the next one.
 
 Write the parent summary using ONLY the aggregates and transcript supplied. Never invent numbers,
@@ -2924,90 +3051,90 @@ The next lesson plan should:
 Current learner profile summary: ${profileRow.profile_summary || '(none yet)'}
 Curriculum units in order: ${(topicsR.rows || []).map(t => `${t.unit_order}. ${t.key}`).join(', ')}
 This session used unit: ${sess.topic_key || '(none)'} and scenario: ${sess.scenario_key}`,
-        content:
+      content:
 `AGGREGATES (authoritative)\n${JSON.stringify(aggregates, null, 2)}\n\n` +
 `INTERVENTIONS\n${ivs.map(i => `${i.intervention_type}: "${i.learner_form || ''}" -> "${i.target_form || ''}" [${i.skill_key || ''}]`).join('\n') || '(none)'}\n\n` +
 `TRANSCRIPT\n${transcript}`,
-        tool: SPANISH_CONSOLIDATE_TOOL,
-      });
-    } catch (e) {
-      console.error('Consolidation failed', e);
-    }
+      tool: SPANISH_CONSOLIDATE_TOOL,
+    });
+  } catch (e) {
+    console.error('Consolidation failed', e);
+  }
 
-    const summary = {
-      aggregates,
-      parent_summary:      consolidated?.parent_summary || '',
-      learner_summary:     consolidated?.learner_summary || '¡Buen trabajo hoy!',
-      phrases_to_remember: (consolidated?.phrases_to_remember || []).slice(0, 3),
-    };
+  const summary = {
+    aggregates,
+    parent_summary:      consolidated?.parent_summary || '',
+    learner_summary:     consolidated?.learner_summary || '¡Buen trabajo hoy!',
+    phrases_to_remember: (consolidated?.phrases_to_remember || []).slice(0, 3),
+    stars: sess.live?.stars || 0, jobs: sess.live?.jobs || [], jobs_done: sess.live?.done || [],
+  };
 
+  await query(env,
+    `UPDATE spanish_sessions
+        SET status = 'completed', ended_at = NOW(), duration_seconds = $2, summary = $3
+      WHERE id = $1`, [sessionId, duration, JSON.stringify(summary)]);
+
+  // The level drifts on the evidence of what they actually said. The model
+  // proposes an observed age; spanishNextAge decides what that is worth,
+  // caps the movement, and refuses to move at all on a thin session.
+  const nextAge = spanishNextAge(
+    spanishAge(profileRow),
+    Number(consolidated?.observed_spanish_age),
+    learnerTurns.length);
+
+  await query(env,
+    `UPDATE spanish_profiles
+        SET total_seconds  = total_seconds + $2,
+            total_sessions = total_sessions + 1,
+            profile_summary = COALESCE($3, profile_summary),
+            spanish_age    = $4,
+            updated_at = NOW()
+      WHERE user_id = $1`,
+    [userId, spokenSeconds, cleanText(consolidated?.profile_summary, 2000), nextAge]);
+
+  if (consolidated?.next_lesson_plan) {
     await query(env,
-      `UPDATE spanish_sessions
-          SET status = 'completed', ended_at = NOW(), duration_seconds = $2, summary = $3
-        WHERE id = $1`, [sessionId, duration, JSON.stringify(summary)]);
+      `INSERT INTO spanish_lesson_plans (user_id, sequence, plan)
+       VALUES ($1, COALESCE((SELECT MAX(sequence) FROM spanish_lesson_plans WHERE user_id = $1), 0) + 1, $2)
+       ON CONFLICT (user_id, sequence) DO NOTHING`,
+      [userId, JSON.stringify(consolidated.next_lesson_plan)]);
+  }
 
-    // The level drifts on the evidence of what they actually said. The model
-    // proposes an observed age; spanishNextAge decides what that is worth,
-    // caps the movement, and refuses to move at all on a thin session.
-    const nextAge = spanishNextAge(
-      spanishAge(profileRow),
-      Number(consolidated?.observed_spanish_age),
-      learnerTurns.length);
+  // Honour transcript retention.
+  if (profileRow.transcript_retention === 'none') {
+    await query(env, `DELETE FROM spanish_turns WHERE session_id = $1`, [sessionId]);
+  }
 
-    await query(env,
-      `UPDATE spanish_profiles
-          SET total_seconds  = total_seconds + $2,
-              total_sessions = total_sessions + 1,
-              profile_summary = COALESCE($3, profile_summary),
-              spanish_age    = $4,
-              updated_at = NOW()
-        WHERE user_id = $1`,
-      [session.user_id, spokenSeconds, cleanText(consolidated?.profile_summary, 2000), nextAge]);
-
-    if (consolidated?.next_lesson_plan) {
-      await query(env,
-        `INSERT INTO spanish_lesson_plans (user_id, sequence, plan)
-         VALUES ($1, COALESCE((SELECT MAX(sequence) FROM spanish_lesson_plans WHERE user_id = $1), 0) + 1, $2)
-         ON CONFLICT (user_id, sequence) DO NOTHING`,
-        [session.user_id, JSON.stringify(consolidated.next_lesson_plan)]);
-    }
-
-    // Honour transcript retention.
-    if (profileRow.transcript_retention === 'none') {
-      await query(env, `DELETE FROM spanish_turns WHERE session_id = $1`, [sessionId]);
-    }
-
-    return json(request, { ok: true, summary });
-  });
+  return { summary };
 }
 
 // ── Profile / streak ────────────────────────────────────────────
 async function spanishStreak(env, userId) {
-  // Seconds spoken, not seconds elapsed — the same number the Flight Deck
-  // reports, so a streak and a report never disagree about the same day.
+  // Seconds spoken, by the family's own calendar day. Weekends neither add
+  // to a streak nor break one.
   const r = await query(env,
-    `SELECT started_at::date AS d, SUM(input_audio_seconds) AS secs
-       FROM spanish_sessions
-      WHERE user_id = $1 AND status = 'completed'
-      GROUP BY 1 ORDER BY 1 DESC LIMIT 90`, [userId]);
-  const days = (r.rows || []).map(x => ({ d: String(x.d).slice(0, 10), secs: Number(x.secs || 0) }));
-  const set  = new Set(days.map(x => x.d));
+    `SELECT (s.started_at AT TIME ZONE z.tz)::date::text AS d, SUM(s.input_audio_seconds) AS secs, (NOW() AT TIME ZONE z.tz)::date::text AS today
+       FROM spanish_sessions s
+      CROSS JOIN (SELECT COALESCE((SELECT g.timezone FROM goal_settings g JOIN family_members fm ON fm.family_id = g.family_id
+                                    WHERE fm.user_id = $1), 'America/Chicago') AS tz) z
+      WHERE s.user_id = $1 AND s.status = 'completed'
+      GROUP BY 1, z.tz ORDER BY 1 DESC LIMIT 90`, [userId]);
+  const days  = (r.rows || []).map(x => ({ d: x.d, secs: Number(x.secs || 0) }));
+  const today = r.rows?.[0]?.today || new Date().toISOString().slice(0, 10);
+  const set   = new Set(days.map(x => x.d));
+  const back  = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') - n * 86400000).toISOString().slice(0, 10);
 
   let streak = 0;
-  const cursor = new Date();
-  // Today not yet practised doesn't break a streak until tomorrow.
-  if (!set.has(cursor.toISOString().slice(0, 10))) cursor.setDate(cursor.getDate() - 1);
-  for (;;) {
-    if (!set.has(cursor.toISOString().slice(0, 10))) break;
-    streak++;
-    cursor.setDate(cursor.getDate() - 1);
+  for (let d = today, i = 0; i < 130; d = back(d, 1), i++) {
+    if (set.has(d)) { streak++; continue; }
+    const dow = new Date(d + 'T12:00:00Z').getUTCDay();
+    if (d === today || dow === 0 || dow === 6) continue;
+    break;
   }
-
-  const today = days.find(x => x.d === new Date().toISOString().slice(0, 10));
-  const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+  const weekAgo = back(today, 6);
   return {
     streak_days:   streak,
-    minutes_today: Math.round((today?.secs || 0) / 60),
+    minutes_today: Math.round((days.find(x => x.d === today)?.secs || 0) / 60),
     minutes_week:  Math.round(days.filter(x => x.d >= weekAgo).reduce((n, x) => n + x.secs, 0) / 60),
     recent_days:   days.slice(0, 14),
   };
@@ -3015,10 +3142,9 @@ async function spanishStreak(env, userId) {
 
 async function handleGetSpanishProfile(request, env) {
   return withUser(request, env, async (session) => {
-    const [profile, scenariosR, streak, planR] = await Promise.all([
+    const [profile, wordsR, streak, planR] = await Promise.all([
       getSpanishProfile(env, session.user_id),
-      query(env, `SELECT key, title, description FROM spanish_scenarios
-                   WHERE enabled ORDER BY sort_order`, []),
+      query(env, `SELECT COUNT(*)::int AS said FROM spanish_vocabulary WHERE user_id = $1 AND produced_correctly > 0`, [session.user_id]),
       spanishStreak(env, session.user_id),
       query(env, `SELECT plan FROM spanish_lesson_plans
                    WHERE user_id = $1 AND used_by_session IS NULL
@@ -3041,7 +3167,7 @@ async function handleGetSpanishProfile(request, env) {
         show_direct_button:  profile.show_direct_button,
         total_sessions:      Number(profile.total_sessions),
       },
-      scenarios: scenariosR.rows || [],
+      words_said: Number(wordsR.rows?.[0]?.said || 0),
       streak,
       next_plan: planR.rows?.[0]?.plan || null,
       last_summary: lastR.rows?.[0]?.summary || null,
@@ -3190,7 +3316,7 @@ async function handlePatchSpanishSettings(request, env, studentId) {
    Two ideas hold this up.
 
    1. Time is measured by heartbeat, and the SERVER holds the
-      clock. A module beats every 45 seconds while its tab is
+      clock (server/family.js). A module beats while its tab is
       visible; the Worker credits the real elapsed gap, capped, so
       a client that lies (or a laptop lid that closes) can't
       inflate the number. Nothing has to remember to end a session.
@@ -3201,9 +3327,6 @@ async function handlePatchSpanishSettings(request, env, studentId) {
       instead of asking modules to report into a second one that
       could drift out of step with the first.
 ══════════════════════════════════════════════════════════════ */
-
-const BEAT_WINDOW_SECONDS = 150; // a longer gap than this starts a new visit
-const BEAT_MAX_CREDIT     = 75;  // the most a single beat can be worth
 
 // Builds "$3,$4,$5" for an IN list and appends the ids to `params`.
 // The Neon HTTP endpoint takes positional parameters only, so an
@@ -3225,46 +3348,6 @@ async function resolveTimeZone(env, raw) {
     await query(env, `SELECT NOW() AT TIME ZONE $1`, [tz]);
     return tz;
   } catch { return 'UTC'; }
-}
-
-async function handleActivityBeat(request, env) {
-  return withUser(request, env, async (session) => {
-    const body = await request.json().catch(() => ({}));
-    const slug = String(body.tool || '').trim();
-    if (!/^[a-z0-9-]{1,40}$/.test(slug)) return err(request, 'Unknown module.');
-
-    // One statement: extend the open visit if there is one, open a
-    // new one if there isn't. Selecting the slug out of `tools`
-    // means an unrecognised module quietly records nothing rather
-    // than blowing up on a foreign key.
-    const r = await query(env, `
-      WITH open_visit AS (
-        SELECT id FROM module_sessions
-         WHERE user_id = $1 AND tool_slug = $2
-           AND last_beat_at > NOW() - make_interval(secs => $3::int)
-         ORDER BY last_beat_at DESC
-         LIMIT 1
-      ), extended AS (
-        UPDATE module_sessions m
-           SET seconds      = m.seconds + LEAST(EXTRACT(EPOCH FROM (NOW() - m.last_beat_at))::int, $4::int),
-               last_beat_at = NOW()
-          FROM open_visit o
-         WHERE m.id = o.id
-        RETURNING m.id, m.seconds
-      ), opened AS (
-        INSERT INTO module_sessions (user_id, tool_slug)
-        SELECT $1, t.slug FROM tools t
-         WHERE t.slug = $2 AND NOT EXISTS (SELECT 1 FROM open_visit)
-        RETURNING id, seconds
-      )
-      SELECT id, seconds FROM extended
-      UNION ALL
-      SELECT id, seconds FROM opened`,
-      [session.user_id, slug, BEAT_WINDOW_SECONDS, BEAT_MAX_CREDIT]);
-
-    const row = r.rows?.[0];
-    return json(request, { ok: !!row, seconds: Number(row?.seconds || 0) });
-  });
 }
 
 // Everything the overview needs about one family's learners, in a
@@ -3322,9 +3405,9 @@ async function handleParentsOverview(request, env) {
   const idOnly = [];
   const inIdsAlone = idList(idOnly, ids);
 
-  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR] = await Promise.all([
+  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR, goldR] = await Promise.all([
     query(env, timeSql, p),
-    query(env, `SELECT COUNT(*)::int AS n FROM spelling_words`),
+    query(env, `SELECT COUNT(*)::int AS n FROM spelling_words WHERE level > 0`),
     query(env, `
       SELECT user_id,
              COUNT(*)::int                                       AS attempted,
@@ -3368,6 +3451,10 @@ async function handleParentsOverview(request, env) {
                  AND s.started_at >= NOW() - INTERVAL '7 days')        AS week_seconds
         FROM spanish_profiles p
        WHERE p.user_id IN (${inIdsAlone})`, idOnly),
+    query(env, `
+      SELECT user_id, COUNT(*)::int AS gold FROM math_fact_stats
+       WHERE streak >= 3 AND avg_ms <= CASE WHEN op IN ('mul','div') OR GREATEST(ABS(a), ABS(b)) <= 20 THEN 4500 ELSE 9000 END
+         AND user_id IN (${inIdsAlone}) GROUP BY user_id`, idOnly),
   ]);
 
   const bank = Number(bankR.rows?.[0]?.n || 0);
@@ -3377,7 +3464,7 @@ async function handleParentsOverview(request, env) {
     return m;
   };
   const spell = byUser(spellR.rows), math = byUser(mathR.rows);
-  const mathSet = byUser(mathSetR.rows);
+  const mathSet = byUser(mathSetR.rows), gold = byUser(goldR.rows);
   const essay = byUser(essayR.rows), assigned = byUser(assignedR.rows);
   const spanish = byUser(spanishR.rows);
 
@@ -3432,6 +3519,8 @@ async function handleParentsOverview(request, env) {
           best: Number(mathState.best || 0),
           runs: Number(mathState.runs || 0),
           furthest: Number(mathState.furthest || 0),
+          world: mathState.quest ? Number(mathState.quest.world || 0) + 1 : 0,
+          gold: Number(gold.get(k)?.gold || 0),
           // What they are set to practise, which is the parent's call —
           // not the stale `ops` the game used to keep back when it was
           // the child's.
@@ -3509,13 +3598,12 @@ async function handleParentsStudent(request, env, studentId) {
        WHERE s.user_id = $1
        ORDER BY s.score ASC, s.updated_at DESC
        LIMIT 12`, [studentId]),
-    query(env, `SELECT COUNT(*)::int AS n FROM spelling_words`),
+    query(env, `SELECT COUNT(*)::int AS n FROM spelling_words WHERE level > 0`),
     query(env, `SELECT state, updated_at FROM tool_progress WHERE user_id = $1 AND tool_slug = 'math-facts'`, [studentId]),
     query(env, `
       SELECT a.id, a.title, a.created_at,
              COALESCE(e.status, 'not_started') AS status,
-             e.score_total, e.adaptive_score, e.graded_at, e.draft_updated_at,
-             e.coaching_completed_at
+             e.score_total, e.first_score, e.adaptive_score, e.graded_at, e.draft_updated_at
         FROM essay_assignment_targets t
         JOIN essay_assignments a ON a.id = t.assignment_id
         LEFT JOIN essays e ON e.assignment_id = a.id AND e.user_id = t.user_id
@@ -3702,9 +3790,11 @@ async function handleCodingChat(request, env) {
   });
 }
 
+const family = createFamily({ query, json, err, withUser, getMembership, requireParentSession, resolveTimeZone });
+
 // ── Router ─────────────────────────────────────────────────────
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders(request) });
     }
@@ -3761,7 +3851,6 @@ export default {
       if (path === '/spelling/words'      && method === 'GET')  return await handleGetSpellingWords(request, env);
       if (path === '/spelling/words'      && method === 'POST') return await handleAddSpellingWord(request, env);
       if (path === '/spelling/words/bulk' && method === 'POST') return await handleBulkAddSpellingWords(request, env);
-      if (path === '/spelling/scores/bulk' && method === 'POST') return await handleBulkScores(request, env);
 
       const spellingWordMatch = path.match(/^\/spelling\/words\/([0-9a-fA-F-]{36})$/);
       if (spellingWordMatch && method === 'PATCH')  return await handleUpdateSpellingWord(request, env, spellingWordMatch[1]);
@@ -3780,21 +3869,24 @@ export default {
       const draftMatch = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/draft$/);
       if (draftMatch && method === 'PUT') return await handleSaveDraft(request, env, draftMatch[1]);
 
-      const gradeMatch = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/grade$/);
-      if (gradeMatch && method === 'POST') return await handleGradeEssay(request, env, gradeMatch[1]);
-
-      const practiceMatch = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/practice$/);
-      if (practiceMatch && method === 'PUT') return await handleSavePractice(request, env, practiceMatch[1]);
-
-      const checkMatch = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/coaching\/check$/);
-      if (checkMatch && method === 'POST') return await handleCoachingCheck(request, env, checkMatch[1]);
+      const essayStep = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/(submit|word|final|picture)$/);
+      if (essayStep && essayStep[2] === 'picture' && method === 'PUT') return await handleEssayPicture(request, env, essayStep[1]);
+      if (essayStep && method === 'POST') {
+        if (essayStep[2] === 'submit') return await handleSubmitDraft(request, env, essayStep[1]);
+        if (essayStep[2] === 'word')   return await handleReviseWord(request, env, essayStep[1]);
+        if (essayStep[2] === 'final')  return await handleSubmitFinal(request, env, essayStep[1]);
+      }
 
       const resultsMatch = path.match(/^\/essays\/assignments\/([0-9a-fA-F-]{36})\/essay\/([0-9a-fA-F-]{36})\/results$/);
       if (resultsMatch && method === 'GET') return await handleGetEssayResults(request, env, resultsMatch[1], resultsMatch[2]);
 
-      if (path === '/spanish/session' && method === 'POST') return await handleCreateSpanishSession(request, env);
+      if (path === '/spanish/session' && method === 'POST') return await handleCreateSpanishSession(request, env, ctx);
       if (path === '/spanish/profile' && method === 'GET')   return await handleGetSpanishProfile(request, env);
       if (path === '/spanish/profile' && method === 'PATCH') return await handlePatchSpanishProfile(request, env);
+
+      if (path === '/spanish/missions' && method === 'GET') return await handleSpanishMissions(request, env);
+      const spSayMatch = path.match(/^\/spanish\/session\/([0-9a-fA-F-]{36})\/say$/);
+      if (spSayMatch && method === 'POST') return await handleSpanishSay(request, env, spSayMatch[1]);
 
       const spTurnMatch = path.match(/^\/spanish\/session\/([0-9a-fA-F-]{36})\/turn$/);
       if (spTurnMatch && method === 'POST') return await handleSpanishTurn(request, env, spTurnMatch[1]);
@@ -3808,11 +3900,13 @@ export default {
       const spSettingsMatch = path.match(/^\/spanish\/settings\/([0-9a-fA-F-]{36})$/);
       if (spSettingsMatch && method === 'PATCH') return await handlePatchSpanishSettings(request, env, spSettingsMatch[1]);
 
-      if (path === '/activity/beat'    && method === 'POST') return await handleActivityBeat(request, env);
       if (path === '/parents/overview' && method === 'GET')  return await handleParentsOverview(request, env);
 
       const parentStudentMatch = path.match(/^\/parents\/students\/([0-9a-fA-F-]{36})$/);
       if (parentStudentMatch && method === 'GET') return await handleParentsStudent(request, env, parentStudentMatch[1]);
+
+      const shared = await family.route(request, env, path, method);
+      if (shared) return shared;
 
       return err(request, 'Not found', 404);
     } catch (e) {

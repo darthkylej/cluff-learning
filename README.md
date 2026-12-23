@@ -23,21 +23,27 @@ Browser  ──▶  index.html         GitHub Pages
 | `flight-deck.html` | Flight Deck — the parent/teacher dashboard. Parents only. |
 | `essay-coach.html` | Essay Coach module. |
 | `spanish-coach.html` | Spanish Coach module — voice conversation. |
-| `games/spell-invaders.html` | Spell Invaders module. |
-| `games/fact-runner.html` | Fact Runner module — math facts. |
+| `news.html` | The family newspaper. |
+| `spelling.html` | Spelling Arcade: one word list, three games. |
+| `games/spell-invaders.html`, `restaurant.html`, `pets.html` | Spell Invaders, Comet Café, Critter Club. |
+| `games/fact-runner.html`, `fact-chase.html` | Fact Runner adventure, and the older chase as Chase Mode. |
+| `shared/` | Goal timer and celebrations, the Bridge goal board, spelling round, math memory, artwork. |
+| `server/` | Goal rules, family rewards, newspaper, spelling levels, essay word fixing. Pure rules are in the `*-core.js` files. |
+| `data/missions.js` | The three jobs for every Spanish mission. |
+| `tests/` | `node --test tests/*.test.mjs` |
 | `worker.js` | API: auth, family/crew registry, module registry, per-tool saved state. |
 | `wrangler.toml` | Worker config and the list of required secrets. |
 | `schema.sql` | Postgres schema + seeded module registry. Idempotent. |
 | `migrations/` | Incremental schema migrations applied after `schema.sql`. |
 | `docs/VOICE_AUDITION.md` | Gate 0 — the Spanish voice check, required before launch. |
 
-Every module is a single self-contained HTML file that signs in against the
+Every module is plain HTML with no build step. Each signs in against the
 same Worker with the JWT already in `localStorage`.
 
 ## Sign-in model
 
 Everyone — parents and kids — signs in with their own email address and a
-6-digit code. There is no password.
+6-digit code. There is no password. A sign-in lasts 90 days.
 
 **Registration is closed.** `/auth/send-otp` refuses any address that doesn't
 already have a `users` row. Rows are created three ways:
@@ -92,8 +98,35 @@ Differences from condscript's auth, all deliberate:
 - Five wrong attempts burns the code.
 - CORS is limited to an origin allowlist instead of `*`.
 
+## Daily goals, streaks and rewards
+
+Rules live in `server/goals-core.js`; the clock lives in `shared/goals.js`.
+
+- **Only work counts.** A page reports seconds in which its `CLSGoals.working()`
+  said yes and the learner was active. Battles, cafés, pets, menus and idle time
+  never count. The Worker caps what a page claims at the real time that passed.
+- **Short days can be made up**, in the same subject, by a longer day or by
+  Saturday, any time in the same Monday to Saturday week.
+- **Individual streak**: school days in a row with every goal done.
+  **Perfect week**: one 30-minute screen time ticket.
+- **Family trail**: 20 school days on which everybody finished everything. A day
+  that stays short pauses the trail. It never resets it.
+- The kids vote on a movie trip or a movie party at home. A parent breaks a tie.
+- Parents set minutes, days off and used tickets from **Goal controls** on the
+  Bridge. Everyone sees everyone's minutes, never their scores.
+
+## Family newspaper
+
+Published essays plus headlines for goals, games, pets and missions. The browser
+sends only a kind and a few checked facts; all wording is in `server/headlines.js`.
+Good news only. A parent can hide a brief.
+
 ## Tables
 
+- `goal_settings`, `learner_targets`, `goal_days_off` — the rules a parent sets
+- `goal_days`, `family_goal_days`, `screen_tickets`, `family_rewards`, `family_cheers` — what was earned
+- `polls`, `poll_votes`, `news_items` — votes and the newspaper
+- `game_saves`, `spelling_personal`, `math_fact_stats` — each learner's game progress, own words and facts
 - `users` — one row per person who can sign in
 - `otp_codes` — pending login codes (hashed, expiring)
 - `sessions` — server-side session rows; the JWT only carries a session id, so
@@ -124,7 +157,8 @@ is idempotent, so re-running is safe. Copy the **pooled** connection string.
 
 Run the migrations **before** deploying a Worker that needs them — `/parents/*`
 and `/activity/beat` query tables that migration 004 creates, and `/math/settings`
-queries one that 006 creates.
+queries one that 006 creates. Migrations 012 and 013 come before the goals,
+games and newspaper Worker.
 
 ### 2. Worker
 
@@ -208,7 +242,17 @@ screen and waits for you to approve it.
 | PATCH | `/spanish/profile` | learner-owned preferences |
 | GET | `/spanish/reports/:studentId` | parent only, same family |
 | PATCH | `/spanish/settings/:studentId` | parent only, same family |
-| POST | `/activity/beat` | `{tool}` — time-on-task heartbeat |
+| POST | `/activity/beat` | `{tool, work?}` — time-on-task heartbeat; `work` is seconds of real work |
+| GET | `/goals` | everyone's goals, streaks, trail and vote |
+| POST | `/essays/assignments/:id/essay/submit` | draft in, revision notes out |
+| POST | `/essays/assignments/:id/essay/word` | `{i, attempt}` — fix one marked word |
+| POST | `/essays/assignments/:id/essay/final` | checks, scores and publishes |
+| GET | `/paper` | one week's newspaper |
+| GET / POST | `/spelling/round`, `/spelling/results` | the next words, and how they went |
+| GET / POST | `/math/stats`, `/math/results` | which facts are strong or weak |
+| GET / PUT | `/games/:game/save` | café and pet progress |
+| GET | `/spanish/missions` | three missions to choose from |
+| POST | `/spanish/session/:id/say` | a line to borrow, in Spanish and English |
 | GET | `/parents/overview` | parent only — every learner, every module |
 | GET | `/parents/students/:id` | parent only, same family — the drill-down |
 
@@ -220,7 +264,7 @@ module online is an `UPDATE`, not a frontend change.
 | Slug | Status |
 | --- | --- |
 | `code-lab` | online — links to [Safe-Coding-Helper-for-Kids](https://darthkylej.github.io/Safe-Coding-Helper-for-Kids/) |
-| `spelling-drill` | online — `games/spell-invaders.html` |
+| `spelling-drill` | online — `spelling.html` |
 | `math-facts` | online — `games/fact-runner.html` |
 | `essay-coach` | online — `essay-coach.html` |
 | `spanish-tutor` | online — `spanish-coach.html` (after migration 003) |
@@ -272,14 +316,20 @@ Bringing a new module online puts it on this dashboard with no code change — i
 time bar works immediately, and it simply carries no progress line until one is
 written for it.
 
+### Essay Coach
+
+Draft → revise → publish. After the draft, misspelled words are marked and every
+one has to be fixed; the answer is never sent to the browser until several tries
+have failed. The final version is checked again, scored, and published in the
+newspaper. The words that were fixed join that learner's spelling games.
+
 ### Fact Runner
 
-Arithmetic drill wrapped in a chase. A problem appears, the answer is typed and
-submitted with Enter; correct answers bling green and move the runner a step
-forward, wrong ones buzz red and cost a step. A missed problem is shown with its
-answer and then **repeats until it is answered correctly**. The monster behind
-advances continuously and accelerates with both elapsed time and score, so a run
-always ends eventually — the score is how long you held it off.
+A run through eight worlds. Each correct answer moves the runner on; a miss shows
+the answer, and the fact returns a few turns later. Facts that are missed or slow
+come up more often, and one that is quick and right three times in a row turns
+gold. Checkpoints save the spot, and a race ends each world. There is no way to
+lose. Chase Mode is the earlier game, and a parent sets practice ranges there.
 
 The four problem sets. These are the defaults, and what anyone with no ranges of
 their own gets:
@@ -416,12 +466,13 @@ Nothing is timed now, and nothing is encouraged. The month cap and
 `daily_session_cap` still bound the spend, checked before a session starts
 rather than during one — which makes the month cap the real ceiling.
 
-**Time spoken is still measured, just not enforced.** Every learner turn that
-produced words banks its recording seconds in `input_audio_seconds`; holding the
-button in silence banks nothing. That figure — not wall-clock duration — is what
-the streak, the profile total, and the Flight Deck all report, so a session where
-a child sat and listened for ten minutes never reads as ten minutes of Spanish
-spoken.
+**Missions.** The learner picks one of three missions, a surprise, or just
+talking. Each has three small jobs. Fuller answers earn stars, and **Help me say
+it** gives a line to repeat.
+
+**Listening, speaking and thinking all count toward the daily goal.** The clock
+stops about 45 seconds after the coach finishes if nobody answers. Recording
+seconds are still kept in `input_audio_seconds` for cost.
 
 **Level is one dial: the child's Spanish age.** Not their real age — a `1` speaks
 Spanish the way a one-year-old does (a few isolated words, no sentences, answers

@@ -462,7 +462,9 @@ section + section{margin-top:3rem}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+#toast:empty{visibility:hidden}
 </style>
+<link rel="stylesheet" href="shared/bridge.css">
 </head>
 <body>
 
@@ -649,6 +651,24 @@ section + section{margin-top:3rem}
       <div class="sweep"></div>
     </section>
 
+    <!-- Daily goals: the first thing anyone sees. Drawn by shared/bridge.js -->
+    <div id="goalBoard" class="gb" hidden>
+      <section id="gbMineWrap"><div id="gbMine"></div></section>
+      <section>
+        <div class="sec-head"><h2>The whole crew</h2><div class="rule"></div>
+          <button id="gbControls" class="btn ghost sm" hidden>Goal controls</button></div>
+        <div id="gbCrew" class="gb-crew"></div>
+      </section>
+      <section>
+        <div class="sec-head"><h2>Trail to the movie</h2><div class="rule"></div></div>
+        <div id="gbTrail"></div>
+      </section>
+      <section>
+        <div class="sec-head"><h2>Family news</h2><div class="rule"></div></div>
+        <div id="gbPaper"></div>
+      </section>
+    </div>
+
     <section>
       <div class="sec-head">
         <h2>Modules</h2>
@@ -755,6 +775,19 @@ section + section{margin-top:3rem}
     <div class="modal-actions">
       <button id="saveNameBtn" class="btn">Confirm</button>
     </div>
+  </div>
+</div>
+
+<div id="goalModal" class="modal">
+  <div class="panel" style="max-width:620px">
+    <h2 style="margin-top:0">Goal controls</h2>
+    <div class="gc-tabs">
+      <button class="btn sm" data-tab="off">Days off</button>
+      <button class="btn sm" data-tab="targets">Goals</button>
+      <button class="btn sm" data-tab="tickets">Tickets</button>
+    </div>
+    <div id="gcBody"></div>
+    <div class="modal-actions"><button class="btn ghost" data-close>Close</button></div>
   </div>
 </div>
 
@@ -963,7 +996,7 @@ async function showApp() {
     promptFamilyIfNeeded();
   }
 
-  await Promise.all([loadTools(), loadCrew(), loadRequests()]);
+  await Promise.all([loadGoalBoard(), loadTools(), loadCrew(), loadRequests()]);
 }
 
 // Only an admin can conjure a tenant out of nothing. Everyone else
@@ -985,7 +1018,7 @@ function renderIdentity() {
   $('familyStatus').textContent = u.family ? u.family.name : 'Unassigned';
   $('crewHeading').textContent  = L.roster;
   $('heroSub').textContent = u.family
-    ? 'All systems nominal. Select a module below to begin your session.'
+    ? ''
     : 'Standing by — a parent or teacher needs to add you before modules unlock.';
 }
 
@@ -1445,6 +1478,10 @@ document.addEventListener('keydown', e => {
   closeModal('memberModal');
 });
 
+</script>
+<script src="shared/goals.js"></script>
+<script src="shared/bridge.js"></script>
+<script>
 boot();
 </script>
 </body>
