@@ -411,6 +411,8 @@ what the hero does.
   birds and sparks. `PLACES` lists what moves in each place.
 - **Sound effects** (`games/typing/sfx.js`) are made in the browser, with no files.
   `LEVEL` evens out how loud each one is.
+- **Hero voices** (`games/typing/voices.js`) play when a hero is hit or knocked
+  out. Clips are in `games/typing/voices/`.
 - **Music** follows the story (`games/typing/music.js`). `moodOf` picks the track
   for a scene, and `TRACKS` holds the two loop points of each file in
   `games/typing/music/`. It has its own switch and volume.
