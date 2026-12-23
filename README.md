@@ -405,6 +405,10 @@ what the hero does.
 - **Pictures** are optional. Add `place-`, `foe-`, `who-` or `hero-` files as
   `.webp` in `games/typing/img/`, then list their names in `img/list.js`.
 
+- **Music** follows the story (`games/typing/music.js`). `moodOf` picks the track
+  for a scene, and `TRACKS` holds the two loop points of each file in
+  `games/typing/music/`. It has its own switch and volume.
+
 Progress is saved in `tool_progress` under `typing-trainer`.
 
 ### Spanish Coach
