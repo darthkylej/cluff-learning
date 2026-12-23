@@ -65,6 +65,7 @@ import { WORDS } from './typing/words.js';
 import { createMusic, moodOf, hushFor } from './typing/music.js';
 import { startScene } from './typing/scene.js';
 import { makeSfx } from './typing/sfx.js';
+import { createVoices } from './typing/voices.js';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Leaving a chapter also ends anything that was waiting inside it.
 const wait=ms=>{ const id=inPlay; return new Promise(r=>setTimeout(()=>{ if(id===inPlay) r(); },ms)); };
@@ -84,8 +85,9 @@ async function loadBook(b){ if(STORY[(b-1)*12]) return; const t=await (await fet
 const bookOf=n=>Math.ceil(n/12);
 
 /* ── Sound effects ────────────────────────────────────────── */
-let AC=null, FX=null;
-const S=new Proxy({},{ get:(_,name)=>(...a)=>{ if(!Q?.sound) return; try{ if(!AC){ AC=new AudioContext(); const c=AC.createDynamicsCompressor(), g=AC.createGain(); g.gain.value=.9; c.connect(g).connect(AC.destination); FX=makeSfx(AC,c); } if(AC.state!=='running') AC.resume(); FX[name]?.(...a); }catch(e){ /* sound is a bonus */ } } });
+let AC=null, FX=null, OUT=null;
+const V=createVoices(async()=>(await api('GET','/games/voices')).key);
+const S=new Proxy({},{ get:(_,name)=>(...a)=>{ if(!Q?.sound) return; try{ if(!AC){ AC=new AudioContext(); const c=AC.createDynamicsCompressor(), g=AC.createGain(); g.gain.value=.9; c.connect(g).connect(AC.destination); FX=makeSfx(AC,c); OUT=c; } if(AC.state!=='running') AC.resume(); FX[name]?.(...a); }catch(e){ /* sound is a bonus */ } } });
 
 /* ── Music ────────────────────────────────────────────────── */
 const M=createMusic(()=>({ on:Q?.music!==false, vol:Math.pow((Q?.vol??35)/100,1.5) }));
@@ -164,7 +166,7 @@ function space(){ return new Promise(r=>{ const id=inPlay; $('line').innerHTML='
 function give(g){ if(!g) return ''; const [k,n]=g.split(' '), v=Number(n)||1; let t='';
   if(k==='coins'){ Q.coins+=v; t=`+${v} coins`; } else if(k==='potion'){ Q.potion++; t='+1 potion 🧪'; } else if(k==='charm'){ Q.charm++; t='+1 lucky charm 🍀 It forgives one slip.'; } else if(k==='shield'){ Q.shield++; t='+1 shield 🛡️ It blocks one hit.'; } else if(k==='strike'){ Q.strike++; t='⚡ You strike first in the next fight.'; } else if(k==='heart'){ Q.hearts++; Q.hp=maxHp(); t='❤️ Your HP grows by 1, and you are fully healed!'; } else if(k==='heal'){ Q.hp=Math.min(maxHp(),Q.hp+v); t=`❤️ +${v} HP`; }
   if(k==='heal'||k==='heart'){ S.heal(); const s=spot($('hero')); view?.burst('heal',s.x,s.y-10,24); } else { S.coin(); if(k==='coins'){ const s=spot($('hero')); view?.burst('gold',s.x+3,s.y+14,16); } } hud(); return `<b style="color:#9a5a10"> ${t}</b>`; }
-function hurt(n,floor=0){ if(n>0&&Q.shield>0&&!floor){ Q.shield--; pop('Shield!',20,'#9fd0ff'); S.clang(); view?.burst('steel',24,36,18); hud(); return 0; } Q.hp=Math.max(floor,Q.hp-n); if(n){ pop('-'+n,20,'#ff8a75'); anim($('hero'),'hurt',420); anim($('stage'),'shake',420); S.ouch(); const s=spot($('hero')); view?.burst('star',s.x+2,s.y,12); }
+function hurt(n,floor=0){ if(n>0&&Q.shield>0&&!floor){ Q.shield--; pop('Shield!',20,'#9fd0ff'); S.clang(); view?.burst('steel',24,36,18); hud(); return 0; } Q.hp=Math.max(floor,Q.hp-n); if(n){ pop('-'+n,20,'#ff8a75'); anim($('hero'),'hurt',420); anim($('stage'),'shake',420); S.ouch(); if(Q.sound&&OUT) V.say(AC,OUT,Q.hp<=0); const s=spot($('hero')); view?.burst('star',s.x+2,s.y,12); }
   if(Q.hp<=0&&Q.potion>0){ Q.potion--; Q.hp=Math.round(maxHp()*.6); pop('Pip pours a potion!',14,'#9dffb0'); S.gulp(); { const s=spot($('hero')); view?.burst('heal',s.x,s.y-10,22); } } hud(); return n; }
 
 /* ── Scenes ───────────────────────────────────────────────── */
@@ -257,5 +259,5 @@ function make(){ const h={name:'Carl',kind:'boy',skin:1,hair:1,cloak:0,pic:0}; s
 
 (async()=>{ try{ who=JSON.parse(atob(localStorage.getItem('cls_jwt').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).session_id.slice(0,8); }catch(e){} const r=await api('GET','/progress/typing-trainer'); let loc=null; try{ loc=JSON.parse(localStorage.getItem(KEY+who)); }catch(e){}
   if(r.error){ $('noKeys').hidden=false; $('noKeys').textContent=r.error; return; }
-  const srv=r.state&&r.state.v?r.state:null; Q={...fresh(),...((loc&&loc.at>(srv?.at||0))?loc:srv||{})}; window.QB={M,get Q(){return Q;},get L(){return L;},press,goal}; camp(); })();
+  const srv=r.state&&r.state.v?r.state:null; Q={...fresh(),...((loc&&loc.at>(srv?.at||0))?loc:srv||{})}; window.QB={M,V,get Q(){return Q;},get L(){return L;},press,goal}; V.load(); camp(); })();
 </script></body></html>

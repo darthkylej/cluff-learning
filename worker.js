@@ -930,6 +930,16 @@ async function getMathSettings(env, userId) {
 // The game asks for this once at boot. A parent gets their own set
 // (they can play to test) plus every learner in the family, so the
 // crew panel is one request rather than one per child.
+// The key that opens the family's hero voices (Quill and Blade).
+async function handleGetVoiceKey(request, env) {
+  return withUser(request, env, async (session) => {
+    const family = await getMembership(env, session.user_id);
+    if (!family) return json(request, { key: null });
+    const r = await query(env, `SELECT to_jsonb(f) ->> 'voice_key' AS key FROM families f WHERE f.id = $1`, [family.id]);
+    return json(request, { key: r.rows?.[0]?.key || null });
+  });
+}
+
 async function handleGetMathSettings(request, env) {
   return withUser(request, env, async (session) => {
     const family = await getMembership(env, session.user_id);
@@ -3855,6 +3865,7 @@ export default {
       if (progressMatch && method === 'GET') return await handleGetProgress(request, env, progressMatch[1]);
       if (progressMatch && method === 'PUT') return await handlePutProgress(request, env, progressMatch[1]);
 
+      if (path === '/games/voices' && method === 'GET') return await handleGetVoiceKey(request, env);
       if (path === '/math/settings' && method === 'GET') return await handleGetMathSettings(request, env);
 
       const mathSettingsMatch = path.match(/^\/math\/settings\/([0-9a-fA-F-]{36})$/);
