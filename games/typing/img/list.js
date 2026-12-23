@@ -1,3 +1,3 @@
 // Pictures that exist in this folder. A key with no picture yet uses the built-in drawing.
 // Backgrounds: place-<key>.webp   Foes: foe-<key>.webp   People: who-<key>.webp   Heroes: hero-1..4.webp
-export const PICTURES = new Set([]);
+export const PICTURES = new Set(['hero-1', 'hero-2', 'hero-3']);
