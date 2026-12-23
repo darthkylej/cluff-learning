@@ -27,6 +27,7 @@ Browser  ──▶  index.html         GitHub Pages
 | `spelling.html` | Spelling Arcade: one word list, three games. |
 | `games/spell-invaders.html`, `restaurant.html`, `pets.html` | Spell Invaders, Comet Café, Critter Club. |
 | `games/fact-runner.html`, `fact-chase.html` | Fact Runner adventure, and the older chase as Chase Mode. |
+| `games/quill-and-blade.html` | Quill and Blade, the typing adventure. Rules in `games/typing/core.js`, story in `games/typing/story/`, pictures in `games/typing/img/`. |
 | `shared/` | Goal timer and celebrations, the Bridge goal board, spelling round, math memory, artwork. |
 | `server/` | Goal rules, family rewards, newspaper, spelling levels, essay word fixing. Pure rules are in the `*-core.js` files. |
 | `data/missions.js` | The three jobs for every Spanish mission. |
@@ -269,7 +270,7 @@ module online is an `UPDATE`, not a frontend change.
 | `essay-coach` | online — `essay-coach.html` |
 | `spanish-tutor` | online — `spanish-coach.html` (after migration 003) |
 | `flight-deck` | online — `flight-deck.html`, parents only (after migration 004) |
-| `typing-trainer` | standby |
+| `typing-trainer` | online — `games/quill-and-blade.html` (after migration 014) |
 
 `tools.audience` is `all` or `parents`. `/tools` drops the parent-only rows for
 anyone who isn't one, so the Flight Deck never appears on a learner's grid —
@@ -384,6 +385,27 @@ The Flight Deck reads the assignment, not that dead field — the roster line
 shows which operations a learner is set to practise and the module panel spells
 out the ranges, so a child restricted to multiplication doesn't go on being
 reported as doing all four.
+
+### Quill and Blade (typing)
+
+A 108-chapter story in nine books, one chapter per school day. The learner types
+what the hero does.
+
+- **It fits the learner.** The first lines find their speed. Lines get longer, and
+  capitals and punctuation arrive, as they improve. The expected speed sits 2% to
+  12% above what they can do now and climbs through the year (`goalWpm`).
+- **Fights**: speed and accuracy set the damage dealt and how well a blow is
+  dodged. Three clean lines charge the blade. Fast mashing does nothing.
+- **Other scenes**: beat the clock, cross a log with no mistakes, sneak, pick a
+  lock, run away, and choose what happens next.
+- **Every chapter is about ten minutes of typing at any speed.** Fights are sized
+  to fill whatever the story lines leave (`fillBudget`). A test checks all 108.
+- **Story format**: plain text, one scene per line. The marks are listed in
+  `parseStory`. `|` marks where a long line may be cut for a slower typist.
+- **Pictures** are optional. Add `place-`, `foe-`, `who-` or `hero-` files as
+  `.webp` in `games/typing/img/`, then list their names in `img/list.js`.
+
+Progress is saved in `tool_progress` under `typing-trainer`.
 
 ### Spanish Coach
 

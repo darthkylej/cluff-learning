@@ -1,0 +1,211 @@
+// BOOK 1: THE LAST LETTER
+= 1 The Last Letter [millbrook]
+> In the village of Millbrook, a lantern has burned on top of the old mill for three hundred years. Nobody remembers why. Tonight it is flickering.
+- @ carried the last letter of the day | up the long hill to the mill.
+- The wind pulled at {s} hat | and tried to steal the letter twice.
+- @ knocked on the crooked door | and waited in the cold.
+> No answer. The letter is addressed to "Whoever Comes Next." That is odd. So is the ink, which is moving.
+! @ grabbed the letter | before the wind could take it. => {E} caught it by one corner. A silver coin fell out of the envelope! :: The letter tumbled down the hill, and {e} had to chase it through a puddle. ; coins 15
+- @ broke the wax seal | and unfolded the thin paper.
+- The letter said to climb the stairs | and take the silver quill.
+> High above, the great lantern coughs, dims, and goes out. Something soft and grey slides under the door.
+- @ ran up the stairs | and found the quill lying on an open book.
+- When {e} picked it up, | the quill stretched into a shining sword.
+> A line of silver words appears in the book. "What is written true is done." Then the grey thing reaches the top step.
+* inkling: It looks like a puddle that learned to stand up. It has no face, and it wants the book.
++a @ held the sword with both hands | and swung as hard as {e} could.
++d @ hopped backward | as the inkling splashed at {s} boots.
+- @ stood in the dark with the book in {s} arms | and wondered what had just happened.
+
+= 2 A Voice in the Hood [millbrook]
+> By morning, the grey has crept into Millbrook. The sign over the bakery is blank. The baker cannot remember the word for bread.
+- @ walked down the main street | and every sign was empty.
+- {E} asked the blacksmith for his name, | but the man only frowned.
+- @ opened the silver book | and wrote the name of the village inside.
+> At once the painted letters come back on the village sign. The book is real. The quill is real. And something is snoring in {s} hood.
+- @ reached into {s} hood | and pulled out a very round hedgehog.
+pip> Careful! These spines are freshly brushed. I am Pip, keeper of the Evercopy. That is the book. You are holding it upside down.
+- @ turned the book around | and pretended it had been that way all along.
+pip> That grey stuff is the Hush. It eats words. First signs, then songs, then names. Nine lanterns hold it back, and yours just went out.
+? What should @ ask first?
+1 How do we light it again? => "Good question," says Pip. "With a spark from the Heartwood, deep in the Whispering Wood." He digs a honey drop out of his fluff and hands it over. ; potion
+2 Why is there a hedgehog in my hood? => "It was warm, and I was tired," says Pip. "Also, I am very important." He pays rent in advance, one shiny button at a time. ; coins 20
+- @ packed bread, a rope, and a warm coat | and hid the book under {s} shirt.
+^ inkling: Three inklings ooze out of the well and see the book. Pip suggests running.
+- @ crossed the last field | and stepped under the trees of the Whispering Wood.
+
+= 3 The Whispering Wood [wood]
+> The trees here really do whisper. Mostly they gossip about squirrels.
+- @ followed a narrow trail | between the tall dark trees.
+- The branches whispered rumors | as {e} walked beneath them.
+pip> Do not answer them. My cousin answered a birch once. He was there for nine days.
+- @ kept {s} mouth shut | even when a willow told a very good joke.
+> The trail ends at a stream, fast and brown with rain. A single mossy log lies across it.
+~ @ put one foot in front of the other.
+~ {E} did not look down at the water.
+- @ stepped onto the far bank | and finally let out {s} breath.
+! @ snatched a branch | as the bank crumbled away. => {E} swung to safety and landed beside a patch of healing moss. :: {E} slid into the mud up to {s} knees. Pip thought it was hilarious. ; potion
+- @ heard a low growl | somewhere behind the ferns.
+* wolf: A lean grey wolf steps onto the path. The Hush has made it forget that it was ever afraid of people.
++d @ kept the sword between them | and backed against a tree.
+- The wolf shook its head as if waking up, | then trotted off into the dark.
+- @ built a small fire | and listened to the trees until {e} fell asleep.
+
+= 4 The Baker with a Sword [wood]
+> The smell of cinnamon wakes them. In the middle of the forest, somebody is baking.
+- @ crept through the bushes | and found a tiny cottage with a huge oven.
+- An old man with a wooden leg | was rolling dough with a sword sheath.
+bram> You hold that blade like a wet fish. Sit down. Eat something. Then I will teach you.
+- @ ate four cinnamon rolls | before remembering to say thank you.
+pip> That is Bram Holloway! He was the finest swordsman in the king's guard. Now he makes pie.
+bram> Pie never tried to stab me. Now stand up. Feet apart. Good words make a strong blade. Sloppy words make a butter knife.
+- @ planted {s} feet | and raised the silver blade.
+- Bram tapped the sword left, then right, | then knocked it out of {s} hand.
+- @ picked it up again | and did not complain.
+! @ blocked the rolling pin | before it reached {s} nose. => "Ha! There it is!" Bram shouts. "Now you will strike first next time." :: Bonk. "You will remember that one," says Bram kindly. ; strike
+* thief: Two road thieves followed the smell of cinnamon too. They want the silver blade and all of the pie.
++a @ remembered to keep {s} feet apart | and struck with one clean word.
+- Bram wiped flour off his hands | and reached for his own old sword.
+bram> Those lanterns are going out all over the kingdom. I suppose the pie can wait.
+
+= 5 The Goat Who Ate the Map [wood]
+> Bram has a map of the Whispering Wood. At least, he had one last night.
+- @ searched the whole cottage | and found only a corner of the map.
+- A white goat stood by the woodpile, | chewing slowly and looking proud.
+bram> Biscuit! That map was older than I am!
+- @ grabbed the last scrap | before the goat could swallow it.
+> The scrap shows a tree shaped like an open hand, and a tiny drawing of a heart.
+- @ looked at the goat, | and the goat looked at the silver book.
+! @ hugged the book to {s} chest | and spun away from the goat. => Biscuit gets a mouthful of air. She seems to respect that. :: Biscuit eats the blank last page. Pip faints. ; coins 15
+- Biscuit followed them out the gate | as if it had been her idea.
+? Which way should they go?
+1 Follow the goat => Biscuit leads them straight to a patch of sweet clover. Under it is an old soldier's lunch box, with a full flask inside. ; potion
+2 Follow the crows => The crows lead them to a scarecrow wearing a very sturdy vest. Nobody else is using it. ; shield
+- @ marked the trail with chalk | so they could find the way home.
+* wolf: A bigger wolf blocks the road. Biscuit lowers her horns, but @ gets there first.
+- They camped under the tree | that was shaped like an open hand.
+- @ tied the goat to a root, | and by morning she had eaten the rope.
+
+= 6 The Hollow Tree [wood]
+- @ pressed {s} palm | against the smooth grey bark.
+> The wooden fingers creak and curl open. A stair winds down among the roots, into golden light.
+pip> The Heartwood is below. So are other things. I will be brave from inside the hood.
+- @ lit a candle | and counted the steps on the way down.
+- Roots as thick as barrels | twisted across the ceiling.
+> At step ninety, somebody has set a very old door with a row of numbered pegs. A riddle is carved above it. "Count the lanterns, count the moons, count the legs on two raccoons."
+# 9-1-8 => Click, clack, thunk. Nine lanterns, one moon, eight legs. The door swings open.
+- @ slipped through the door | and froze in {s} tracks.
+> The room is full of sleeping inklings. Hundreds of them, breathing like the tide.
+% @ took off {s} boots and carried them.
+% {E} stepped over one, then another.
+% Bram held his wooden leg in the air.
+- @ reached the far side | without waking a single one.
+- Then Biscuit sneezed | so loudly that dust fell from the roof.
+^ inkling: Every inkling in the room wakes up at once.
+- @ slammed the root door shut | and leaned on it with all {s} weight.
+- On this side of the door, | the golden light was even brighter.
+
+= 7 The Heartwood Spark [heartwood]
+> The Heartwood is a tree inside a tree. It is made of amber, and light moves inside it like honey.
+- @ walked toward the glowing tree | with one hand over {s} eyes.
+- A small spark floated down | and hovered in front of {s} nose.
+pip> It has to choose you. Be honest. Sparks can always tell.
+? The spark seems to be waiting for something.
+1 I am scared, but I will try => The spark hums happily. It drops into {s} hand, warm as fresh bread, and {e} feels stronger. ; heart
+2 I miss my quiet life => The spark bumps {s} cheek like a cat. Then it settles in {s} hand and warms {m} right through. ; heal 10
+- @ closed {s} fingers around the spark | and it did not burn at all.
+- The whole tree rang like a bell, | and far away something heard it.
+> A voice comes down the stairs. It is dry as paper. "Which one of you woke my inklings?"
+- A tall pale man in a long coat | stood at the bottom of the steps.
+- His fingers were stained with ink, | and his eyes looked very tired.
+scribe> Give me the book, child. You do not know how much it hurts to remember.
+- @ shook {s} head | and held the book tighter.
+* inkling: The Pale Scribe tips his ink bottle. The spill grows arms.
++d @ held up the spark | and the inkling shrank away from the light.
+- When the last inkling popped, | the pale man was already gone.
+
+= 8 The Fire in the Fern Valley [wood]
+- @ carried the spark in an old jam jar | and it glowed like a tiny sun.
+bram> I know that man. Aldous Fenn. He was the royal scribe, the best there ever was. Gentle fellow. He used to read to the kitchen boys.
+- @ tried to picture the pale man | reading stories in a warm kitchen.
+- Smoke drifted between the trees, | and Bram stopped to sniff the air.
+> The road thieves have set fire to the dry ferns to flush them out.
+- @ soaked {s} scarf in the stream | and tied it over {s} nose.
+^ thief: The fire is behind, the thieves are close, and the only way is through the valley.
+! @ kicked the beaver dam | and jumped out of the way. => The dam bursts. A wall of water puts out the fire and washes the thieves around the bend, along with a purse. :: The dam holds until the third kick, and by then everyone's eyebrows are a bit shorter. ; coins 25
+- Biscuit trotted out of the smoke | with a thief's hat in her mouth.
+* thief: One very wet, very hatless thief climbs out of the creek. He is not happy.
++d @ slipped on the wet stones | but blocked the swing just in time.
+- @ gave the thief a dry blanket | and told him to go home.
+bram> That was well done. Any fool can win a fight. It takes a bit more to end one.
+- They shared a cold supper | and watched the last of the smoke float away.
+
+= 9 The Troll Toll [bridge]
+> The only bridge back to Millbrook has a new sign. It says TROLL BRIJ. PAY OR GO SWIM.
+- @ read the sign twice | and noticed the spelling.
+- Under the bridge sat a moss covered troll, | picking his teeth with an oar.
+mosstooth> Toll is one goat.
+- Biscuit stared at the troll | and slowly ate his sign.
+? The troll waits, drumming his giant fingers.
+1 Offer to fix his spelling => Mosstooth is touched. Nobody has ever offered. He gives @ a lucky pebble but still wants the goat. ; charm
+2 Offer him a cinnamon roll => Mosstooth eats all nine. He gives @ the change from his last customer but still wants the goat. ; coins 30
+- @ stepped in front of the goat | and drew the silver quill.
+mosstooth> Little pen against big troll? Ha! Come back tomorrow with a longer pen.
+- @ promised to come back | and spent the evening practicing in the reeds.
+- Bram threw pine cones | while @ knocked them out of the air.
+! @ hit the last pine cone | right back at Bram. => It bounces off his bald head. "Good!" he laughs. "Do that tomorrow." :: It lands in the soup. "We will call that a draw," says Bram. ; strike
+* rat: The noise wakes something in the reeds. River rats, as big as dogs, and hungry.
+- @ slept with the book as a pillow | and dreamed of longer pens.
+
+= 10 Old Mosstooth [bridge]
+- At sunrise @ walked out | onto the middle of the bridge.
+- The boards creaked | as the troll climbed up to meet {m}.
+bram> Feet apart. Eyes open. He is strong, but he has the brains of a turnip.
+mosstooth> I like turnips!
+- @ bowed politely, | because Bram said a swordsman always bows.
+- Mosstooth bowed too, | and bumped his head on the railing.
+** mosstooth: The troll picks up his oar and swings it in a circle. The whole bridge hums.
++a @ ran along the railing | and smacked the troll on his mossy nose.
++a @ slid between his feet | and tickled him behind the knees.
++a @ jumped onto his back | and pulled his hat down over his eyes.
++d @ dropped flat on the boards | as the great oar whistled overhead.
++d @ hopped over the oar | like a child with a jump rope.
++d @ grabbed the railing | while the whole bridge rocked from side to side.
+- Mosstooth sat down with a thump | and started to laugh.
+mosstooth> Nobody ever stayed to play before. They all just scream. You can cross for free. Goat too.
+- @ painted him a new sign | and every word was spelled correctly.
+- The troll read it out loud | and wiped his eyes with a lily pad.
+
+= 11 Millbrook in the Mist [millbrook]
+> Grey mist lies over Millbrook, as deep as a man's waist. No dogs bark. No doors open.
+- @ called out to {s} neighbors, | but no one knew {s} name.
+- The blacksmith held his hammer | and could not think what it was for.
+pip> They are still in there. The words are only sleeping. Get that spark to the lantern before sundown.
+% @ moved softly through the empty market.
+% The mist curled around {s} ankles.
+% {E} held the jar under {s} coat.
+- @ passed {s} own front door | and it hurt to keep walking.
+- A little girl sat on the steps | holding a doll with no face.
+- @ wrote the word friend in the book | and gave the page to the girl.
+> The doll's stitched smile comes back. So does the girl's.
+* inkling: The mist bunches up and stands. The Hush knows what is in the jar.
++a @ shouted {s} own name | and cut the grey thing in half.
+- The mill stood at the top of the hill, | black against the red sky.
+- @ took one long look at the village | and started to climb.
+
+= 12 The Mill Lantern [millbrook]
+> A hundred and twelve steps to the lantern. The sun is touching the hills.
+- @ counted the steps out loud | so {e} would not think about the shadows.
+^ inkling: At step forty, the stairs behind {m} fill with grey, rising like water in a bucket.
+~ @ crossed the broken beam with {s} arms out.
+~ One more step and {e} would be there.
+- @ opened the jar | and the spark jumped into the cold lantern.
+> For one breath, nothing. Then gold light pours over Millbrook like a sunrise in a hurry.
+- Down in the village the signs came back | one word at a time.
+- The baker leaned out his window | and shouted the word bread.
+* inkling: The last of the Hush boils up the stairs in one furious lump. It has nowhere left to go but through @.
++a @ stood in front of the lantern | and did not move an inch.
+- When it was over, | somebody downstairs was laughing and somebody was crying.
+pip> One lit. Eight to go. The next is in the marshes, a week down the river. I hate boats.
+- @ hugged everyone {e} knew | and quite a few people {e} did not.
+- In the morning the four of them set off, | and the lantern watched them all the way down the road.

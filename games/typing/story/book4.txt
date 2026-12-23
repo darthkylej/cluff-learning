@@ -1,0 +1,223 @@
+// BOOK 4: THE CITY OF MASKS
+= 37 The City of Masks [city]
+> In Vellport, everyone wears a mask, and no one uses a name. "Good morning, Blue Feather." "Lovely day, Two Beaks."
+- @ bought a plain paper mask | and it itched at once.
+- The fountains were silent, | and the statues had smooth, empty faces.
+wren> When did you all start wearing masks?
+- A woman in a fox mask thought hard, | and then she began to cry.
+> A month ago, her face stopped looking like hers. She put on the mask so nobody would notice. So did everyone else.
+- @ wrote a description of her in the book, | from the freckles to the crooked smile.
+- She lifted the mask, looked in a window, | and laughed out loud.
+? She offers @ something from her stall.
+1 A warm meat pie => It has gravy. @ sees a brief vision of a better world. ; heal 12
+2 A silver ribbon for the blade => Tied to the hilt, it flutters when a foe is about to move. ; strike
+pip> The city lantern is called the Mirrorlight. It hangs in the tower of the Academy. Only a champion may climb up there.
+* mask: Somebody saw what the book can do. Masked thieves drop from the awnings.
++a @ pulled down an awning | and wrapped a thief up like a sausage.
+- Bram pointed at a poster on the wall | and started to smile.
+- It said the Grand Tournament | would begin in three days.
+
+= 38 The Fencing Academy [academy]
+- The Academy hall smelled of floor wax | and very expensive boots.
+- @ walked in with a goat, | and forty students stopped fencing.
+corin> You. Turnip Bucket. The kitchen door is around the back.
+- @ said that {e} was there to sign up | for the Grand Tournament.
+- The laughter went on for a while, | and @ waited for it to finish.
+> Then the fencing master sees the old man behind them. She puts down her sword. "Bram Holloway," she says. "You still owe me a hat."
+- Madame Isolde Finch looked @ up and down | and tossed {m} a practice sword.
+isolde> Ten touches. Against my students. If you are still standing, you may enter.
+* duelist: The first student bows. She is fast, and she is not laughing.
++d @ turned the point aside | with the smallest move {e} could make.
++a @ waited, waited, and then struck | right in the middle of her fancy flourish.
+! @ caught the tenth sword | an inch from {s} mask. => "Hm," says Madame Finch. From her, that is a parade. She hands over her second best gloves. :: Bop. "But still standing," says Madame Finch. "Fine." ; shield
+- @ wrote {s} fake name on the list, | then crossed it out and wrote the real one.
+- Corin Vale read it twice, | and he did not make a joke.
+- That night every muscle hurt, | even the ones {e} had never met before.
+
+= 39 Training Day [academy]
+isolde> A sword is a pen. You do not stab the page. You write on it.
+- @ practiced the same three steps | until the candle burned down.
+- Step, turn, strike. | Step, turn, strike.
+- Madame Finch put a coin on the tip of the blade | and told {m} not to drop it.
+~ @ held the blade level and began to walk.
+~ {E} turned at the wall and the coin stayed put.
+~ Up the stairs and down again without a wobble.
+isolde> Good. Now with the goat chasing you.
+^ hound: Biscuit takes her new job very seriously.
+- Wren watched from the window | and sketched the lock on the tower door.
+- Late at night @ saw a light downstairs | and followed the sound of a sword.
+> Corin Vale is alone in the hall, fighting a straw man. He has been at it for hours. His hands are bandaged.
+corin> My father says second place is a polite word for loser. Go to bed, Turnip.
+- @ picked up a practice sword | and stood across from him instead.
+* duelist: Corin fights as if someone is grading him.
++d @ blocked high, low, and high again | and heard him laugh in surprise.
+- They fenced until the windows turned pink | and neither one kept score.
+
+= 40 Round One [arena]
+> Ten thousand masks fill the arena. It is very strange to be cheered by people with no faces.
+- @ walked out onto the white sand | and tried to remember how knees worked.
+- Trumpets blew, | and Pip waved a very small flag.
+bram> They are only people. Under every one of those masks is somebody who once tripped on the stairs.
+- @ bowed to the north, the south, | and one confused juggler.
+* duelist: The first opponent wears a hawk mask and throws his cape at {m} before the bell.
++a @ caught the cape | and threw it right back over his head.
+- The hawk shook hands afterward | and asked where {e} got the gloves.
+! @ saw the net fall | and rolled out from under it. => Somebody up in the cheap seats is cheating. @ bows to them, and the crowd throws coins. :: It takes a while to get untangled, and some of the crowd is throwing vegetables. ; coins 40
+- @ looked up at the high seats | and saw a silver mask looking back.
+> The person in silver does not clap. The people sitting nearby lean away without knowing why.
+* mask: The next fighter is not on the list. Neither are his two friends.
+- @ won the round, | and lost half of one sleeve.
+- In the locker room a note was waiting | under {s} left boot.
+- It said, go home, | in ink that was still wet.
+
+= 41 Rooftops [rooftops]
+- @ could not sleep, | so {e} climbed out onto the roof for air.
+- The whole city was dark, | except for one window in the tallest tower.
+- A figure in a silver mask | was carrying a sack across the rooftops.
+wren> Please tell me we are going to follow that.
+% @ crossed the tiles like a cat.
+% {E} ducked behind a chimney and waited.
+% Wren stepped on a pigeon and it swore at her.
+- The silver figure stopped, | turned around, and ran.
+^ mask: Now @ is the one doing the chasing. Two guards in masks are doing the chasing behind {m}.
+~ @ ran along the washing line pole.
+~ {E} did not think about how far down it was.
+- @ jumped from roof to roof | with the moon right behind {m}.
+! @ grabbed the corner of the sack | as the thief leaped away. => The sack rips open. Out pour a hundred brass name plates and a bag of silver. :: @ gets a fistful of cloth and a face full of roof. A few name plates tumble free. ; coins 35
+- Every plate had a name on it, | stolen from the doors of the city.
+wren> The masks. The faces. The names. It is not only the Hush. Somebody here is helping it.
+* mask: The guards have caught up, and the roof is not very wide.
++d @ leaned back over the edge | while a sword cut the air above {s} nose.
+- @ carried the name plates home | and hung as many as {e} could before sunrise.
+
+= 42 The Clockwork Market [clockmarket]
+- Wren had been talking about the clockwork market | since they were on the raft.
+wren> Look! Springs! Look, tiny springs! Look, a spring so big you could live in it!
+- @ carried her bags | and then carried her other bags.
+- A brass bird sat on every stall, | and each one turned its head as they passed.
+- @ stopped to look at a music box | shaped like a little boat.
+> When it opens, it plays the song. Light the lamp and close the door. Wren stops talking in the middle of a word.
+- The old shopkeeper said it came from Tidewell, | a village that was not there anymore.
+wren> What happened to it?
+- He said there had been a flood, fourteen years ago, | and then he frowned.
+- He could not remember | why he had started to say so.
+? Wren stares at the music box. She has no money left.
+1 Buy it for her => "You did not have to," says Wren. She does not let go of it for the rest of the day. Later she tucks something into {s} pack. ; charm
+2 Trade the shopkeeper a page of his memories => He reads it, wipes his glasses, and will not take a coin. He even adds a bottle of something green. ; potion
+* clockguard: The brass birds all scream at once. The market guards tick to life and turn toward the book.
++a @ found the winding key in its back | and turned it the wrong way.
+- @ ran through the market | under a storm of flying springs.
+- Wren filled both her pockets | as they went.
+
+= 43 Round Two [arena]
+- The second day was hotter, | and the crowd was twice as loud.
+- @ faced twin sisters in cat masks | who finished each other's sentences.
+> "You look--" "--like lunch," they say.
+* duelist: The rules allow twins. @ checked. Twice.
++a @ stepped aside at the last moment | and the twins bowed to each other by accident.
++d @ spun between the two swords | like a coin on a table.
+- @ shook four hands | and got one apology.
+- Across the arena Corin beat a giant | in six seconds and looked miserable about it.
+- A man in a gold mask sat in the front row | and did not even nod.
+- @ sat down beside Corin | and handed him half of a sandwich.
+corin> What is this?
+- @ said that it was ham, | and also that he had fenced beautifully.
+> Corin looks at the sandwich for a long time. "Nobody has ever said that part," he says.
+! @ knocked the cup away | before Corin could drink from it. => The spilled water hisses on the stone. Corin goes pale. Then he gives @ the ring from his glove. :: Corin takes one sip and turns green. He will live, but he will be cross. ; heart
+- A server in a silver collar | was walking quickly toward the gate.
+^ mask: They chase him out of the arena and into a street full of parade floats.
+- He got away over a wall, | but he dropped a key with a mirror on its handle.
+
+= 44 The Mirror Key [academy]
+- The key fit a door behind the trophy case | that nobody had ever noticed.
+- @ and Wren and Corin | stood and looked down into the dark.
+corin> I am only coming to make sure you do not steal a trophy.
+- @ went first, | because somebody had to.
+> The passage is lined with mirrors. In every one of them, @ is wearing a different mask.
+- In one mirror {e} was a king, | and in another {e} was nobody at all.
+pip> Do not look too long. That is how they get you to choose.
+% @ walked with {s} eyes on the floor.
+% The reflections turned to watch {m} go.
+% Corin whispered that his was crying.
+- At the end was a room full of faces | hanging on hooks like coats.
+> They are only masks. Empty ones. Under each is a brass plate, and on each plate is a name.
+# 7-0-7-0 => The case unlocks. Inside is a letter, signed with a quill.
+- The letter promised someone a crown | if the city forgot its king.
+- Corin held it up to the light | and his hands began to shake.
+corin> I know this seal. I have seen it on my breakfast table every day of my life.
+* clockguard: The lights come on. Four clock guards roll out from behind the mirrors.
++d @ dropped behind a mirror | and the clock guard attacked its own reflection.
+- They ran back up the stairs, | and nobody said anything until morning.
+
+= 45 Father and Son [city]
+> Lord Vale lives in the biggest house in Vellport. It has forty rooms, and all of the clocks are fast.
+- @ stood outside the gate with Corin | and waited for him to decide.
+corin> If I say it out loud, it will be true.
+- @ said that it was already true, | and that he did not have to say it alone.
+- Corin walked up the steps | and rang his own doorbell.
+- Lord Vale came down in a silver mask | and did not bother to take it off.
+silver> The Scribe asked for so little. A few names. In return I shall be king of a city that never argues. You should be grateful, boy.
+- Corin put the letter on the table | and said that he was not.
+- For a moment the house was so quiet | that @ could hear every clock.
+silver> Then you are no son of mine. I will simply have you crossed out.
+! @ grabbed Corin's arm | and pulled him out the window. => They land in a hay cart, exactly as if they had planned it. The driver was carrying medicine, and he is a fan. :: They land in a rose bush. Roses are terrible. ; potion
+^ clockguard: The gates are closing, and the guards on the wall have been wound up tight.
+- Corin did not talk for a long time, | so @ just sat there with him.
+* mask: The Silver Mask has a great many friends, and he has sent all of them.
+- Bram brought soup up to the roof | and put his coat around the boy.
+bram> There is a spare bunk. It was my son's. It has been empty long enough.
+
+= 46 The Final Round [arena]
+- The last two names on the board | were Corin Vale and @.
+corin> If I win, he wins. He has bet the whole city on it. But I do not know how to lose. Nobody ever showed me.
+- @ thought about that | all the way out to the middle of the sand.
+- {E} saluted with the silver quill, | and Corin saluted back.
+* duelist: Corin comes at {m} like a summer storm. It is the best fencing anyone here has ever seen.
++a @ used the step they had invented together | at four in the morning.
++a @ stopped thinking and listened | to the rhythm of his feet.
++d @ met his blade halfway | and the crack rang off the roof.
+- They fought for an hour, | and the crowd forgot to cheer.
+- Then Corin pulled off his mask, | dropped it in the sand, and smiled.
+corin> I am Corin. I like fencing, and ham, and I hate this city's hats. And I yield.
+> Silence. Then, high in the cheap seats, a woman with freckles stands up and takes off her fox mask.
+- One by one ten thousand masks came off, | and the arena filled up with faces.
+! @ dove across the sand | and knocked Corin flat as an arrow flew. => It hits the mask lying on the sand instead. Corin says a word that Madame Finch pretends not to hear, and gives @ his lucky pin. :: It nicks {s} shoulder. "You are bleeding," says Corin. "I told you not to do that." ; charm
+^ mask: Up in the high seats, the Silver Mask is running for the tower.
+
+= 47 The Silver Mask [tower]
+- The tower had three hundred stairs, | and @ was getting tired of stairs.
+- Clouds blew past the windows, | and the city shrank to the size of a rug.
+~ @ crossed the broken stair on one foot.
+~ {E} held the rail and did not look out.
+- At the top a cold white lamp | hung inside a ring of mirrors.
+silver> Do you know what I see from up here? Hats. Thousands of hats. They do not need names. I need a crown.
+** silvermask: Lord Vale draws a long thin sword. In the mirrors, there are forty of him.
++a @ watched the floor instead of the mirrors | and found the only real pair of boots.
++a @ smashed the nearest mirror | and ten Lord Vales disappeared.
++a @ used the fancy flourish | just to annoy him.
++a @ cut the strings of the silver mask | with the very tip of the blade.
++d @ trusted {s} ears | and blocked a sword {e} could not see.
++d @ bent backward over the railing | with the whole city upside down below {m}.
++d @ kicked a mirror into the path | of the thin silver sword.
+- The silver mask cracked in half | and rang on the stone like a bell.
+> Without it, he is only a man with thinning hair. He looks at his own hands. He looks at Corin, who has come up the stairs behind them.
+corin> I am not going to cross you out. But you are going to help hang every one of those names back up.
+- Lord Vale sat down on the top step, | and he looked almost relieved.
+
+= 48 The Mirrorlight [tower]
+- The lamp had no fuel, no wick, | and no place to put a spark.
+wren> It is a mirror. It does not make light. It gives back whatever you show it.
+- @ looked into the glass | and saw a very tired person in one sleeve.
+? What does @ show the mirror?
+1 A brave face => The mirror flickers politely. Then @ laughs, because {s} hair is standing straight up, and the lamp blazes at once. It likes that one better. ; heart
+2 A true face => Tired, scared, a bit proud, and missing a sleeve. The lamp blazes so bright that all the coins in Vellport wink. ; coins 50
+- White light swept across the roofs, | and the statues got their faces back.
+- Down in the streets people read their names | out loud on their own front doors.
+* clockguard: The clock guards were never told that the war is over. A dozen of them march out of the stairwell.
++a @ sent a flash of light into its glass eyes | and jumped onto its shoulders.
+- Madame Finch gave @ the champion's sash, | and Bram finally paid her for the hat.
+isolde> The next one is the Tidelight, out beyond the harbor. My sister has a ship. Do not lend her money.
+corin> You will need someone who can actually fence.
+- @ said that there was a spare bunk, | and that the goat snored.
+! @ caught the rope | as the ship was pulling away. => {E} swings aboard like a pirate. Somebody on deck throws {m} an apple. :: {E} swims the last bit. The harbor tastes just as it smells. ; potion
+- Behind them the Mirrorlight turned slowly, | and Vellport waved goodbye with ten thousand hands.

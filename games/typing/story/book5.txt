@@ -1,0 +1,226 @@
+// BOOK 5: THE SALT SEA
+= 49 The Laughing Gull [ship]
+sable> I am Captain Sable Finch, and this is the Laughing Gull! Best ship on the water! Do not lean on that. Or that. That is mostly paint.
+- @ picked up a mop | and learned that ships need a lot of mopping.
+- The deck tipped left, then right, | and Bram went to lie down.
+- Biscuit stood on the very front of the ship | with her beard blowing in the wind.
+- @ climbed the rope ladder | up to the crow's nest.
+~ @ stepped out along the swaying beam.
+~ {E} held on when the ship rolled.
+~ One hand, one foot, then the other hand.
+- From up there the sea looked endless, | and the sky was in no hurry.
+! @ spotted the reef | and yelled for the captain to turn. => "Hard over!" The Gull scrapes past. Captain Finch flips {m} a gold coin, then a second one. :: Crunch. "That was mostly paint too," says the captain bravely. ; coins 40
+* crab: A crab the size of a cart climbs over the rail. It has come for the mop.
++a @ poked it in the soft spot | under its chin, if crabs have chins.
+- For supper they had crab soup, | and seconds, and thirds.
+- @ fell asleep in a hammock | and only fell out of it twice.
+
+= 50 Pirates Before Breakfast [ship]
+- @ woke up to the sound of a bell | and somebody shouting about breakfast.
+- It was not breakfast. | It was a black flag.
+sable> Do not worry! I know those fellows! I owe them quite a lot of money!
+- @ buckled on the silver blade | with egg still on {s} chin.
+- Hooks flew over the rail, | and rough hands pulled the ropes tight.
+* pirate: They swing across with knives in their teeth, which makes it very hard to understand their threats.
++a @ cut the rope | just as a pirate let go of the other side.
++a @ dumped the pot of cold porridge | on the biggest one's head.
++d @ parried with the sword in one hand | and a frying pan in the other.
+? The pirate captain is stuck in the porridge pot.
+1 Help him out => He is so surprised that he hands over his lucky tooth. "Nobody ever helps," he sniffs. ; charm
+2 Ask what the Scribe is paying him => "Fifty gold!" says the pot. "Half now!" @ takes the half. ; coins 50
+- Wren untied their ship from the other one | and gave it a push with her foot.
+^ pirate: The second pirate ship is faster. The Gull will have to dance.
+- @ hauled on the sail | until {s} hands were red and raw.
+- The pirates shrank to a dot, | still yelling something about manners.
+- Then @ had breakfast.
+
+= 51 The Island That Was Not There [island]
+> At noon there is an island on the left. At one o'clock there is not. At two it is back, looking innocent.
+sable> It is not on the map. That means either treasure or trouble. I love both.
+- @ rowed the little boat | through warm green water.
+- The sand was soft and springy, | and it was covered in short brown hair.
+pip> This island is breathing.
+- @ stood very still, | and the island yawned.
+> It is a sea turtle. It is a mile long. It has palm trees on its back, and it has been asleep since before there were kings.
+- @ walked up to the giant eye | and said a polite hello.
+turtle> LITTLE ONE. THE SEA IS FORGETTING ITS SONGS. THE WHALES HAVE GONE QUIET.
+- @ sang the only song {e} could think of, | and it was the one that Wren hummed.
+> Light the lamp and close the door. The turtle's eye grows wet. TIDEWELL, she says. THE PEOPLE OF TIDEWELL SANG THAT TO ME.
+wren> Did you know them? Did you know my people?
+turtle> I CARRIED A CRADLE, ONCE. ON A NIGHT OF GREAT WATER. I SET IT DOWN BY A RIVER.
+- Wren sat down in the warm sand | and held on to the music box.
+* crab: The crabs that live on the turtle do not like visitors near her eyes.
++d @ hopped over a snapping claw | and landed on another crab's back.
+! @ pulled the rusty hook | out of the great flipper. => The turtle sighs like a warm wind. She nudges a pearl toward {m} with her nose. :: It takes ten more tries and most of the afternoon, but out it comes. ; heart
+- They rode on her back all night, | with the stars above and below.
+
+= 52 The Quiet Whales [sea]
+- By morning a gray calm lay on the water, | and the sails hung like wet laundry.
+- Enormous shapes drifted under the ship | and did not make a sound.
+- @ leaned over the rail | and trailed {s} fingers in the cold water.
+- One whale rose beside {m} | and looked at {m} with a dark, sad eye.
+pip> She has a calf somewhere. She has forgotten how to call him.
+- @ opened the Evercopy | and tried to write down a sound.
+- The first try looked like soup, | and the second looked like snoring.
+- @ drew one long line that climbed, | dipped, and climbed again.
+> The whale shivers. Then she sings. It goes through the hull, through the mast, and through everybody's bones. Miles away, something small sings back.
+~ @ slid down the rope to the whale's back.
+~ {E} walked along her spine on bare feet.
+~ {E} set the page gently on the water.
+* serpent: The song wakes something else as well. A serpent uncoils from the deep, hungry and silent.
++d @ grabbed the mast | as the serpent looped around the ship.
++a @ ran up the curve of its neck | and struck behind the jaw.
+! @ held on tight | as the whale leaped. => For a second the whole world is sky. When they land, there is a tooth as long as {s} arm stuck in the deck, and it makes a fine blade guard. :: For a second the whole world is sky, and then it is very much water. ; strike
+- The whales swam beside them all day, | and not one of them stopped singing.
+
+= 53 A Game of Cards [ship]
+- It rained for a week, | and everyone got tired of everyone else.
+- Bram and the captain played cards, | and both of them were cheating.
+- Corin tried to teach the goat to bow. | The goat tried to teach Corin to eat rope.
+- @ found Wren in the bottom of the ship | taking apart the compass.
+wren> A cradle, @. I was in a cradle. Somebody put me in it. Somebody closed the lid and hoped.
+- @ sat down on a barrel | and passed her the small screwdriver.
+wren> What if they are still looking? What if they forgot that they are?
+- @ said that they would find out, | and that {e} never skipped to the end of a book.
+? Wren is trying not to cry on the compass.
+1 Make a very bad joke => What do you call a sleeping goat? A nap sack. Wren laughs so hard she drops a gear. It fits perfectly into {s} shield. ; shield
+2 Just sit there => They sit. The rain drums. After a while she leans on {s} shoulder, and everything hurts a bit less. ; heal 20
+- The compass spun around twice | and pointed straight down.
+sable> Straight down? Oh. Oh, that is where the Tidelight is. It must have sunk.
+* pirate: Three pirates have been hiding in the potato barrels all week. They are also tired of the rain.
++a @ threw a potato | and followed it with a kick.
+- By the time it was over, | there was a lot of mashed potato.
+- @ looked over the side at the black water | and wished {e} had learned to dive.
+
+= 54 The Diving Bell [ship]
+wren> It is a big brass bell with a window. You sit inside. We drop you in the ocean. What could go wrong?
+- @ made a list, | and Wren said that it was too long.
+- Corin climbed in first, | with a face the color of cheese.
+- The water closed over the window, | and the light went from green to blue to black.
+- Little glowing jellyfish floated past | like paper lanterns at a party.
+> At two hundred feet, the bell creaks. At three hundred, it moans. At four hundred, Corin starts to list his favorite sandwiches.
+! @ jammed {s} thumb | against the leaking bolt. => It holds. Wren's voice crackles down the tube. "Good thumb!" There is a pouch of coins under the seat, for emergencies. :: A jet of icy water hits Corin in the ear. He adds tuna to the list. ; coins 40
+- Something bumped the bell, | and an enormous eye looked in.
+- It was as big as a dinner table, | and it blinked sideways.
+^ serpent: The thing in the dark wants a closer look. Corin pedals. The bell has pedals.
+- @ steered between two towers of rock | and shut off the lamp.
+% @ kept one hand over {s} own mouth.
+% The great shape slid by without a sound.
+* crab: The bell lands on something that is not the bottom. It has claws.
++d @ swung the bell on its chain | and the claw closed on nothing.
+- When the sand settled, | they saw the roof of a drowned temple.
+- There was a light inside it, | small and slow as a sleeping heart.
+
+= 55 The Drowned Temple [temple]
+- The temple had a pocket of old air, | and it tasted like pennies.
+- @ climbed out of the bell | and onto wet marble steps.
+corin> I would like the record to show that I am not enjoying this.
+- Fish swam in and out of the windows, | as polite as visitors in a museum.
+- Pictures covered the floor, | made of a million tiny tiles.
+> One shows a village by the sea. One shows a wave. One shows a man in a long coat, writing by candlelight while the water comes in at the door.
+- @ knelt beside the last picture. | Somebody had scratched it out.
+# 1-2-4-8-16 => The stones sink one by one, each twice as deep as the last. A wall slides back.
+- Behind the wall the stairs went down | into a round black pool.
+~ @ stepped on the first stone and it held.
+~ The second stone turned and {e} turned with it.
+~ {E} jumped to the third and the fourth.
+~ The last one was wet and as small as a plate.
+* serpent: A temple guardian, thin and white as a candle, slides up from the pool.
++a @ dropped the lantern on purpose | and struck when it looked at the light.
+- @ dove into the black water | and swam toward the glow.
+- {S} fingers touched cold glass, | and something very large let go of it.
+- Then all the doors of the temple | slammed at the same time.
+
+= 56 Eight Arms [temple]
+- The first arm came through the window, | and the second came through the wall.
+corin> It is a kraken. Of course it is a kraken.
+- @ shoved the glass lantern into {s} coat | and swam for the stairs.
+^ kraken: Eight arms, one goal. They want the light back.
+- @ and Corin tumbled into the bell | and pulled the hatch shut.
+- An arm wrapped around the bell | and squeezed it like a lemon.
+! @ yanked the signal rope | three times, as hard as {e} could. => Up on the ship, Wren was holding the other end the whole time. The winch screams, and up they go. :: The rope snaps. Corin finds the emergency lever, which he had been sitting on. ; charm
+- The bell shot up through the dark, | and every bolt was singing.
+- They burst out of the water like a cork | and landed upside down on the deck.
+sable> Did you bring anything?
+- @ opened {s} coat, | and soft blue light spilled across the boards.
+- Then the sea began to bulge | on both sides of the ship.
+* pirate: The pirates pick this moment to come back. They see the kraken a little too late.
++d @ ducked a swinging pirate | who was mostly trying to leave.
+- One of the pirate ships went straight up in the air, | and its crew jumped off the back.
+bram> Feet apart, everyone. This will be a big one.
+
+= 57 The Kraken [storm]
+- The sky went green, | and the first arm rose higher than the mast.
+- @ gave the Tidelight to Wren | and told her to hide it below.
+- Captain Finch tied herself to the wheel | and started to sing something very rude.
+** kraken: The Kraken pulls itself up beside the ship. It has a beak, and it has opinions.
++a @ fired the captain's old cannon, | which was loaded with forks.
++a @ ran along an arm like a bridge | and struck where it met the water.
++a @ wrapped a chain around two of its arms | and pulled the knot tight.
++a @ slid down the sail with the blade held out | and cut the arm that held the mast.
++d @ dropped flat on the deck | as an arm swept everything else into the sea.
++d @ rolled out from under a barrel | that used to be on the other side of the ship.
++d @ swung out over the waves | and let go at exactly the right time.
+- @ stood nose to beak with the monster | and held {s} blade very still.
+> Then @ sees it. There is an old harpoon, deep in its side, and grey mist leaking out of the wound. It is not angry. It hurts.
+- @ lowered the sword, took hold of the harpoon, | and pulled with everything {e} had.
+- The grey came out with it, | and the great eye turned clear and gold.
+- The Kraken sank slowly under the waves, | and one long arm waved goodbye.
+
+= 58 Where the Light Belongs [sea]
+- The storm blew itself out, | and the morning was as clean as a new page.
+- The turtle came up beside them | with barnacles on her chin.
+turtle> THE LIGHT STOOD ON A TOWER. THE TOWER STOOD AT TIDEWELL. TIDEWELL IS UNDER THE WAVES.
+- @ asked if there was anywhere else | the light could live.
+- The turtle thought about it for an hour, | and nobody rushed her.
+turtle> PUT IT ON MY BACK. I AM GOING EVERYWHERE ANYWAY.
+? Everyone helps to build the new tower.
+1 Build it strong => Bram and Corin haul stone all day. By evening @ can lift things {e} could not lift this morning. ; heart
+2 Build it tall => Wren adds a spiral slide. She also hides her spare parts money in the wall and then tells @ exactly where. ; coins 45
+~ @ carried the lamp up the new ladder.
+~ {E} did not rush the last three steps.
+- @ set the light in its place, | and a blue beam swung out over the sea.
+- Far away the whales answered, | one after another after another.
+* serpent: The last grey serpent rises to snap at the beam. It will not get a second try.
++a @ jumped from the tower | with the blade in both hands.
+^ serpent: Its little brothers would like a word as well.
+- That night Wren played the music box for the turtle, | and the turtle hummed the low part.
+
+= 59 Tidewell [shore]
+- They stopped where the maps showed nothing, | and the water was shallow and clear.
+- @ could see chimneys under the waves, | and a street, and a well.
+- Wren sat on the edge of the little boat | and looked down for a long time.
+wren> I thought I would know which one was mine.
+> The turtle says that the wave came at night. Most of the people got out. They lived. But afterward, no one could say where they were from.
+- @ remembered the scratches on the wall, | and a page that somebody had torn out.
+pip> Fenn. He was from here. He erased it. He erased the whole village, because he could not bear to read it.
+- Wren did not say anything, | but she picked up an oar and rowed.
+~ @ dove down to the sunken street.
+~ {E} swam through a kitchen window.
+~ {E} followed the wall to the last room.
+- On the wall was a row of pencil marks | showing how tall a child had grown.
+- Beside the lowest one, in neat dark ink, | was half of a name.
+> The first half has been scraped away. What is left is the letters "lin."
+! @ took the little tin box | off the shelf before {s} breath ran out. => Inside, dry as toast, are a silver thimble and a drawing of a goat. Wren keeps the drawing and makes @ take the thimble. :: The box slips and falls, but @ comes up with the drawing in {s} teeth. ; charm
+* crab: The crab that lives in the kitchen would like everyone to leave.
+- @ gave the drawing to Wren, | and neither of them asked the question.
+
+= 60 The Edge of the Sand [shore]
+- The Laughing Gull dropped anchor | where the green water met the yellow sand.
+sable> This is as far as I go. Ships do poorly in the desert. I have tried it.
+- @ hugged the captain, | who smelled like tar and lemon drops.
+- Captain Finch gave {m} a brass whistle | and said to blow it near any water.
+sable> I will come. I will be late, and I will owe somebody money. But I will come.
+- Behind the beach the dunes went on forever, | and the wind had wiped away every track.
+corin> Which way is the lantern?
+- @ climbed the first dune | and slid down half of it again.
+- From the top {e} saw a flash, | far off, like a mirror in the sun.
+* pirate: The pirates row ashore. They have lost their ship, their hats, and their patience.
++a @ kicked sand in the air | and struck through the cloud.
++d @ fell over backward | and the pirate tripped on {s} boots.
+? The pirate captain sits down on the sand and sighs.
+1 Offer him Captain Finch's spare job => He starts to cry. "Do I get a hat?" He gives @ his very best bottle of tonic. ; potion
+2 Offer him a sandwich => It is the first one in a week. He pays for it with everything in his pockets. ; coins 40
+^ pirate: The rest of the crew did not hear about the sandwiches.
+- @ filled every bottle at the last spring, | and Biscuit drank hers at once.
+- They walked out into the sand at sunset, | in a line, with the goat in front.
