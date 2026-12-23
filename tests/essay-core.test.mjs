@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanMisspellings, replaceWord, sameSpelling, hintFor, settleEdited, publicWords, appears } from '../server/essay-core.js';
+import { cleanMisspellings, replaceWord, sameSpelling, hintFor, settleEdited, publicWords, appears, couldBeName } from '../server/essay-core.js';
 
 const text = "Chickins are great. The chickins lay alot of eggs and I dont mind. My chickinsfoot is a plant.";
 test('marks only what is really there', () => {
@@ -25,4 +25,12 @@ test('answers stay hidden until earned', () => {
   assert.equal(JSON.stringify(publicWords(w)).includes('money'), false);
   w[0].tries = 4; assert.equal(publicWords(w)[0].answer, 'money');
   assert.equal(settleEdited(w, 'cash')[0].status, 'fixed');
+});
+
+test('only real-looking names can be kept as names', () => {
+  assert.equal(couldBeName('My rooster Zorblax is brave.', 'Zorblax', 'zoo'), true);
+  assert.equal(couldBeName('Definately the best. I agree.', 'Definately', 'definitely'), false);
+  assert.equal(couldBeName('Yes! Definately the best.', 'Definately', 'definitely'), false);
+  assert.equal(couldBeName('Chickins are fun. I like chickins.', 'Chickins', 'chickens'), false);
+  assert.equal(couldBeName('Zorblax is brave.', 'Zorblax', 'Zorbax'), true);
 });

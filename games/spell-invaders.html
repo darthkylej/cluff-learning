@@ -214,6 +214,7 @@
   @media (prefers-reduced-motion: reduce){
     *{ animation-duration:.001s!important; animation-iteration-count:1!important; transition-duration:.001s!important; }
   }
+@media(max-width:640px){#syncTag{display:none}.topbar{gap:.45rem}}
 </style>
 </head>
 <body>
@@ -238,8 +239,9 @@
       </svg>
       <span class="brand-text"><b>Cluff Learning</b>Back to Bridge</span>
     </a>
-    <a class="backBtn" href="../index.html">← Bridge</a>
+    <a class="backBtn" href="../spelling.html">← Arcade</a>
     <div class="topbar-spacer"></div>
+    <span id="goalPill"></span>
     <span class="userchip">Flying as <b id="userChipName">—</b></span>
     <span class="tag" id="syncTag">● Synced</span>
     <button id="btnWordBank" style="display:none">📖 Word Bank</button>
@@ -327,10 +329,11 @@
         <div class="spacer"></div>
         <div id="sentenceArea"></div>
         <div class="spacer"></div>
-        <input id="answerInput" type="text" placeholder="type it here…" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <input id="answerInput" type="text" placeholder="type it here…" />
         <div id="spellFeedback"></div>
-        <div class="tiny inline-help">Stuck? <button id="btnHint">💡 Hint</button> <button id="btnPeek">👀 Peek</button></div>
+        <div class="tiny inline-help">Stuck? <button id="btnHint">💡 Hint</button> <button id="btnPeek">👀 Peek (no credits)</button></div>
         <div id="hintArea" class="tiny muted hidden" style="margin-top:6px"></div>
+        <div id="letterKeys"></div>
       </div>
       <div class="card">
         <h3>Round Rewards</h3>
@@ -339,8 +342,6 @@
         <div class="stat-row"><span class="muted">Perfect 12/12</span><b style="color:var(--lime)">+500</b></div>
         <div class="spacer"></div>
         <div class="tiny muted">Words you miss come back sooner; words you nail show up less often. Save your credits — the elite weapons are worth the wait.</div>
-        <div class="spacer"></div>
-        <button id="btnSkipSpelling" class="tiny">Skip Spelling (0 credits)</button>
       </div>
     </div>
   </section>
@@ -437,6 +438,8 @@
   </section>
 </div>
 
+<script src="../shared/goals.js" data-tool="spelling-drill"></script>
+<script src="../shared/spelling-round.js"></script>
 <script>
 /* ============ helpers ============ */
 function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
@@ -823,15 +826,18 @@ function renderDots(){
   }
 }
 function currentWord(){ return state.words[state.idx]||''; }
-function startLevel(){
+async function startLevel(){
+  if(startLevel.busy) return;
+  startLevel.busy=true;
   resetRoundStats();
-  state.words=window.pickWords(level);
-  if(!state.words||!state.words.length){ show('menu'); return; }
+  state.words=await WORDBANK.round(12);
+  startLevel.busy=false;
+  if(!state.words.length){ show('menu'); return; }
   document.getElementById('spellLevelTag').textContent='Level '+level+(level%5===0?' 👑':'');
   wordIndexEl.textContent=1; correctCountEl.textContent=0;
   streakCountEl.textContent=0; creditCountEl.textContent=0;
   feedbackEl.textContent=''; feedbackEl.className='';
-  hintArea.classList.add('hidden'); renderDots();
+  hintArea.classList.add('hidden'); state.peeked=false; renderDots();
   const w0=state.words[0]||'';
   sentenceArea.textContent=w0?('“'+(window.sentenceFor(w0)||'…')+'”'):'';
   show('spell');
@@ -851,17 +857,21 @@ function updateSpellHUD(){
 function scoreWord(user,actual){
   const g=String(user||'').trim().toLowerCase(), t=String(actual||'').toLowerCase();
   if(g===t){
+    const peeked=state.peeked&&!state.mustCorrect; state.peeked=false;
     SFX.correct();
     answerInput.classList.remove('shake'); answerInput.classList.add('glow-ok');
     setTimeout(()=>answerInput.classList.remove('glow-ok'),500);
     if(state.mustCorrect){
       state.mustCorrect=false; state.wordResults[state.idx]='err';
       feedbackEl.className='fb-ok'; feedbackEl.textContent='✔ Got it. No credits for corrections — next word!';
+    } else if(peeked){
+      state.streak=0; state.wordResults[state.idx]='err'; WORDBANK.record(actual,'peeked');
+      feedbackEl.className='fb-ok'; feedbackEl.textContent='✔ Got it. No credits after a peek. It will come back soon!';
     } else {
       state.correct++; state.streak++;
       let gained=100; if(state.streak%3===0) gained+=50;
       state.credits+=gained; state.wordResults[state.idx]='ok';
-      WORDBANK.bumpScore(actual,+1);
+      WORDBANK.record(actual,'right');
       feedbackEl.className='fb-ok';
       feedbackEl.textContent='✅ Correct! +'+gained+' credits'+(state.streak%3===0?' (streak bonus!)':'');
       const r=answerInput.getBoundingClientRect();
@@ -869,14 +879,14 @@ function scoreWord(user,actual){
       flashTag('creditCount',true);
     }
     state.idx++;
-    if(state.idx<12){
+    if(state.idx<state.words.length){
       const w=state.words[state.idx];
       if(w){ Voice.sayWord(w,undefined,window.sentenceFor(w)); sentenceArea.textContent='“'+(window.sentenceFor(w)||'…')+'”'; }
       hintArea.classList.add('hidden');
     }
   } else {
     SFX.wrong();
-    if(!state.mustCorrect) WORDBANK.bumpScore(actual,-2);
+    if(!state.mustCorrect) WORDBANK.record(actual,'wrong');
     state.streak=0; state.mustCorrect=true;
     answerInput.classList.remove('shake'); void answerInput.offsetWidth; answerInput.classList.add('shake');
     feedbackEl.className='fb-bad';
@@ -884,8 +894,8 @@ function scoreWord(user,actual){
     flashTag('streakCount',false);
   }
   updateSpellHUD();
-  if(state.idx>=12){
-    if(state.correct===12){
+  if(state.idx>=state.words.length){
+    if(state.correct===state.words.length){
       state.credits+=500; feedbackEl.className='fb-ok';
       feedbackEl.textContent='🌟 PERFECT ROUND! +500 bonus credits!';
       confettiBurst(); SFX.fanfare();
@@ -895,7 +905,7 @@ function scoreWord(user,actual){
     updateSpellHUD();
     WORDBANK.flush();
     PROGRESS.save();
-    setTimeout(()=>openShop(), state.correct===12?1400:500);
+    setTimeout(()=>openShop(), state.correct===state.words.length?1400:500);
   }
 }
 document.getElementById('btnSpeak').onclick=()=>{ const w=currentWord(); if(w) Voice.sayWord(w,undefined,window.sentenceFor(w)); };
@@ -915,15 +925,13 @@ document.getElementById('btnHint').onclick=()=>{
 };
 document.getElementById('btnPeek').onclick=()=>{
   const w=currentWord(); if(!w) return;
+  state.peeked=true;
   hintArea.textContent='👀 '+w; hintArea.classList.remove('hidden');
 };
-answerInput.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){ const w=currentWord(); if(!w) return; scoreWord(answerInput.value,w); answerInput.value=''; }
+LetterKeys.attach(answerInput,document.getElementById('letterKeys'),()=>{
+  const w=currentWord(); if(!w||!answerInput.value.trim()) return;
+  scoreWord(answerInput.value,w); answerInput.value='';
 });
-document.getElementById('btnSkipSpelling').onclick=()=>{
-  state.words=[]; state.idx=12; state.correct=0; state.streak=0;
-  state.credits=0; state.roundEarnings=0; openShop();
-};
 
 /* ============ hangar ============ */
 let shopTab='arsenal';
@@ -2197,6 +2205,7 @@ function endBattle(win){
   const wasBoss=world?world.isBoss:false;
   state.battleResult={win,level,correct:state.correct,roundEarnings:state.roundEarnings,bonus};
 
+  if(win&&level>=5&&level%5===0) api('POST','/paper/news',{ kind:'invaders_level', key:'lv'+level, data:{ level } });
   if(!win){ level=1; resetShipSystems(); resetRoundStats(); }
 
   const title=document.getElementById('resultTitle');
@@ -2263,62 +2272,39 @@ async function api(method,path,body){
 }
 
 /* ============ word bank (shared, replaces the old CSV) ============ */
+// Words are picked by the server: this player's own essay words, words they
+// missed, new words at their level, and a few old ones to keep them fresh.
 const WORDBANK=(function(){
-  let rows=[]; const byWord=new Map(); let ready=false; let pending=[];
+  let rows=[]; const byWord=new Map(); let pending=[];
+  const key=w=>String(w||'').toLowerCase();
 
-  function status(){
-    const el=document.getElementById('bankState'); if(!el) return;
-    el.textContent=rows.length?(rows.length+' words loaded ✓'):'empty — ask an admin to add words';
-  }
   async function load(){
     const r=await api('GET','/spelling/words');
-    if(r.error||!Array.isArray(r.words)){ rows=[]; ready=false; status(); return; }
-    rows=r.words; byWord.clear();
-    rows.forEach(w=>byWord.set(String(w.word||'').toLowerCase(),w));
-    ready=rows.length>0; status();
+    rows=Array.isArray(r.words)?r.words:[];
+    const el=document.getElementById('bankState');
+    if(el) el.textContent=r.error?'could not load. Check the internet connection.':rows.length?(rows.length+' words ready ✓'):'empty. Ask a parent to add words.';
   }
-  function bumpScore(w,d){
-    const r=byWord.get(String(w||'').toLowerCase()); if(!r) return;
-    r.score=clamp((r.score|0)+(d|0),-10,10);
-    pending.push({ word_id:r.id, delta:d|0 });
+  async function round(n){
+    const r=await api('GET','/spelling/round?n='+n);
+    if(r.error||!r.words||!r.words.length){ alert(r.error||'There are no words yet. Ask a parent to add some.'); return []; }
+    byWord.clear(); r.words.forEach(w=>byWord.set(key(w.word),w));
+    return r.words.map(w=>w.word);
   }
+  function record(w,outcome){ const r=byWord.get(key(w)); if(r) pending.push({ word_id:r.id, outcome }); }
   async function flush(){
     if(!pending.length) return;
-    const deltas=pending; pending=[];
+    const results=pending; pending=[];
     const tag=document.getElementById('syncTag');
-    if(tag){ tag.textContent='● Syncing…'; tag.style.color='var(--gold)'; }
-    const r=await api('POST','/spelling/scores/bulk',{ deltas });
-    if(r.error){ pending=deltas.concat(pending); if(tag){ tag.textContent='● Sync failed'; tag.style.color='var(--danger)'; } }
-    else if(tag){ tag.textContent='● Synced'; tag.style.color='var(--lime)'; }
+    tag.textContent='● Syncing…'; tag.style.color='var(--gold)';
+    const r=await api('POST','/spelling/results',{ results });
+    if(r.error){ pending=results.concat(pending); tag.textContent='● Sync failed'; tag.style.color='var(--danger)'; }
+    else { tag.textContent='● Synced'; tag.style.color='var(--lime)'; }
   }
-  function getSentence(w){ const r=byWord.get(String(w||'').toLowerCase()); return r?r.sentence:''; }
-  function pickWordsForRound(n){
-    n=n||12;
-    if(!rows.length) return [];
-    const picked=[], seen=new Set(), buckets=new Map();
-    for(const r of rows){ const s=r.score|0; if(!buckets.has(s)) buckets.set(s,[]); buckets.get(s).push(r); }
-    const keys=Array.from(buckets.keys()).sort((a,b)=>a-b);
-    for(const s of keys){
-      for(const r of shuffle(buckets.get(s).slice())){
-        const k=(r.word||'').toLowerCase();
-        if(seen.has(k)) continue;
-        picked.push(r.word); seen.add(k);
-        if(picked.length>=n) return picked.slice(0,n);
-      }
-    }
-    return picked.slice(0,n);
-  }
-  return { get ready(){ return ready; }, get rows(){ return rows; }, load, getSentence, pickWordsForRound, bumpScore, flush };
+  addEventListener('pagehide',flush);
+  return { get rows(){ return rows; }, load, round, record, flush, getSentence:w=>(byWord.get(key(w))||{}).sentence||'' };
 })();
 
 window.sentenceFor=w=>WORDBANK.getSentence(w)||'';
-window.pickWords=function(){
-  if(WORDBANK.ready) return WORDBANK.pickWordsForRound(12);
-  alert('The word bank is empty. Ask an admin to add some words from the 📖 Word Bank screen.');
-  try{ show('menu'); }catch(e){}
-  return [];
-};
-
 /* ============ meta-progression (bank, arsenal, ship, voice) ============ */
 const PROGRESS=(function(){
   let saveTimer=null;
@@ -2334,6 +2320,7 @@ const PROGRESS=(function(){
     if(s.loadout){
       state.loadout={
         hullLv:s.loadout.hullLv|0, shieldsLv:s.loadout.shieldsLv|0, speedLv:s.loadout.speedLv|0,
+        repairBots:s.loadout.repairBots|0,
         missiles:Object.assign({small:0,medium:0,heavy:0},s.loadout.missiles||{})
       };
     }
@@ -2432,34 +2419,9 @@ document.getElementById('wbList').addEventListener('click',async e=>{
   await WORDBANK.load(); renderWordBankList();
 });
 
-/* ============ time on task ============
-   A heartbeat every 45s while this tab is in front. The Worker
-   holds the clock and decides what each beat is worth, so a
-   closed tab just stops counting — there is no session to end. */
-(function timeOnTask(){
-  const BEAT_SLUG='spelling-drill', EVERY=45000;
-  let timer=null, last=0;
-  function beat(force){
-    const token=localStorage.getItem(TOKEN_KEY);
-    if(!token) return;
-    const now=Date.now();
-    if(!force && now-last<EVERY-2000) return;
-    last=now;
-    fetch(API_URL+'/activity/beat',{ method:'POST', keepalive:true,
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
-      body:JSON.stringify({ tool:BEAT_SLUG }) }).catch(()=>{});
-  }
-  function run(){
-    clearInterval(timer);
-    if(document.visibilityState==='visible'){ beat(); timer=setInterval(beat,EVERY); }
-  }
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='hidden') beat(true);
-    run();
-  });
-  addEventListener('pagehide',()=>beat(true));
-  run();
-})();
+// Only the spelling half counts toward the daily goal. Battles are the reward.
+CLSGoals.working=()=>screens.spell.classList.contains('active');
+
 
 bootAuth();
 </script>

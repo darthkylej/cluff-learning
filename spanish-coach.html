@@ -175,6 +175,20 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
   .coachline{font-size:1.06rem}
   .stat{min-width:calc(50% - .4rem)}
 }
+/* missions */
+.missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:1rem}
+.mission{appearance:none;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:20px;overflow:hidden;border:2px solid var(--line-mid);background:rgba(11,19,35,.8);padding:0;transition:transform .16s,border-color .16s}
+.mission:hover,.mission:focus-visible{transform:translateY(-5px);border-color:#ffd34d;outline:none}.mission:disabled{opacity:.5}
+.mission .art{display:grid;place-items:center;height:140px;font-size:5.2rem;line-height:1}
+.mission:nth-child(1) .art{background:linear-gradient(150deg,#ff9a5c,#ffcf6b)}.mission:nth-child(2) .art{background:linear-gradient(150deg,#4fb8e8,#8fe0c8)}.mission:nth-child(3) .art{background:linear-gradient(150deg,#9b7bea,#f08fc0)}
+.mission .in{padding:1rem 1.1rem 1.2rem}.mission h3{margin:0 0 .5rem;font-size:1.22rem;color:var(--text-bright)}.mission ol{margin:0;padding-left:1.2rem;color:var(--dim);line-height:1.6}
+.mrow{display:flex;gap:.7rem;justify-content:center;flex-wrap:wrap;margin:1.3rem 0 0}
+.mbar{display:flex;align-items:center;gap:1rem;padding:.9rem 1.1rem;margin-bottom:1rem;flex-wrap:wrap}.mbar .em{font-size:2.6rem;line-height:1}.mbar h2{margin:0;font-size:1.2rem;color:var(--text-bright)}
+.jobs{display:flex;gap:.5rem;flex-wrap:wrap;flex:1}.job{padding:.5rem .85rem;border-radius:99px;border:1.5px solid var(--line-mid);font-weight:600;font-size:.95rem;color:var(--text)}.job.done{background:linear-gradient(160deg,#ffe48a,#f5b932);color:#2a1c00;border-color:#ffe9a8}.job.pop{animation:jpop .6s}@keyframes jpop{40%{transform:scale(1.18)}}
+.starline{font-size:1.35rem;font-weight:800;color:#ffd34d;min-width:3.4em;text-align:right}
+#helpBox{margin:.9rem auto 0;max-width:520px;padding:.9rem 1.1rem;border-radius:16px;border:2px dashed #ffd34d;background:rgba(255,211,77,.08)}#helpBox b{display:block;font-size:1.35rem;color:#fff}#helpBox span{color:var(--dim)}
+#toast:empty{visibility:hidden}
+@media(max-width:640px){.mission{flex-direction:row}.mission .art{flex:0 0 104px;height:auto;font-size:3.3rem}.mbar .jobs{flex:1 1 100%;order:3}.starline{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -200,6 +214,7 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
     </a>
     <a class="btn ghost sm backBtn" href="index.html">← Bridge</a>
     <div class="topbar-spacer"></div>
+    <span id="goalPill"></span>
     <span class="userchip">Signed in as <b id="userChipName">—</b></span>
     <button id="btnSignOut" class="btn ghost sm">Sign out</button>
   </header>
@@ -207,41 +222,19 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
   <main>
     <!-- ══ HOME ══ -->
     <section id="screen-home" class="screen active">
-      <div class="hero">
-        <div class="label"><i class="led"></i> Spanish Coach</div>
+      <div class="hero" style="margin-bottom:1.2rem">
         <h1>¡Hola, <span class="accent" id="heroName">amigo</span>!</h1>
-        <p id="heroSub">Loading…</p>
+        <p id="heroSub">Pick your mission.</p>
       </div>
-
       <div id="errHome" class="err" hidden></div>
       <div id="noteHome" class="note" hidden></div>
-
-      <div class="streak-row">
-        <div class="panel stat">
-          <div class="v" id="statStreak">0</div>
-          <div class="k">Day streak</div>
-          <div class="daybar" id="dayBar"></div>
-        </div>
-        <div class="panel stat">
-          <div class="v" id="statToday">0<span style="font-size:.9rem;color:var(--faint)">m</span></div>
-          <div class="k">Today</div>
-        </div>
-        <div class="panel stat">
-          <div class="v" id="statWeek">0<span style="font-size:.9rem;color:var(--faint)">m</span></div>
-          <div class="k">This week</div>
-        </div>
+      <div class="missions" id="missions"><p style="color:var(--dim)">Finding missions…</p></div>
+      <div class="mrow">
+        <button class="btn" id="btnSurprise">🎲 Surprise me</button>
+        <button class="btn" id="btnTalk">💬 Just talk</button>
+        <button class="btn ghost" id="btnMore">Show me others</button>
       </div>
-
-      <div class="panel plan" id="planCard">
-        <div class="label">Today's plan</div>
-        <h3 id="planTitle">Conversación libre</h3>
-        <div id="planHooks"></div>
-        <div class="words" id="planWords"></div>
-      </div>
-
       <div class="startWrap">
-        <button id="btnStart" class="bigStart">▶ Empezar</button>
-        <p style="margin:.9rem 0 0;color:var(--faint);font-size:.8rem" id="startHint">Una conversación en español</p>
         <div style="margin-top:1.4rem;display:flex;flex-direction:column;align-items:center;gap:.5rem">
           <button class="btn ghost sm" id="btnMicCheck">🎤 Test microphone</button>
           <div class="levelbar" id="micBar"><i></i></div>
@@ -254,6 +247,7 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
 
     <!-- ══ LIVE ══ -->
     <section id="screen-live" class="screen">
+      <div class="panel mbar" id="mbar"><span class="em" id="mEmoji"></span><div><h2 id="mTitle"></h2></div><div class="jobs" id="mJobs"></div><div class="starline" id="mStars" title="Stars for fuller answers"></div></div>
       <div class="panel stage">
         <div class="state" id="stateLabel">Connecting…</div>
         <div class="coachline" id="coachLine">…</div>
@@ -263,9 +257,11 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
         <div class="orbhint" id="orbHint">Hold to talk</div>
         <div class="levelbar" id="levelBar"><i></i></div>
         <div class="youline" id="youLine"></div>
+        <div id="helpBox" hidden><b id="helpEs"></b><span id="helpEn"></span></div>
       </div>
 
       <div class="controls">
+        <button class="btn gold sm" id="btnHelp" disabled>🙋 Help me say it</button>
         <button class="btn ghost sm" data-ctl="slower">🐢 Más despacio</button>
         <button class="btn ghost sm" data-ctl="repeat">↻ Repítelo</button>
         <button class="btn ghost sm" data-ctl="meaning">? ¿Qué significa?</button>
@@ -299,6 +295,7 @@ main{flex:1;width:100%;max-width:860px;margin:0 auto;padding:clamp(1.5rem,5vw,2.
 <audio id="coachAudio" preload="auto"></audio>
 <div id="toast"></div>
 
+<script src="shared/goals.js" data-tool="spanish-tutor"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    CONFIG + API
@@ -592,7 +589,8 @@ async function postAudioTurn(rec,control){
 ══════════════════════════════════════════════════════════════ */
 const S={
   id:null, startedAt:0, turn:0,
-  busy:false, ended:false, transcript:[], showTranscript:false
+  busy:false, ended:false, transcript:[], showTranscript:false,
+  jobs:[], done:[], stars:0, coachDone:0
 };
 
 function setState(kind,text){
@@ -640,7 +638,8 @@ function stopAudio(){
 async function sendTurn({transcript,confidence,seconds,control,audio}){
   if(S.busy||S.ended) return;
   S.busy=true;
-  setState('thinking','Pensando…');
+  $('helpBox').hidden=true; $('btnHelp').disabled=true;
+  setState('thinking','Pensando…'); CLSGoals.touch();
   $('orb').classList.add('off');
 
   const res = audio
@@ -681,14 +680,41 @@ async function sendTurn({transcript,confidence,seconds,control,audio}){
   // Leave what they said on screen — in record mode it's their only way to
   // see whether the recognizer heard them correctly.
 
-  setState('speaking','Hablando…');
+  showProgress(res);
+  setState('speaking','Hablando…'); CLSGoals.touch();
   await playAudio(res.audio_b64);
+  S.coachDone=Date.now(); CLSGoals.touch();
+  $('btnHelp').disabled=!res.has_help;
 
   S.busy=false;
   if(S.ended) return;
   setState('listening','Tu turno');
   $('orb').classList.remove('off');
   $('orbHint').textContent='Hold to talk';
+}
+
+/* ── jobs, stars and a line to borrow ── */
+function drawMission(){
+  $('mJobs').innerHTML=S.jobs.map((j,i)=>`<span class="job ${S.done[i]?'done':''}" data-j="${i}">${S.done[i]?'✓':i+1+'.'} ${esc(j)}</span>`).join('');
+  $('mStars').textContent=S.stars?`★ ${S.stars}`:'';
+}
+function showProgress(res){
+  S.done=res.jobs_done||[]; S.stars=res.stars||0; drawMission();
+  for(const n of res.new_jobs||[]) document.querySelector(`[data-j="${n-1}"]`)?.classList.add('pop');
+  if(res.mission_done) CLSGoals.celebrate({ big:true, icon:'🎖️', title:'¡Misión cumplida!', sub:'All three jobs done. Keep talking as long as you like!' });
+  else if((res.new_jobs||[]).length) CLSGoals.celebrate({ title:S.jobs[res.new_jobs[0]-1], icon:'✅' });
+  else if(res.starred) toast('★ Great full answer!');
+}
+async function helpMe(){
+  if(S.busy||S.ended||holding) return;
+  $('btnHelp').disabled=true; CLSGoals.touch();
+  const r=await api('POST',`/spanish/session/${S.id}/say`);
+  $('btnHelp').disabled=false;
+  if(r.error){ toast(r.error,true); return; }
+  $('helpEs').textContent=r.es; $('helpEn').textContent=r.en; $('helpBox').hidden=false;
+  $('orbHint').textContent='Your turn! Hold and say it';
+  if(!S.busy&&!holding) await playAudio(r.audio_b64);
+  CLSGoals.touch();
 }
 
 /* ── push-to-talk ── */
@@ -819,14 +845,15 @@ async function endHold(src){
 /* ══════════════════════════════════════════════════════════════
    Start / end
 ══════════════════════════════════════════════════════════════ */
-async function startSession(){
-  $('btnStart').disabled=true;
+function lockHome(on){ document.querySelectorAll('.mission,.mrow button').forEach(b=>{ b.disabled=on; }); }
+async function startSession(key){
+  lockHome(true);
   $('errHome').hidden=true;
 
   if(MODE==='none'){
     $('errHome').textContent='This browser cannot record audio. Please use a current version of Chrome, Edge, Firefox, or Safari.';
     $('errHome').hidden=false;
-    $('btnStart').disabled=false;
+    lockHome(false);
     return;
   }
 
@@ -837,12 +864,12 @@ async function startSession(){
   }catch(e){
     $('errHome').textContent='Microphone permission is needed to talk with the coach.';
     $('errHome').hidden=false;
-    $('btnStart').disabled=false;
+    lockHome(false);
     return;
   }
 
-  const res=await api('POST','/spanish/session',{scenario_key:'free-talk'});
-  $('btnStart').disabled=false;
+  const res=await api('POST','/spanish/session',{ scenario_key:key });
+  lockHome(false);
   if(res.error){
     $('errHome').textContent=res.error;
     $('errHome').hidden=false;
@@ -852,8 +879,11 @@ async function startSession(){
   Object.assign(S,{
     id:res.session_id,
     startedAt:Date.now(), turn:0,
-    busy:false, ended:false, transcript:[]
+    busy:false, ended:false, transcript:[],
+    jobs:res.jobs||[], done:[], stars:0, coachDone:Date.now()
   });
+  $('mEmoji').textContent=res.scenario.emoji; $('mTitle').textContent=res.scenario.key==='free-talk'?'Just talking':res.scenario.title; drawMission();
+  $('helpBox').hidden=true;
   $('btnDirect').hidden = res.show_direct_button===false;
   $('transcript').innerHTML='';
   $('coachLine').textContent='…';
@@ -891,7 +921,7 @@ async function endSession(){
   // start practising to it.
   const a=sum.aggregates||{};
   $('sumStats').textContent=
-    `${a.learner_turns||0} turnos · ${a.learner_words||0} palabras`;
+    `${sum.stars?`★ ${sum.stars} · `:''}${a.learner_turns||0} turnos · ${a.learner_words||0} palabras`;
   showScreen('summary');
 }
 
@@ -899,61 +929,24 @@ async function endSession(){
    Home
 ══════════════════════════════════════════════════════════════ */
 async function loadHome(){
-  const data=await api('GET','/spanish/profile');
-  if(data.error){
-    $('errHome').textContent=data.error;
-    $('errHome').hidden=false;
-    return;
+  lockHome(false);
+  const [data,m]=await Promise.all([api('GET','/spanish/profile'),api('GET','/spanish/missions')]);
+  const problem=data.error||m.error;
+  $('errHome').hidden=!problem; if(problem){ $('errHome').textContent=problem; }
+  if(!m.error) drawMissions(m.missions);
+  if(!data.error){
+    const last=data.last_summary, w=data.words_said;
+    $('heroSub').textContent=w?`Pick your mission. You have used ${w} Spanish ${w===1?'word':'words'} on your own!`:'Pick your mission.';
+    $('lastSummary').innerHTML=last&&last.learner_summary
+      ? `<div class="panel" style="padding:1rem 1.2rem;margin-top:1.6rem"><b>Last time</b><p style="margin:.4rem 0 0;color:var(--dim)">${esc(last.learner_summary)}</p>${(last.phrases_to_remember||[]).map(p=>`<span class="word">${esc(p)}</span>`).join(' ')}</div>` : '';
   }
-
-  const st=data.streak||{};
-  $('statStreak').textContent=st.streak_days||0;
-  $('statToday').innerHTML=(st.minutes_today||0)+'<span style="font-size:.9rem;color:var(--faint)">m</span>';
-  $('statWeek').innerHTML=(st.minutes_week||0)+'<span style="font-size:.9rem;color:var(--faint)">m</span>';
-
-  // 14-day bar, oldest → newest.
-  const days=(st.recent_days||[]).map(d=>d.d);
-  const bars=[];
-  for(let i=13;i>=0;i--){
-    const d=new Date(Date.now()-i*86400000).toISOString().slice(0,10);
-    bars.push(`<i class="${days.includes(d)?'on':''}"></i>`);
-  }
-  $('dayBar').innerHTML=bars.join('');
-
-  // No length is promised anywhere on this screen. The session runs as long as
-  // the conversation does, and telling a child a number up front is telling
-  // them what to wait out.
-  $('startHint').textContent='Una conversación en español';
-  $('heroSub').textContent = (st.minutes_today||0)>0
-    ? '¡Ya practicaste hoy! Another session is always welcome.'
-    : 'Ready when you are — talk as long as you like.';
-
-  const plan=data.next_plan;
-  if(plan){
-    $('planTitle').textContent=plan.unit_key
-      ? String(plan.unit_key).replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase())
-      : 'Conversación libre';
-    $('planHooks').innerHTML=(plan.callback_hooks||[]).slice(0,2)
-      .map(h=>`<p class="hook">${esc(h)}</p>`).join('');
-    $('planWords').innerHTML=(plan.target_words||[]).slice(0,6)
-      .map(w=>`<span class="word">${esc(w)}</span>`).join('');
-  } else {
-    $('planTitle').textContent='Primera conversación';
-    $('planHooks').innerHTML='<p class="hook">The coach will get to know you today.</p>';
-    $('planWords').innerHTML='';
-  }
-
-  const last=data.last_summary;
-  $('lastSummary').innerHTML = last&&last.learner_summary
-    ? `<div class="panel" style="padding:1rem 1.2rem"><div class="label">Last time</div>
-       <p style="margin:.5rem 0 0;color:var(--dim);font-size:.9rem">${esc(last.learner_summary)}</p></div>`
-    : '';
-
   if(MODE==='none'){
     $('noteHome').textContent='This browser cannot record audio. Spanish Coach needs a current Chrome, Edge, Firefox, or Safari.';
-    $('noteHome').hidden=false;
-    $('btnStart').disabled=true;
+    $('noteHome').hidden=false; lockHome(true);
   }
+}
+function drawMissions(list){
+  $('missions').innerHTML=list.map(x=>`<button class="mission" data-m="${esc(x.key)}"><div class="art">${x.emoji}</div><div class="in"><h3>${esc(x.title)}</h3><ol>${x.jobs.map(j=>`<li>${esc(j)}</li>`).join('')}</ol></div></button>`).join('');
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1047,7 +1040,11 @@ async function runMicCheck(){
 
 /* ── wiring ── */
 $('btnMicCheck').addEventListener('click',runMicCheck);
-$('btnStart').addEventListener('click',startSession);
+$('missions').addEventListener('click',e=>{ const b=e.target.closest('[data-m]'); if(b) startSession(b.dataset.m); });
+$('btnSurprise').addEventListener('click',()=>startSession('surprise'));
+$('btnTalk').addEventListener('click',()=>startSession('free-talk'));
+$('btnMore').addEventListener('click',async()=>{ const m=await api('GET','/spanish/missions'); if(m.error) toast(m.error,true); else drawMissions(m.missions); });
+$('btnHelp').addEventListener('click',helpMe);
 $('btnAgain').addEventListener('click',()=>{ showScreen('home'); loadHome(); });
 $('btnEnd').addEventListener('click',()=>{ if(confirm('¿Terminar la sesión?')) endSession(); });
 
@@ -1106,8 +1103,10 @@ $('btnSignOut').addEventListener('click',async()=>{
 });
 
 // Don't leave a session hanging if the tab closes.
-addEventListener('beforeunload',()=>{
+// pagehide, because tablets rarely fire beforeunload.
+addEventListener('pagehide',()=>{
   if(S.id&&!S.ended){
+    S.ended=true;
     const token=localStorage.getItem(TOKEN_KEY);
     try{
       fetch(API_URL+`/spanish/session/${S.id}/end`,{
@@ -1119,37 +1118,12 @@ addEventListener('beforeunload',()=>{
   }
 });
 
-/* ══════════════════════════════════════════════════════════════
-   Time on task — the heartbeat the Flight Deck reads
-   This counts time spent in the module, which is not the same as
-   the audio minutes the cost gates meter. A child reading the
-   recap for five minutes is five minutes of learning and zero
-   minutes of billable speech.
-══════════════════════════════════════════════════════════════ */
-(function timeOnTask(){
-  const BEAT_SLUG='spanish-tutor', EVERY=45000;
-  let timer=null, last=0;
-  function beat(force){
-    const token=localStorage.getItem(TOKEN_KEY);
-    if(!token) return;
-    const now=Date.now();
-    if(!force && now-last<EVERY-2000) return;
-    last=now;
-    fetch(API_URL+'/activity/beat',{ method:'POST', keepalive:true,
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
-      body:JSON.stringify({ tool:BEAT_SLUG }) }).catch(()=>{});
-  }
-  function run(){
-    clearInterval(timer);
-    if(document.visibilityState==='visible'){ beat(); timer=setInterval(beat,EVERY); }
-  }
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='hidden') beat(true);
-    run();
-  });
-  addEventListener('pagehide',()=>beat(true));
-  run();
-})();
+/* Speaking, listening and working out what to say all count as practice.
+   Once the coach has finished, there is a good stretch to think in; after
+   that the clock waits until the child is back. */
+CLSGoals.idleMs=60000;
+CLSGoals.working=()=>$('screen-live').classList.contains('active')&&!S.ended&&(S.busy||holding||finishing||Date.now()-S.coachDone<45000);
+
 
 boot();
 </script>

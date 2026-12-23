@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Newspaper — Cluff Learning Systems</title>
+<style>
+:root{--paper:#f6efdf;--ink:#221a10;--soft:#5c4d36;--rule:#8d7a55;--red:#8c2f1b;--ui:Inter,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0f1c;color:var(--ink);font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.55}
+.bar{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;max-width:1080px;margin:0 auto;padding:14px 16px;font-family:var(--ui)}
+.bar a,.bar button,.bar select,.ui{font:600 15px var(--ui);color:#e7ddc6;background:#1a2338;border:1px solid #3a4764;border-radius:9px;padding:9px 15px;text-decoration:none;cursor:pointer}
+.bar .sp{flex:1}
+.sheet{max-width:1080px;margin:0 auto 40px;background:var(--paper);padding:clamp(18px,4vw,46px);box-shadow:0 30px 80px -30px #000}
+.mast{text-align:center;border-bottom:4px double var(--rule);padding-bottom:10px;margin-bottom:6px}
+.mast h1{font-size:clamp(2.1rem,8vw,4.7rem);line-height:1;margin:0;letter-spacing:-.02em}
+.dateline{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding:6px 2px;margin-bottom:22px;font-size:.95rem;color:var(--soft)}
+.cols{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:34px}
+.story{margin-bottom:30px;padding-bottom:22px;border-bottom:1px solid var(--rule)}
+.story:last-child{border-bottom:0}
+.story h2{font-size:clamp(1.6rem,4.4vw,2.6rem);line-height:1.1;margin:0 0 .3rem}
+.story + .story h2{font-size:clamp(1.35rem,3.4vw,1.85rem)}
+.by{color:var(--soft);margin:0 0 .8rem;font-style:italic}
+.story .text{column-width:250px;column-gap:28px;white-space:pre-wrap;overflow-wrap:break-word}
+.story .text::first-letter{font-size:3.5em;float:left;line-height:.8;padding:.09em .09em 0 0;font-weight:700;color:var(--red)}
+.story .text.short{column-width:auto}
+figure{margin:0 0 14px}figure img{width:100%;max-height:440px;object-fit:cover;border:1px solid var(--rule)}figcaption{font-size:.92rem;color:var(--soft);font-style:italic}
+aside h3{font-size:1.35rem;margin:0 0 .4rem;border-bottom:3px solid var(--ink);padding-bottom:4px}
+.brief{padding:12px 0;border-bottom:1px solid #cdbf9c;position:relative}
+.brief h4{margin:0 0 .15rem;font-size:1.13rem;line-height:1.22}.brief p{margin:0;font-size:.98rem;color:var(--soft)}
+.brief .pic{width:132px;float:right;margin:0 0 4px 12px;background:#e9dfc6;border:1px solid #cdbf9c;border-radius:4px}
+.brief .x{position:absolute;right:0;bottom:6px;font:600 12px var(--ui);background:none;border:0;color:#a08b62;cursor:pointer}
+.empty{text-align:center;padding:36px 10px;color:var(--soft)}.empty b{display:block;font-size:1.6rem;color:var(--ink)}
+.poll{border:2px dashed var(--red);padding:16px 18px;margin-bottom:26px;font-family:var(--ui)}
+.poll h3{margin:0 0 .6rem;font-family:Georgia,serif;font-size:1.4rem}
+.poll .o{display:inline-flex;gap:.5rem;align-items:center;margin:0 .5rem .5rem 0;font:600 16px var(--ui);background:#fffaf0;border:2px solid #cdbf9c;border-radius:9px;padding:10px 14px;cursor:pointer;color:var(--ink)}
+.poll .o.mine{border-color:var(--red);background:#fdeee0}.poll small{color:var(--soft);font-weight:500}
+.poll form{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}.poll input{font:16px var(--ui);padding:10px;border:1px solid #b9a67f;border-radius:8px;min-width:0;flex:1 1 200px}
+.poll .go{font:700 15px var(--ui);background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#msg{color:#e7ddc6;text-align:center;font-family:var(--ui);padding:30px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+@media print{body{background:#fff}.bar,.poll,.brief .x,#msg{display:none!important}.sheet{box-shadow:none;margin:0;max-width:none;background:#fff;padding:0}.brief,.story h2,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="bar"><a href="index.html">← Bridge</a><span class="sp"></span>
+  <select id="weeks" aria-label="Back issues"></select><button id="print">🖨️ Print</button></nav>
+<div id="msg">Rolling the presses…</div>
+<main class="sheet" id="sheet" hidden></main>
+<script src="shared/pets-art.js"></script>
+<script>
+const API_URL='https://cluff-learning-api.kylecluff.workers.dev';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(m,p,b){ const t=localStorage.getItem('cls_jwt'); try{ const r=await fetch(API_URL+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:b===undefined?undefined:JSON.stringify(b)}); const j=await r.json(); return r.ok?j:{error:j.error||'Error',status:r.status}; }catch(e){ return {error:'Could not reach the newsroom. Check your connection.'}; } }
+const D=d=>new Date(d+'T12:00:00'); const nice=(d,o)=>D(d).toLocaleDateString(undefined,o);
+const range=w=>{ const e=new Date(D(w).getTime()+6*864e5); return nice(w,{month:'long',day:'numeric'})+' to '+e.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}); };
+let P=null;
+function pollHtml(p){ if(!p) return ''; const who=k=>p.votes.filter(v=>v.choice===k).map(v=>v.name).join(', ');
+  return `<div class="poll"><h3>${p.status==='tie'?'It is a tie! Change your vote, or a parent decides.':'Help name this newspaper!'}</h3>${p.options.map(o=>`<button class="o ${p.my_vote===o.key?'mine':''}" data-v="${esc(o.key)}">${esc(o.label)} <small>${esc(who(o.key))}</small></button>`).join('')}
+  ${P.is_parent?'':'<form id="idea"><input id="ideaName" maxlength="40" placeholder="Or type your own name for it"><button class="go">Add my idea</button></form>'}</div>`; }
+function draw(){
+  const name=P.name||'Our Family Newspaper'; document.title=name;
+  const story=(s)=>`<article class="story" id="s-${esc(s.id)}"><h2>${esc(s.title)}</h2><p class="by">By ${esc(s.author)}, staff writer${s.adaptive_score!=null?` · score ${Number(s.adaptive_score)}`:''}</p>
+    ${s.picture?`<figure><img src="${esc(s.picture)}" alt="${esc(s.picture_caption||'')}">${s.picture_caption?`<figcaption>${esc(s.picture_caption)}</figcaption>`:''}</figure>`:''}<div class="text ${(s.original_text||'').length<420?'short':''}">${esc(s.original_text)}</div></article>`;
+  const brief=n=>{ const pet=n.data&&n.data.pet&&window.petSVG?`<div class="pic">${petSVG(n.data.pet)}</div>`:''; return `<div class="brief">${pet}<h4>${esc(n.headline)}</h4><p>${esc(n.body)}</p>${P.is_parent?`<button class="x" data-hide="${esc(n.id)}">remove</button>`:''}<div style="clear:both"></div></div>`; };
+  const news=P.news.filter(n=>n.kind!=='essay_published'||!P.stories.some(s=>n.data&&n.data.essay===s.id));
+  $('sheet').innerHTML=`<header class="mast"><h1>${esc(name)}</h1></header><div class="dateline"><span>${esc(range(P.week))}</span><span>All the good news from ${esc(/^the\b/i.test(P.family)?P.family:'the '+P.family)}</span></div>${pollHtml(P.poll)}
+  <div class="cols"><section>${P.stories.length?P.stories.map(story).join(''):`<div class="empty"><b>This space is waiting for you.</b>Finish an essay and your story goes right here.</div>`}</section>
+  <aside><h3>News briefs</h3>${news.length?news.map(brief).join(''):'<p style="color:var(--soft)">No news yet this week. Go make some!</p>'}</aside></div>`;
+  $('sheet').hidden=false; $('msg').hidden=true;
+  const ws=new Set([P.editions.map(e=>e.week),P.week].flat()); const cur=P.editions[0]?.week;
+  $('weeks').innerHTML=[...ws].sort().reverse().map(w=>`<option value="${w}" ${w===P.week?'selected':''}>${w===cur?'Newest: ':''}${esc(nice(w,{month:'short',day:'numeric',year:'numeric'}))}</option>`).join('');
+}
+async function load(week){ const r=await api('GET','/paper'+(week?'?week='+week:'')); if(r.status===401){ location.href='index.html'; return; } if(r.error){ $('msg').textContent=r.error; $('msg').hidden=false; return; }
+  // A brand-new week has nothing in it yet; open the latest real edition instead.
+  if(!week&&!r.stories.length&&!r.news.length&&r.editions[0]&&r.editions[0].week!==r.week) return load(r.editions[0].week);
+  P=r; draw(); }
+$('weeks').onchange=e=>load(e.target.value); $('print').onclick=()=>window.print();
+$('sheet').addEventListener('click',async e=>{ const v=e.target.closest('[data-v]'),h=e.target.closest('[data-hide]');
+  if(v){ const r=await api('POST',`/polls/${P.poll.id}/vote`,{choice:v.dataset.v}); if(r.error) alert(r.error); else if(r.poll.status==='closed') load(P.week); else { P.poll=r.poll; draw(); } }
+  if(h&&confirm('Take this out of the paper?')){ await api('DELETE','/paper/news/'+h.dataset.hide); load(P.week); } });
+$('sheet').addEventListener('submit',async e=>{ e.preventDefault(); const r=await api('POST',`/polls/${P.poll.id}/suggest`,{name:$('ideaName').value}); if(r.error) alert(r.error); else { P.poll=r.poll; draw(); } });
+if(!localStorage.getItem('cls_jwt')) location.href='index.html'; else load();
+</script>
+</body>
+</html>

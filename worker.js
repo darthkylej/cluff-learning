@@ -1705,7 +1705,7 @@ async function handleReviseWord(request, env, assignmentId) {
     let text = String(body.text ?? essay.draft_text).slice(0, 60000);
     let ok = w.status !== 'open';
     if (!ok && body.name === true) {
-      if (!/^\p{Lu}/u.test(w.wrong)) return err(request, 'Names start with a capital letter.');
+      if (!w.nameable) return err(request, 'Names always start with a capital letter.');
       w.status = 'name'; ok = true;
     } else if (!ok) {
       if (sameSpelling(body.attempt, w.correct)) { text = replaceWord(text, w.wrong, w.correct); w.status = 'fixed'; ok = true; }
@@ -3405,7 +3405,7 @@ async function handleParentsOverview(request, env) {
   const idOnly = [];
   const inIdsAlone = idList(idOnly, ids);
 
-  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR] = await Promise.all([
+  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR, goldR] = await Promise.all([
     query(env, timeSql, p),
     query(env, `SELECT COUNT(*)::int AS n FROM spelling_words WHERE level > 0`),
     query(env, `
@@ -3451,6 +3451,10 @@ async function handleParentsOverview(request, env) {
                  AND s.started_at >= NOW() - INTERVAL '7 days')        AS week_seconds
         FROM spanish_profiles p
        WHERE p.user_id IN (${inIdsAlone})`, idOnly),
+    query(env, `
+      SELECT user_id, COUNT(*)::int AS gold FROM math_fact_stats
+       WHERE streak >= 3 AND avg_ms <= CASE WHEN op IN ('mul','div') OR GREATEST(ABS(a), ABS(b)) <= 20 THEN 4500 ELSE 9000 END
+         AND user_id IN (${inIdsAlone}) GROUP BY user_id`, idOnly),
   ]);
 
   const bank = Number(bankR.rows?.[0]?.n || 0);
@@ -3460,7 +3464,7 @@ async function handleParentsOverview(request, env) {
     return m;
   };
   const spell = byUser(spellR.rows), math = byUser(mathR.rows);
-  const mathSet = byUser(mathSetR.rows);
+  const mathSet = byUser(mathSetR.rows), gold = byUser(goldR.rows);
   const essay = byUser(essayR.rows), assigned = byUser(assignedR.rows);
   const spanish = byUser(spanishR.rows);
 
@@ -3515,6 +3519,8 @@ async function handleParentsOverview(request, env) {
           best: Number(mathState.best || 0),
           runs: Number(mathState.runs || 0),
           furthest: Number(mathState.furthest || 0),
+          world: mathState.quest ? Number(mathState.quest.world || 0) + 1 : 0,
+          gold: Number(gold.get(k)?.gold || 0),
           // What they are set to practise, which is the parent's call —
           // not the stale `ops` the game used to keep back when it was
           // the child's.

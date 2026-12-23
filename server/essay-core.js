@@ -5,6 +5,16 @@ const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const wordRe = (w, flags = 'g') =>
   new RegExp(`(?<![\\p{L}\\p{N}'’])${escapeRe(w)}(?![\\p{L}\\p{N}]|['’]\\p{L})`, flags + 'u');
 
+// Could this be a name the reader did not know? Names are capitalized every
+// time. A capital that only starts a sentence does not count when the reader
+// saw an ordinary word there, or "Definately" could be waved through.
+export const couldBeName = (text, wrong, correct) => {
+  const seen = [...text.matchAll(wordRe(wrong, 'gi'))];
+  if (!seen.length || !seen.every(m => /^\p{Lu}/u.test(m[0]))) return false;
+  if (/^\p{Lu}/u.test(correct)) return true;
+  return seen.some(m => !/(^|[.!?\n]["'”’)]*\s*["'“‘(]*)$/u.test(text.slice(0, m.index)));
+};
+
 export const appears = (text, w) => wordRe(w).test(text);
 
 export function sameSpelling(attempt, correct) {
@@ -37,7 +47,7 @@ export function cleanMisspellings(raw, text, settled = []) {
     if (wrong === correct || (k === correct.toLowerCase())) continue;
     if (seen.has(k) || done.has(k) || !wordRe(wrong, 'gi').test(text)) continue;
     seen.add(k);
-    out.push({ wrong, correct, sentence: String(m.sentence || '').trim().slice(0, 200), status: 'open', tries: 0 });
+    out.push({ wrong, correct, sentence: String(m.sentence || '').trim().slice(0, 200), status: 'open', tries: 0, nameable: couldBeName(text, wrong, correct) });
   }
   return out.slice(0, 40);
 }
@@ -51,7 +61,7 @@ export function settleEdited(words, text) {
 // What the browser is allowed to see: never the answer, until it is earned.
 export const publicWords = words => words.map((w, i) => ({
   i, wrong: w.wrong, status: w.status, tries: w.tries,
-  can_be_name: /^\p{Lu}/u.test(w.wrong),
+  can_be_name: !!w.nameable,
   hint: w.status === 'open' && w.tries >= 2 ? hintFor(w.correct) : null,
   say: w.status === 'open' && w.tries >= 2 ? w.correct : null,
   answer: w.status === 'open' && w.tries >= 4 ? w.correct : null,

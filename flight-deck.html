@@ -72,8 +72,8 @@ a.btn{text-decoration:none;display:inline-block}
 .mark{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:inherit}
 .mark svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 8px rgba(245,165,36,.4))}
 .mark-text{min-width:0;line-height:1.25}
-.mark-name{font-size:.84rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-bright)}
-.mark-sub{font-family:var(--font-mono);font-size:.53rem;letter-spacing:.26em;color:var(--amber);text-transform:uppercase;margin-top:.15rem}
+.mark-name{display:block;font-size:.84rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-bright)}
+.mark-sub{display:block;font-family:var(--font-mono);font-size:.53rem;letter-spacing:.26em;color:var(--amber);text-transform:uppercase;margin-top:.15rem}
 .topbar-spacer{flex:1}
 .userchip{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;color:var(--dim)}
 .userchip b{color:var(--amber);font-weight:600}
@@ -226,6 +226,7 @@ main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:clamp(1.75rem,5vw,
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;
   animation-iteration-count:1!important;transition-duration:.001ms!important}}
+#toast:empty{visibility:hidden}
 </style>
 </head>
 <body>
@@ -527,7 +528,8 @@ function progressLine(slug,p,visits){
       +(p.shaky?' · <b>'+p.shaky+'</b> still shaky':'');
   }
   if(slug==='math-facts'){
-    if(!p||!p.runs) return '<span class="quiet">No runs yet</span>';
+    if(!p||(!p.runs&&!p.world)) return '<span class="quiet">No runs yet</span>';
+    if(p.world) return '<b>'+p.gold+'</b> gold fact'+(p.gold===1?'':'s')+' · world <b>'+p.world+'</b>'+(p.ops?' · '+opsLabel(p.ops):'');
     return 'Best <b>'+p.best+'</b> · '+p.runs+' run'+(p.runs===1?'':'s')
       +(p.ops?' · '+opsLabel(p.ops):'');
   }
@@ -724,7 +726,7 @@ function mathPanel(d){
       +'. Change it on the Fact Runner page.</div>'
     : '';
 
-  if(!st||!Number(st.runs||0)){
+  if(!st||(!Number(st.runs||0)&&!st.quest)){
     return '<div class="panel mpanel">'+panelHead('math-facts','not started')
       +'<div class="note">No runs recorded yet.</div>'+note+'</div>';
   }
@@ -734,7 +736,7 @@ function mathPanel(d){
       +'<div class="stat"><div class="k">Runs</div><div class="v">'+Number(st.runs||0)+'</div></div>'
       +'<div class="stat"><div class="k">Furthest</div><div class="v">'+Number(st.furthest||0)+'</div></div>'
     +'</div>'+note
-    +'<div class="note">A run ends when the monster catches up, so the score is how long they held it off.</div>'
+    +'<div class="note">'+(st.quest?'Adventure: world '+(Number(st.quest.world||0)+1)+', '+Number(st.quest.stars||0)+' stars. ':'')+'Best score and runs are from Chase mode.</div>'
     +'</div>';
 }
 
@@ -752,12 +754,12 @@ function essayPanel(d){
     +'<div class="rows">'+rows.slice(0,8).map(r=>{
       const when=r.graded_at?relTime(r.graded_at):r.draft_updated_at?relTime(r.draft_updated_at):relTime(r.created_at);
       const score=r.status==='graded'&&r.score_total!=null
-        ? '<span class="m" style="color:var(--green)">'+Number(r.score_total)+'</span>' : '';
+        ? '<span class="m" style="color:var(--green)">'+(r.first_score!=null&&r.first_score!==r.score_total?Number(r.first_score)+' → ':'')+Number(r.score_total)+'</span>' : '';
       return '<div class="row"><span class="t">'+esc(r.title)+'</span>'
         +'<span class="m">'+esc(when)+'</span>'
         +score
         +'<span class="chip '+esc(r.status)+'">'+esc(({not_started:'Not started',draft:'Writing',
-            grading:'Grading',graded:'Graded'})[r.status]||r.status)+'</span></div>';
+            grading:'Being read',revising:'Revising',graded:'Published'})[r.status]||r.status)+'</span></div>';
     }).join('')+'</div>'
     +(rows.length>8?'<div class="note">Showing the 8 most recent of '+rows.length+'.</div>':'')
     +'</div>';

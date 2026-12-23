@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelling Arcade — Cluff Learning Systems</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:#f2f6ff;font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(900px 600px at 15% 0,#25356b,transparent),radial-gradient(900px 700px at 90% 100%,#5b2a5c,transparent),#0b1024}
+.bar{display:flex;gap:.8rem;align-items:center;padding:14px 18px;flex-wrap:wrap}
+.bar a{color:#dfe8ff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:9px 15px}.sp{flex:1}
+main{max-width:1080px;margin:0 auto;padding:10px 18px 50px}
+h1{font-size:clamp(2rem,6vw,3.3rem);margin:.4rem 0 .3rem;letter-spacing:-.02em}
+.sub{font-size:1.1rem;color:#c4cff0;margin:0 0 1.6rem}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.g{display:flex;flex-direction:column;text-decoration:none;color:inherit;border-radius:22px;overflow:hidden;background:#151c3b;border:2px solid rgba(255,255,255,.12);transition:transform .18s,box-shadow .18s}
+.g:hover,.g:focus-visible{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 26px 50px -24px #000;border-color:#ffd34d;outline:0}
+.art{height:190px;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.art svg{height:176px}.t{padding:16px 18px 20px}.t h2{margin:0 0 .25rem;font-size:1.45rem}.t p{margin:0;color:#c4cff0;line-height:1.45}
+.t .me{margin-top:.7rem;font-weight:700;color:#ffd34d;min-height:1.4em}
+.a1{background:linear-gradient(#0a1030,#27306b)}.a2{background:linear-gradient(#ffb36b,#ff7a59)}.a3{background:linear-gradient(#a6e3ff,#d8f7c9)}
+#meter{margin:1.6rem 0 0;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.07)}
+#meter .track{height:14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}#meter .fill{height:100%;background:linear-gradient(90deg,#37c978,#ffd34d);width:0;transition:width 1s}
+</style>
+</head>
+<body>
+<nav class="bar"><a href="index.html">← Bridge</a><span class="sp"></span><span id="goalPill"></span></nav>
+<main>
+  <h1>Spelling Arcade</h1><p class="sub">Spell your words, then play. Pick any game. Your words follow you to all three.</p>
+  <div class="games">
+    <a class="g" href="games/pets.html"><div class="art a3" id="artPets"></div><div class="t"><h2>Critter Club</h2><p>Hatch eggs, dress up your pets and teach them wild tricks for the talent show.</p><div class="me" id="mePets"></div></div></a>
+    <a class="g" href="games/restaurant.html"><div class="art a2" id="artFood"></div><div class="t"><h2>Comet Café</h2><p>Chop, stir, flip and serve hungry space travelers. Grow from food truck to grand restaurant.</p><div class="me" id="meFood"></div></div></a>
+    <a class="g" href="games/spell-invaders.html"><div class="art a1" id="artInv"></div><div class="t"><h2>Spell Invaders</h2><p>Earn credits, arm your ship and defend Earth from smart aliens.</p><div class="me" id="meInv"></div></div></a>
+  </div>
+  <div id="meter" hidden><b id="meterText"></b><div class="track"><div class="fill" id="meterFill"></div></div></div>
+</main>
+<script src="shared/goals.js" data-tool="spelling-drill"></script>
+<script src="shared/spelling-round.js"></script>
+<script src="shared/pets-art.js"></script>
+<script src="shared/food-art.js"></script>
+<script>
+CLSGoals.working=()=>false;   // choosing a game is not spelling
+const $=id=>document.getElementById(id), api=SpellRound.api;
+if(!localStorage.getItem('cls_jwt')) location.href='index.html';
+$('artFood').innerHTML=guestSVG({seed:4,mood:'happy'})+guestSVG({seed:11,mood:'love'});
+$('artInv').innerHTML='<svg viewBox="0 0 260 176"><g fill="#7df0a8">'+[[40,30],[110,30],[180,30],[75,70],[145,70]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M6 0h6v5h16V0h6v5h5v8h5v12h-6v7h-7v-6H10v6H3v-7h-6V13h5V5h4zM10 13v6h6v-6zM24 13v6h6v-6z"/>`).join('')+'</g><path d="M130 128l24 36-24-9-24 9z" fill="#7cc7ff"/><path d="M130 122v-22" stroke="#ffd34d" stroke-width="5" stroke-linecap="round"/></svg>';
+(async()=>{
+  const [p,f,i,r]=await Promise.all([api('GET','/games/pets/save'),api('GET','/games/restaurant/save'),api('GET','/progress/spelling-drill'),api('GET','/spelling/round?n=4')]);
+  const pets=p.state?.pets||[];
+  $('artPets').innerHTML=(pets.length?pets.slice(0,2):[{species:'goat',color:'snow',acc:{hat:'cowboy'},mood:'joy'},{species:'dragon',color:'mint',acc:{hat:'party'}}]).map(petSVG).join('');
+  $('mePets').textContent=pets.length?`${pets.length} ${pets.length===1?'pet':'pets'} waiting for you`:'New! Hatch your first egg';
+  $('meFood').textContent=f.state?.venue!=null?`${f.state.name||'Your café'} · ${f.state.served||0} guests served`:'New! Open your food truck';
+  $('meInv').textContent=i.state?.bank!=null?`${Number(i.state.bank).toLocaleString()} credits banked`:'';
+  if(!r.error){ $('meter').hidden=false; $('meterText').textContent=`${r.mastered} words mastered${r.level>1?` · ${r.level===2?'Challenge':'Expert'} words unlocked`:''}`; $('meterFill').style.width=Math.max(2,r.mastered/r.total*100)+'%'; }
+})();
+</script>
+</body>
+</html>

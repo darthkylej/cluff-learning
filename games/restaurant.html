@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comet Café — Spelling Arcade</title>
+<style>
+:root{--cream:#fff6e6;--ink:#3b2417;--tomato:#e2492f;--butter:#ffc93c;--mint:#2fb48b;--night:#2a1f4d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font-family:Inter,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--night);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+.bar{display:flex;align-items:center;gap:.6rem;padding:10px 14px;color:#fff;flex-wrap:wrap}
+.bar a{color:#fff;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 13px}
+.sp{flex:1}.coins{background:var(--butter);color:#5a3a00;font-weight:800;border-radius:99px;padding:7px 15px;font-size:1.05rem}
+.screen{display:none;max-width:1000px;margin:0 auto;padding:6px 14px 40px}.screen.on{display:block}
+.btn{border:0;border-radius:16px;font-weight:800;font-size:1.1rem;padding:14px 26px;color:#fff;background:var(--tomato);box-shadow:0 6px 0 #a92c17;transition:transform .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #a92c17}.btn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 #cdbb9b}.btn.big{font-size:1.45rem;padding:19px 38px}.btn:disabled{opacity:.5}
+/* street */
+.street{position:relative;border-radius:26px;overflow:hidden;height:min(48vh,390px);background:linear-gradient(#2a1f4d 0,#6b3b86 45%,#ff8f6b 82%,#ffbf7a);display:flex;align-items:flex-end;justify-content:center}
+.street .planet{position:absolute;border-radius:50%}
+.street .ground{position:absolute;bottom:0;left:0;right:0;height:46px;background:#4b2f57}
+.shop{position:relative;z-index:2;margin-bottom:26px;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35))}.shop svg{height:min(36vh,280px);display:block}
+.queue{position:absolute;bottom:20px;right:4%;display:flex;z-index:3}.queue svg{height:96px;margin-left:-14px}
+.actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;color:#fff}.stats span{background:rgba(255,255,255,.12);padding:9px 16px;border-radius:12px;font-weight:600}
+h1.name{color:#fff;text-align:center;margin:16px 0 10px;font-size:clamp(1.7rem,5vw,2.6rem)}h1.name button{background:none;border:0;font-size:1.1rem}
+.card{background:var(--cream);border-radius:22px;padding:22px}
+/* shift */
+#counter{display:flex;gap:10px;align-items:flex-end;justify-content:center;min-height:210px;padding:10px 8px 0;border-radius:24px 24px 0 0;background:linear-gradient(#50307a,#b3527f 90%)}
+.seat{flex:1;max-width:230px;border:0;background:none;text-align:center;position:relative;padding:0;transition:transform .2s;color:#fff}
+.seat svg{height:118px;display:block;margin:0 auto -4px}.seat.in svg{animation:hop .5s}.seat.love svg{animation:hop .4s 3}.seat.bye{animation:bye .8s forwards}
+@keyframes hop{50%{transform:translateY(-16px)}}@keyframes bye{to{transform:translateX(60px);opacity:0}}
+.bub{display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--ink);border-radius:16px;padding:6px 13px;font-weight:700;font-size:.96rem;box-shadow:0 5px 12px rgba(0,0,0,.25);margin-bottom:6px}.bub b{font-size:1.75rem;line-height:1}
+.seat.cooking .bub{background:var(--butter)}.seat:not(.cooking):not(.love) .bub{animation:nudge 1.7s infinite}@keyframes nudge{50%{transform:translateY(-4px)}}
+.pat{height:9px;border-radius:9px;background:rgba(0,0,0,.35);margin:0 14%;overflow:hidden}.pat i{display:block;height:100%;background:#6fe08a;border-radius:9px}
+#top{height:20px;background:#fff;border-bottom:8px solid #d9c4a0}
+#kitchen{background:repeating-linear-gradient(90deg,#fff6e6 0 62px,#ffeccb 62px 124px);border-radius:0 0 24px 24px;min-height:330px;padding:14px;text-align:center;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
+.steps{display:flex;gap:8px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}.steps span{padding:5px 13px;border-radius:99px;background:#eadcc0;font-weight:700;font-size:.92rem;opacity:.7}.steps .now{background:var(--butter);opacity:1}.steps .ok{background:#bdeac9;opacity:1}
+.do{font-size:1.25rem;font-weight:800;margin:2px 0 6px}
+.stage{position:relative;height:216px;margin:0 auto;max-width:520px;cursor:pointer}
+.meter{height:20px;border-radius:20px;background:#dcc9a3;max-width:420px;margin:8px auto 0;overflow:hidden;position:relative}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--mint);border-radius:20px}
+.zone{position:absolute;top:0;bottom:0;background:#7ddc8a}.zone.gold{background:var(--butter)}.needle{position:absolute;top:-6px;bottom:-6px;width:8px;margin-left:-4px;background:var(--ink);border-radius:4px}
+.meter.time{height:34px;overflow:visible}
+.board{position:absolute;inset:30px 40px 6px;background:#c98f55;border-radius:22px;box-shadow:inset 0 -12px 0 #a87342}
+.food{position:absolute;left:50%;top:50%;font-size:104px;transform:translate(-50%,-50%);line-height:1}
+.knife{position:absolute;left:58%;top:2px;font-size:86px;transform-origin:80% 90%;transform:rotate(-20deg)}.knife.hit{animation:chop .13s}@keyframes chop{50%{transform:translate(-24px,64px) rotate(-62deg)}}
+.bit{position:absolute;font-size:30px;pointer-events:none;transition:transform .5s cubic-bezier(.2,.8,.4,1),opacity .6s}
+.bowl{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px;border-radius:50%;background:radial-gradient(circle at 50% 42%,var(--mix,#f7d58a) 0 58%,#fff 59% 66%,#b9d9ea 67%);box-shadow:0 12px 0 #8bb3c8}
+.spoon{position:absolute;left:50%;top:50%;font-size:74px;margin:-62px -30px;transition:transform .05s;pointer-events:none}
+.pan{position:absolute;left:50%;top:52%;width:210px;height:170px;margin:-85px -105px;border-radius:50%;background:radial-gradient(#4a4f5e 58%,#2b2f3b 60%);box-shadow:0 10px 0 #1d2029}.pan::after{content:'';position:absolute;right:-116px;top:70px;width:126px;height:26px;border-radius:14px;background:#7a4a26}
+.pan .food{font-size:92px;transition:transform .45s}.pan .food.flip{transform:translate(-50%,-150%) rotateX(180deg)}
+.oven{position:absolute;left:50%;top:0;width:270px;height:206px;margin-left:-135px;border-radius:20px;background:#d8e0ea;box-shadow:0 10px 0 #a5b2c2}.oven::before{content:'';position:absolute;inset:44px 24px 20px;border-radius:14px;background:radial-gradient(#ffb04d,#a63e12)}.oven .food{top:62%;font-size:86px}.oven::after{content:'';position:absolute;top:16px;left:24px;right:24px;height:12px;border-radius:9px;background:#7d8ca0}
+.plate{position:absolute;left:50%;top:0;width:230px;height:140px;margin-left:-115px;border-radius:50%;background:radial-gradient(#fff 60%,#e8edf3 62%);box-shadow:0 8px 0 #b8c3d0}.plate .on{position:absolute;font-size:52px;left:50%;top:50%;transform:translate(-50%,-50%);animation:drop .3s}@keyframes drop{from{transform:translate(-50%,-220%)}}
+.need{position:absolute;right:0;top:0;background:#fff;border-radius:14px;padding:6px 11px;font-size:26px;line-height:1.25;border:3px dashed #d9c4a0}.need s{opacity:.25;text-decoration:none}
+.picks{position:absolute;bottom:0;left:0;right:0;display:flex;gap:9px;justify-content:center}.picks button{font-size:36px;width:68px;height:62px;border-radius:16px;border:0;background:#fff;box-shadow:0 5px 0 #cdbb9b}.picks button.bad{animation:srSh .3s}
+.pop{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:2.4rem;font-weight:900;color:var(--tomato);text-shadow:0 3px 0 #fff,0 0 20px #fff;animation:pop .8s forwards;pointer-events:none;z-index:9;white-space:nowrap}@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3)}40%{transform:translate(-50%,-70%) scale(1.15)}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
+.fly{position:fixed;font-size:30px;z-index:99;pointer-events:none;transition:transform .8s cubic-bezier(.5,-.3,.5,1),opacity .8s}
+.idle{padding:70px 20px;font-size:1.3rem;font-weight:700;color:#8a6a48}
+#shiftbar{display:flex;gap:10px;align-items:center;color:#fff;padding:2px 4px 10px;font-weight:700;flex-wrap:wrap}
+/* shop */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}
+.it{background:#fff;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:5px;border:3px solid transparent}.it.own{border-color:#bdeac9}.it .ic{font-size:2.7rem;line-height:1}.it h3{margin:0}.it p{margin:0;color:#7a5f48;flex:1;line-height:1.4}.pips{letter-spacing:3px;color:var(--mint);font-size:1.1rem}
+.it button{border:0;border-radius:12px;padding:11px;font-weight:800;background:var(--butter);color:#5a3a00}.it button:disabled{background:#e9dfc9;color:#a08e72}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button{border:0;border-radius:12px;padding:11px 18px;font-weight:800;background:rgba(255,255,255,.15);color:#fff}.tabs .on{background:var(--cream);color:var(--ink)}
+.center{text-align:center}.res{font-size:1.15rem;line-height:1.9}.quote{font-style:italic;background:#efe6ff;border-radius:16px;padding:14px 18px;margin:12px auto;max-width:480px}
+@media(max-width:560px){.seat svg{height:92px}.bub{font-size:.8rem;padding:5px 9px}.bub b{font-size:1.4rem}.stage{height:200px}.board{inset:30px 10px 6px}.need{font-size:20px}.picks button{width:56px;height:56px;font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<nav class="bar"><a href="../spelling.html">← Arcade</a><a href="../index.html">Bridge</a><span class="sp"></span><span id="goalPill"></span><span class="coins">🪙 <span id="coins">0</span></span></nav>
+
+<section class="screen on" id="s-home">
+  <h1 class="name"><span id="rname">…</span> <button id="rename" aria-label="Rename">✏️</button></h1>
+  <div class="street"><div class="planet" style="width:90px;height:90px;background:#ffe3a3;top:26px;left:9%"></div><div class="planet" style="width:38px;height:38px;background:#9fe0ff;top:60px;right:17%"></div><div class="ground"></div><div class="shop" id="shopArt"></div><div class="queue" id="queue"></div></div>
+  <div class="actions"><button class="btn big" id="open">Open for business</button><button class="btn alt" id="toShop">Shop</button></div>
+  <div class="stats" id="stats"></div>
+</section>
+<section class="screen" id="s-spell"><div class="card"><p class="center" style="margin:0 0 12px;font-weight:800;font-size:1.2rem">Stock the pantry: every word you spell brings in more guests</p><div id="round"></div></div></section>
+<section class="screen" id="s-shift"><div id="shiftbar"></div><div id="counter"></div><div id="top"></div><div id="kitchen"></div></section>
+<section class="screen" id="s-done"><div class="card center" id="done"></div></section>
+<section class="screen" id="s-shop"><div class="tabs" id="tabs"></div><div class="grid" id="grid"></div><div class="actions"><button class="btn" id="fromShop">Back to my café</button></div></section>
+
+<script src="../shared/goals.js" data-tool="spelling-drill"></script>
+<script src="../shared/spelling-round.js"></script>
+<script src="../shared/food-art.js"></script>
+<script>
+'use strict';
+CLSGoals.working=()=>SpellRound.active;
+const $=id=>document.getElementById(id), api=SpellRound.api, esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n), pick=a=>a[rnd(a.length)], shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+
+/* ── What there is to buy, cook and become ─────────────────── */
+const VENUES=[{name:'Food Truck',seats:2,mult:1},{name:'Diner',seats:3,mult:1.4,cost:1200,served:20},{name:'Grand Restaurant',seats:3,mult:1.9,cost:4000,served:70},{name:'Orbital Palace',seats:4,mult:2.6,cost:12000,served:180}];
+const UP={
+  knife:{ic:'🔪',name:'Sharper knife',p:'Fewer chops for every recipe.',base:120},mixer:{ic:'🥄',name:'Speedy spoon',p:'Stirring finishes faster.',base:120},
+  stove:{ic:'🔥',name:'Smart stove',p:'A wider golden zone for frying and baking.',base:150},chairs:{ic:'🪑',name:'Comfy chairs',p:'Guests are happy to wait longer.',base:140},
+  tips:{ic:'🎶',name:'Live band',p:'Happier guests leave bigger tips.',base:200},robot:{ic:'🤖',name:'Helper robot',p:'Finishes your first step for you, some of the time.',base:350}};
+const S=(k,label,f,o={})=>({k,label,f,...o});
+const R={
+  toast:{n:'Moon Toast',e:'🍞',price:14,v:0,s:[S('chop','Slice the banana','🍌'),S('bake','Toast the bread','🍞')]},
+  dog:{n:'Rocket Dog',e:'🌭',price:16,v:0,s:[S('fry','Sizzle the sausage','🌭'),S('plate','Add the toppings','🌭',{t:['🧅','🥒','🧀']})]},
+  pancakes:{n:'Crater Pancakes',e:'🥞',price:20,v:0,s:[S('stir','Stir the batter','🥣',{mix:'#f7e3a8'}),S('fry','Flip the pancakes','🥞'),S('plate','Top the stack','🥞',{t:['🍓','🫐','🍯']})]},
+  fries:{n:'Stardust Fries',e:'🍟',price:24,v:0,cost:150,s:[S('chop','Chop the potatoes','🥔'),S('fry','Fry them crispy','🍟')]},
+  salad:{n:'Little Green Salad',e:'🥗',price:25,v:0,cost:200,s:[S('chop','Chop the lettuce','🥬'),S('plate','Build the bowl','🥗',{t:['🍅','🥕','🥑']})]},
+  noodles:{n:'Nebula Noodles',e:'🍜',price:32,v:1,cost:350,s:[S('chop','Chop the onions','🧅'),S('stir','Swirl the broth','🍜',{mix:'#e8a24d'}),S('plate','Finish the bowl','🍜',{t:['🥚','🍤','🌿']})]},
+  burger:{n:'Comet Burger',e:'🍔',price:36,v:1,cost:450,s:[S('chop','Slice the tomato','🍅'),S('fry','Grill the patty','🥩'),S('plate','Stack the burger','🍔',{t:['🧀','🥬','🥓']})]},
+  tacos:{n:'Asteroid Tacos',e:'🌮',price:40,v:1,cost:600,s:[S('chop','Chop the peppers','🌶️'),S('fry','Sizzle the filling','🥘'),S('plate','Fill the tacos','🌮',{t:['🧀','🥑','🍋']})]},
+  pizza:{n:'Galaxy Pizza',e:'🍕',price:56,v:2,cost:1100,s:[S('stir','Mix the sauce','🥫',{mix:'#e2492f'}),S('plate','Top the pizza','🍕',{t:['🧀','🍄','🫒','🍍']}),S('bake','Bake until bubbly','🍕')]},
+  sushi:{n:'Saturn Sushi',e:'🍣',price:62,v:2,cost:1400,s:[S('chop','Slice the fish','🐟'),S('stir','Fluff the rice','🍚',{mix:'#fff'}),S('plate','Set the tray','🍣',{t:['🥒','🍤','🥑','🍋']})]},
+  pie:{n:'Eclipse Pie',e:'🥧',price:66,v:2,cost:1700,s:[S('chop','Chop the apples','🍎'),S('stir','Stir the filling','🥧',{mix:'#c9763a'}),S('bake','Bake it golden','🥧')]},
+  sundae:{n:'Supernova Sundae',e:'🍨',price:84,v:3,cost:2600,s:[S('chop','Chop the nuts','🥜'),S('stir','Swirl the ice cream','🍨',{mix:'#ffd1e6'}),S('plate','Pile it high','🍨',{t:['🍒','🍫','🍌','🍪']})]},
+  cake:{n:'Black Hole Cake',e:'🎂',price:96,v:3,cost:3400,s:[S('stir','Mix the batter','🍫',{mix:'#6b3b22'}),S('bake','Bake the layers','🎂'),S('plate','Decorate the cake','🎂',{t:['🍓','🍬','🕯️','⭐']})]},
+  lobster:{n:'Aurora Lobster',e:'🦞',price:120,v:3,cost:4500,s:[S('chop','Chop the garlic','🧄'),S('fry','Sear the lobster','🦞'),S('stir','Whisk the butter','🧈',{mix:'#ffe07a'}),S('plate','Plate it perfectly','🦞',{t:['🍋','🌿','🌽','🥔']})]}};
+const QUOTES=['I laughed, I cried, I licked the plate.','My antennae are still tingling.','Worth every light-year of the trip.','I have eaten on nine planets. This was the best.','Tell the chef I am moving in.'];
+
+let G=null, saveT=0;
+const fresh=()=>({name:'',venue:0,coins:60,served:0,shift:0,stars:0,up:{knife:0,mixer:0,stove:0,chairs:0,tips:0,robot:0},recipes:['toast','dog','pancakes']});
+function save(){ clearTimeout(saveT); saveT=setTimeout(()=>api('PUT','/games/restaurant/save',{state:G}),500); $('coins').textContent=G.coins.toLocaleString(); }
+const news=(kind,key,data)=>api('POST','/paper/news',{kind,key,data});
+function go(s){ document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('on',x.id==='s-'+s)); scrollTo(0,0); }
+
+/* ── Sound ─────────────────────────────────────────────────── */
+let AC; function snd(f,d=.09,type='triangle',v=.14,to){ try{ AC=AC||new (window.AudioContext||webkitAudioContext)(); AC.resume(); const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime; o.type=type;o.frequency.setValueAtTime(f,t); if(to)o.frequency.exponentialRampToValueAtTime(to,t+d); g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d);}catch(e){} }
+const ding=()=>[660,880,1100].forEach((f,i)=>setTimeout(()=>snd(f,.18),i*80));
+
+/* ── Home ──────────────────────────────────────────────────── */
+function shopSVG(v){ const w=['#ff7a59','#3fb7c9','#8c5bd6','#f0b429'][v], sign=esc(G.name.slice(0,20));
+  const awn=(x,y,n,s)=>Array.from({length:n},(_,i)=>`<path d="M${x+i*s} ${y}h${s}v22q-${s/2} 14-${s} 0z" fill="${i%2?'#fff':w}"/>`).join('');
+  if(v===0) return `<svg viewBox="0 0 330 240"><rect x="20" y="50" width="240" height="140" rx="22" fill="${w}"/><path d="M260 90h34q16 0 20 24l4 46v30h-58z" fill="${w}"/><path d="M270 104h22q8 0 11 16l3 20h-36z" fill="#bfeaff"/><rect x="44" y="92" width="150" height="56" fill="#3b2417"/><rect x="40" y="146" width="160" height="11" rx="4" fill="#fff"/>${awn(40,74,8,20)}<rect x="20" y="164" width="298" height="15" fill="#fff" opacity=".5"/><g fill="#2b2338"><circle cx="82" cy="196" r="25"/><circle cx="250" cy="196" r="25"/></g><g fill="#cfd6e2"><circle cx="82" cy="196" r="10"/><circle cx="250" cy="196" r="10"/></g><path d="M222 50V16" stroke="#cfd6e2" stroke-width="5"/><circle cx="222" cy="12" r="9" fill="#ffd34d"/><text x="119" y="66" text-anchor="middle" font-size="18" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${sign}</text></svg>`;
+  const wide=[0,330,390,450][v], floors=v; let win='';
+  for(let f=0;f<floors;f++) for(let i=0;i<4+v;i++) win+=`<rect x="${34+i*((wide-76)/(3+v))}" y="${92-f*56+(v-1)*56}" width="26" height="34" rx="${v===3?13:5}" fill="#ffe7a3"/>`;
+  const H=230+(v-1)*56, by=78+(v-1)*0;
+  return `<svg viewBox="0 ${v===3?-30:0} ${wide} ${v===3?H+30:H}"><rect x="14" y="60" width="${wide-28}" height="${H-60}" rx="16" fill="${w}"/>${v===3?`<path d="M${wide/2-70} 18q70-60 140 0z" fill="#fff3cf"/><circle cx="${wide/2}" cy="-18" r="9" fill="#ffd34d"/>`:''}<rect x="40" y="16" width="${wide-80}" height="46" rx="12" fill="#2a1f4d"/><text x="${wide/2}" y="46" text-anchor="middle" font-size="23" font-weight="800" fill="#ffd34d" font-family="Inter,sans-serif">${sign}</text>${win}${awn(26,H-92,Math.round((wide-52)/24),(wide-52)/Math.round((wide-52)/24))}<rect x="${wide/2-24}" y="${H-66}" width="48" height="66" rx="7" fill="#3b2417"/><circle cx="${wide/2+14}" cy="${H-32}" r="3.5" fill="#ffd34d"/><rect x="36" y="${H-60}" width="${wide/2-80}" height="38" rx="6" fill="#bfeaff"/><rect x="${wide/2+44}" y="${H-60}" width="${wide/2-80}" height="38" rx="6" fill="#bfeaff"/></svg>`; }
+function home(){ $('rname').textContent=G.name; $('shopArt').innerHTML=shopSVG(G.venue); $('queue').innerHTML=[1,2,3].map(i=>guestSVG({seed:G.shift*3+i,mood:'happy'})).join('');
+  $('stats').innerHTML=`<span>${VENUES[G.venue].name}</span><span>${G.served} guests served</span><span>⭐ ${G.stars} critic ${G.stars===1?'star':'stars'}</span><span>${G.recipes.length} ${G.recipes.length===1?'recipe':'recipes'}</span>`; go('home'); save(); }
+function askName(){ const n=prompt('What is your restaurant called?',G.name||''); if(n&&n.trim()) G.name=n.replace(/[<>]/g,'').trim().slice(0,24); if(!G.name) G.name='The Comet Café'; }
+$('rename').onclick=()=>{ askName(); home(); };
+$('open').onclick=()=>{ go('spell'); SpellRound.start({mount:$('round'),n:12,onWord:w=>{ if(w.ok) snd(700+w.streak*40,.12); },onDone:startShift}); };
+
+/* ── The shift ─────────────────────────────────────────────── */
+let T=null;
+function startShift(sp){
+  const V=VENUES[G.venue]; G.shift++;
+  const guests=3+Math.ceil(sp.right/2.4), critic=G.shift%4===0&&sp.right>=6;
+  const pay=sp.right*10+sp.hard*6+(sp.perfect?60:0); G.coins+=pay;
+  T={V,left:guests,total:guests,critic,seats:Array(V.seats).fill(null),cook:null,earned:0,served:0,streak:0,pay,sp,on:true,last:performance.now(),nextIn:.2,seed:G.shift*31};
+  go('shift'); drawKitchen(); requestAnimationFrame(tick); save();
+}
+const patience=()=>42+G.up.chairs*9;
+function tick(t){
+  if(!T||!T.on) return; const dt=Math.min(.1,(t-T.last)/1000); T.last=t;
+  T.nextIn-=dt;
+  const free=T.seats.indexOf(null);
+  if(free>=0&&T.left>0&&T.nextIn<=0){ T.left--; const last=T.left===0, crit=last&&T.critic, own=G.recipes; T.seed++;
+    const r=crit?own.slice().sort((a,b)=>R[b].price-R[a].price)[0]:pick(own);
+    T.seats[free]={r,seed:T.seed,crit,pat:1,st:'wait',id:Math.random()}; T.nextIn=3.5; snd(520,.15,'sine',.12,780); drawSeats(); }
+  let moved=false;
+  T.seats.forEach((g,i)=>{ if(!g||g.st!=='wait') return; g.pat-=dt/(patience()*(T.cook?.g===g?2.4:1)*(g.crit?1.3:1)); const b=$('counter').children[i]?.querySelector('.pat i'); if(b){ b.style.width=Math.max(0,g.pat*100)+'%'; b.style.background=g.pat>.5?'#6fe08a':g.pat>.22?'#ffd34d':'#ff8a5c'; }
+    if(g.pat<=0){ g.st='bye'; T.streak=0; if(T.cook?.g===g){ stopStep(); T.cook=null; drawKitchen(); } moved=true; setTimeout(()=>{ T.seats[i]=null; drawSeats(); endCheck(); },900); } });
+  if(moved) drawSeats();
+  if(T.cook?.tick) T.cook.tick(dt);
+  requestAnimationFrame(tick);
+}
+function bar(){ $('shiftbar').innerHTML=`<span>Guests left: ${T.left+T.seats.filter(g=>g&&g.st==='wait').length}</span><span class="sp"></span><span>${T.streak>1?`🔥 ${T.streak} in a row`:''}</span><span>Earned 🪙 ${T.earned}</span>`; }
+function drawSeats(){ $('counter').innerHTML=T.seats.map((g,i)=>!g?'<div class="seat"></div>':`<button class="seat ${g.st==='love'?'love':g.st==='bye'?'bye':'in'} ${T.cook?.g===g?'cooking':''}" data-i="${i}" aria-label="${esc(R[g.r].n)}"><span class="bub">${g.st==='love'?'<b>❤️</b> Yum!':g.st==='bye'?'I will come back later!':`<b>${R[g.r].e}</b> ${g.crit?'The critic!':esc(R[g.r].n)}`}</span>${guestSVG({seed:g.seed,mood:g.st==='love'?'love':g.st==='bye'?'sad':g.pat<.3?'wait':'happy',critic:g.crit})}<div class="pat" ${g.st==='wait'?'':'style="visibility:hidden"'}><i style="width:${g.pat*100}%"></i></div></button>`).join(''); bar(); }
+$('counter').addEventListener('click',e=>{ const b=e.target.closest('[data-i]'); if(!b||T.cook) return; const g=T.seats[b.dataset.i]; if(!g||g.st!=='wait') return;
+  T.cook={g,step:0,q:[]}; snd(440,.08); drawSeats(); if(G.up.robot&&Math.random()<.25+G.up.robot*.15){ T.cook.q.push(1); T.cook.step=1; pop('🤖 Robot helped!'); setTimeout(drawKitchen,350); } else drawKitchen(); });
+function pop(t){ const d=document.createElement('div'); d.className='pop'; d.textContent=t; $('kitchen').appendChild(d); setTimeout(()=>d.remove(),800); }
+let cleanup=[]; function stopStep(){ cleanup.forEach(f=>f()); cleanup=[]; if(T?.cook) T.cook.tick=null; }
+function on(el,ev,f){ el.addEventListener(ev,f); cleanup.push(()=>el.removeEventListener(ev,f)); }
+
+function drawKitchen(){
+  stopStep(); const k=$('kitchen'), c=T.cook;
+  if(!c){ k.innerHTML=`<div class="idle">${T.seats.some(g=>g&&g.st==='wait')||T.left?'👆 Tap a hungry guest to start cooking':'Closing up…'}</div>`; return; }
+  const r=R[c.g.r], st=r.s[c.step];
+  k.innerHTML=`<div class="steps">${r.s.map((s,i)=>`<span class="${i<c.step?'ok':i===c.step?'now':''}">${i<c.step?'✓ ':''}${esc(s.label)}</span>`).join('')}</div><div class="do">${esc(st.label)}</div><div class="stage"></div><div class="meter"></div>`;
+  ({chop,stir,fry,bake,plate})[st.k](st,k.querySelector('.stage'),k.querySelector('.meter'));
+}
+function stepDone(q,msg){ const c=T.cook; if(!c) return; stopStep(); c.q.push(q); pop(msg||(q>=1?'Perfect!':q>.7?'Nice!':'Good enough!')); snd(q>=1?880:600,.2,'triangle',.16,q>=1?1320:700); c.step++;
+  setTimeout(()=>{ if(T.cook!==c) return; if(c.step<R[c.g.r].s.length) drawKitchen(); else serve(c); },560); }
+function hits(el,f){ on(el,'pointerdown',e=>{ e.preventDefault(); f(e); }); on(window,'keydown',e=>{ if((e.code==='Space'||e.code==='Enter')&&!e.repeat){ e.preventDefault(); f(e); } }); }
+
+function chop(st,s,m){ const need=Math.max(3,10-G.up.knife*1.4|0); let n=0; s.innerHTML=`<div class="board"><div class="food">${st.f}</div></div><div class="knife">🔪</div>`; m.innerHTML='<i style="width:0"></i>'; const kn=s.querySelector('.knife'), f=s.querySelector('.food');
+  hits(s,()=>{ if(n>=need) return; n++; snd(180+rnd(60),.06,'square',.1); kn.classList.remove('hit'); void kn.offsetWidth; kn.classList.add('hit'); m.firstChild.style.width=n/need*100+'%'; f.style.fontSize=104-n/need*46+'px';
+    const b=document.createElement('div'); b.className='bit'; b.textContent=st.f; b.style.cssText='left:46%;top:46%'; s.appendChild(b); requestAnimationFrame(()=>{ b.style.transform=`translate(${(Math.random()-.5)*280}px,${30+rnd(60)}px) rotate(${rnd(360)}deg)`; });
+    if(n>=need) stepDone(1,'Chop chop!'); }); }
+function stir(st,s,m){ const need=Math.max(1.6,5-G.up.mixer*.7)*Math.PI*2; let got=0,last=null,ang=0; s.innerHTML=`<div class="bowl" style="--mix:${st.mix||'#f7d58a'}"></div><div class="spoon">🥄</div>`; m.innerHTML='<i style="width:0"></i>'; const sp=s.querySelector('.spoon');
+  s.previousSibling.textContent=st.label+': go around and around'; let done=false;
+  const add=(a)=>{ if(done) return; got+=a; ang+=a; sp.style.transform=`translate(${Math.cos(ang)*52}px,${Math.sin(ang)*52}px) rotate(${ang*20}deg)`; m.firstChild.style.width=Math.min(100,got/need*100)+'%'; if(Math.floor(got/3)!==Math.floor((got-a)/3)) snd(260+got*5,.08,'sine',.08); if(got>=need){ done=true; stepDone(1,'Smooth!'); } };
+  const pos=e=>{ const b=s.getBoundingClientRect(); return Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2); };
+  on(s,'pointerdown',e=>{ e.preventDefault(); try{s.setPointerCapture(e.pointerId);}catch(_){} last=pos(e); }); on(s,'pointermove',e=>{ if(last===null) return; const p=pos(e); let d=p-last; if(d>Math.PI)d-=2*Math.PI; if(d<-Math.PI)d+=2*Math.PI; last=p; add(Math.min(.9,Math.abs(d))); }); on(s,'pointerup',()=>{last=null;});
+  on(window,'keydown',e=>{ if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)){ e.preventDefault(); if(!e.repeat) add(1.1); } }); }
+function timing(m,speed,onHit){ const w=.2+G.up.stove*.05, at=.42+Math.random()*(.5-w); m.classList.add('time'); m.innerHTML=`<div class="zone" style="left:${at*100}%;width:${w*100}%"></div><div class="zone gold" style="left:${(at+w*.32)*100}%;width:${w*36}%"></div><div class="needle"></div>`; let x=0,dir=1; const nd=m.querySelector('.needle');
+  T.cook.tick=dt=>{ x+=dir*dt*speed; if(x>1){x=1;dir=-1;} if(x<0){x=0;dir=1;} nd.style.left=x*100+'%'; };
+  return ()=>{ const g=x>=at+w*.32&&x<=at+w*.68, ok=x>=at&&x<=at+w; onHit(g?1:ok?.85:0); }; }
+function fry(st,s,m){ s.innerHTML=`<div class="pan"><div class="food">${st.f}</div></div>`; let flips=0,qs=[],wait=false; const f=s.querySelector('.food'); s.previousSibling.textContent=st.label+': tap in the gold';
+  const arm=()=>{ const hit=timing(m,.62,q=>{ if(!q){ snd(160,.15,'sawtooth',.08); pop('Not yet!'); qs.push(-.1); return; } wait=true; flips++; qs.push(q); f.classList.add('flip'); snd(300,.4,'sine',.12,700); setTimeout(()=>{ f.classList.remove('flip'); wait=false; if(flips>=2){ const good=qs.filter(x=>x>0), av=good.reduce((a,b)=>a+b,0)/good.length+qs.filter(x=>x<0).reduce((a,b)=>a+b,0); stepDone(Math.max(.6,av),av>=1?'Golden!':'Tasty!'); } else arm(); },430); }); arm.hit=hit; };
+  arm(); hits(s.parentNode,()=>{ if(!wait) arm.hit(); }); }
+function bake(st,s,m){ s.innerHTML=`<div class="oven"><div class="food">${st.f}</div></div>`; let miss=0; s.previousSibling.textContent=st.label+': take it out in the gold'; const hit=timing(m,.5,q=>{ if(!q){ miss++; snd(160,.15,'sawtooth',.08); pop('Still baking!'); return; } stepDone(Math.max(.6,q-miss*.1),q>=1&&!miss?'Golden!':'Tasty!'); }); hits(s.parentNode,()=>hit()); }
+function plate(st,s,m){ m.style.visibility='hidden'; const all=['🧅','🥒','🧀','🍓','🫐','🍯','🍅','🥕','🥑','🥚','🌿','🥓','🍋','🍄','🍒','🍪']; const opts=shuffle([...st.t,...shuffle(all.filter(x=>!st.t.includes(x))).slice(0,Math.max(0,5-st.t.length))]); let n=0,bad=0;
+  s.previousSibling.textContent=st.label+': follow the list';
+  s.innerHTML=`<div class="plate"><div class="food" style="font-size:80px">${st.f}</div></div><div class="need"></div><div class="picks">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`; const list=()=>{ s.querySelector('.need').innerHTML=st.t.map((t,i)=>`<div>${i<n?`<s>${t}</s> ✓`:i===n?`<b>${t}</b> 👈`:t}</div>`).join(''); }; list();
+  on(s,'click',e=>{ const b=e.target.closest('[data-o]'); if(!b||n>=st.t.length) return; if(b.dataset.o===st.t[n]){ const d=document.createElement('div'); d.className='on'; d.textContent=b.dataset.o; d.style.marginLeft=(n-(st.t.length-1)/2)*42+'px'; d.style.marginTop=(n%2?-22:14)+'px'; s.querySelector('.plate').appendChild(d); snd(500+n*120,.1); n++; list(); if(n===st.t.length) stepDone(Math.max(.6,1-bad*.15),bad?'Nice!':'Beautiful!'); } else { bad++; b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); snd(170,.12,'sawtooth',.07); } }); }
+
+function serve(c){ const g=c.g, i=T.seats.indexOf(g); if(i<0||g.st!=='wait') return; const q=c.q.reduce((a,b)=>a+b,0)/c.q.length; T.streak++; g.st='love'; T.served++; G.served++;
+  const tip=Math.round(R[g.r].price*(.12+G.up.tips*.08)*(g.pat>.5?1.6:1)*Math.min(2,1+T.streak*.08)); const pay=Math.round((R[g.r].price*q+tip)*T.V.mult*(g.crit?2:1)); T.earned+=pay; G.coins+=pay;
+  if(g.crit){ T.crit=q>=.85; if(T.crit){ G.stars++; T.quote=pick(QUOTES); news('food_critic','star'+G.stars,{name:G.name,quote:T.quote}); } }
+  ding(); T.cook=null; drawSeats(); drawKitchen(); pop('+'+pay+' coins'); fly($('counter').children[i]); save();
+  setTimeout(()=>{ T.seats[i]=null; T.nextIn=Math.min(T.nextIn,.6); drawSeats(); endCheck(); },1300); }
+function fly(from){ const a=from.getBoundingClientRect(), b=$('coins').getBoundingClientRect(); for(let i=0;i<6;i++){ const c=document.createElement('div'); c.className='fly'; c.textContent='🪙'; c.style.left=a.left+a.width/2+'px'; c.style.top=a.top+a.height/2+'px'; document.body.appendChild(c); setTimeout(()=>{ c.style.transform=`translate(${b.left-a.left-a.width/2}px,${b.top-a.top-a.height/2}px)`; c.style.opacity=.2; },30+i*60); setTimeout(()=>c.remove(),950+i*60); } }
+function endCheck(){ if(!T.on||T.left>0||T.seats.some(Boolean)) return; T.on=false; const V=T.V, all=T.served===T.total;
+  if(all) CLSGoals.burst(70);
+  $('done').innerHTML=`<div style="font-size:3.6rem">${all?'🎉':'🍽️'}</div><h1 style="margin:.2rem 0">${all?'Every guest went home happy!':'Good shift, chef!'}</h1><div class="res">You served <b>${T.served}</b> of ${T.total} guests<br>Meals: <b>${T.earned}</b> coins &nbsp; Spelling: <b>${T.pay}</b> coins</div>
+   ${T.quote?`<div class="quote"><b>The critic gave you a star!</b><br>"${esc(T.quote)}"</div>`:T.critic&&T.crit===false?'<div class="quote">The critic liked it, and will be back for a perfect plate.</div>':''}
+   <div class="actions"><button class="btn big" id="again">Open again</button><button class="btn alt" id="dshop">Shop</button><button class="btn alt" id="dhome">Home</button></div>`;
+  $('again').onclick=()=>$('open').click(); $('dshop').onclick=()=>shop('up'); $('dhome').onclick=home; setTimeout(()=>go('done'),350); save(); }
+
+/* ── Shop ──────────────────────────────────────────────────── */
+let tab='up';
+function shop(t){ tab=t||tab; go('shop'); $('tabs').innerHTML=[['up','Kitchen tools'],['menu','Recipes'],['venue','Bigger place']].map(([k,l])=>`<button class="${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('');
+  const it=(o)=>`<div class="it ${o.own?'own':''}"><div class="ic">${o.ic}</div><h3>${esc(o.name)}</h3><p>${esc(o.p)}</p>${o.pips!=null?`<div class="pips">${'●'.repeat(o.pips)}${'○'.repeat(5-o.pips)}</div>`:''}<button data-buy="${o.key}" ${o.off||G.coins<o.cost?'disabled':''}>${o.off||`🪙 ${o.cost.toLocaleString()}`}</button></div>`;
+  if(tab==='up') $('grid').innerHTML=Object.entries(UP).map(([k,u])=>{ const l=G.up[k]; return it({ic:u.ic,name:u.name,p:u.p,pips:l,key:'up:'+k,cost:Math.round(u.base*2**l),off:l>=5?'As good as it gets':null}); }).join('');
+  if(tab==='menu') $('grid').innerHTML=Object.entries(R).map(([k,r])=>{ const own=G.recipes.includes(k); return it({ic:r.e,name:r.n,p:`${r.s.length} steps. Sells for ${Math.round(r.price*VENUES[G.venue].mult)} coins.`,own,key:'r:'+k,cost:r.cost||0,off:own?'On your menu':r.v>G.venue?`Needs a ${VENUES[r.v].name}`:null}); }).join('');
+  if(tab==='venue') $('grid').innerHTML=VENUES.map((v,i)=>it({ic:['🚚','🏪','🏛️','🛰️'][i],name:v.name,p:`${v.seats} guests at once. Meals sell for ${Math.round(v.mult*100)}% of menu price.${i>G.venue?` Serve ${v.served} guests first.`:''}`,own:i<=G.venue,key:'v:'+i,cost:v.cost||0,off:i<G.venue?'Outgrown':i===G.venue?'You are here':i>G.venue+1?'Later':G.served<v.served?`${v.served-G.served} more guests to serve`:null})).join('');
+  save(); }
+$('tabs').onclick=e=>{ if(e.target.dataset.t) shop(e.target.dataset.t); };
+$('grid').onclick=e=>{ const k=e.target.dataset.buy; if(!k||e.target.disabled) return; const [t,id]=k.split(':');
+  if(t==='up'){ const c=Math.round(UP[id].base*2**G.up[id]); if(G.coins<c) return; G.coins-=c; G.up[id]++; }
+  if(t==='r'){ if(G.coins<R[id].cost) return; G.coins-=R[id].cost; G.recipes.push(id); news('food_recipe',id,{name:G.name,recipe:R[id].n}); }
+  if(t==='v'){ const v=VENUES[id]; if(G.coins<v.cost) return; G.coins-=v.cost; G.venue=Number(id); news('food_venue','v'+id,{name:G.name,venue:v.name}); CLSGoals.celebrate({big:true,icon:'🎊',title:'Grand opening!',sub:`${G.name} is now a ${v.name}.`}); }
+  ding(); shop(); };
+$('toShop').onclick=()=>shop('up'); $('fromShop').onclick=home;
+document.addEventListener('visibilitychange',()=>{ if(T) T.last=performance.now(); });
+(async()=>{ if(!localStorage.getItem('cls_jwt')){ location.href='../index.html'; return; } const r=await api('GET','/games/restaurant/save'); if(r.error){ $('rname').textContent=r.error; $('open').disabled=true; $('toShop').disabled=true; return; } G=Object.assign(fresh(),r.state||{}); G.up=Object.assign(fresh().up,G.up); if(!G.name){ G.name='The Comet Café'; } home(); })();
+</script>
+</body>
+</html>

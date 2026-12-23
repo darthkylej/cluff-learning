@@ -79,8 +79,8 @@ textarea.input{resize:vertical;font-family:inherit;line-height:1.6}
 .mark{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:inherit}
 .mark svg{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 8px rgba(79,209,224,.4))}
 .mark-text{min-width:0;line-height:1.25}
-.mark-name{font-size:.84rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-bright)}
-.mark-sub{font-family:var(--font-mono);font-size:.53rem;letter-spacing:.26em;color:var(--cyan);text-transform:uppercase;margin-top:.15rem}
+.mark-name{display:block;font-size:.84rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-bright)}
+.mark-sub{display:block;font-family:var(--font-mono);font-size:.53rem;letter-spacing:.26em;color:var(--cyan);text-transform:uppercase;margin-top:.15rem}
 .topbar-spacer{flex:1}
 .userchip{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.08em;color:var(--dim)}
 .userchip b{color:var(--cyan);font-weight:600}
@@ -171,16 +171,26 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
 .issue-note .fix{color:var(--green)}
 .sentence-clean-mark{font-size:.7rem;color:var(--green);margin-top:.3rem}
 
-/* coaching */
-.coach-banner{padding:1.1rem 1.3rem;margin-bottom:1.2rem;border-left:2px solid var(--violet)}
-.coach-banner.done{border-left-color:var(--green)}
-.coach-issue{padding:1.1rem 1.3rem;margin-bottom:.9rem}
-.coach-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:.5rem}
-.coach-top .ct{font-size:.92rem;font-weight:600;color:var(--text-bright);text-transform:capitalize}
-.coach-desc{font-size:.85rem;color:var(--dim);line-height:1.5;margin-bottom:.6rem}
-.coach-quote{font-size:.82rem;font-style:italic;color:var(--faint);margin-bottom:.6rem}
-.coach-note{font-size:.82rem;color:var(--cyan);margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
-#practiceText{min-height:36vh;font-size:.95rem;line-height:1.7;margin:1rem 0}
+/* revision */
+.steps{display:flex;gap:.5rem;margin:0 0 1.2rem;flex-wrap:wrap}
+.steps span{flex:1;min-width:110px;text-align:center;padding:.6rem .5rem;border-radius:10px;border:1px solid var(--line);color:var(--faint);font-weight:600;font-size:.9rem}
+.steps .now{border-color:#ffd34d;color:#ffd34d;background:rgba(255,211,77,.09)}.steps .ok{border-color:rgba(52,211,153,.5);color:var(--green)}
+.rev{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.2rem;align-items:start}
+.paper{position:relative;border-radius:10px;border:1px solid var(--line-mid);background:rgba(4,8,16,.7)}
+.paper textarea,.paper .marks{width:100%;min-height:52vh;margin:0;padding:1.1rem 1.2rem;font:1.12rem/1.8 Georgia,serif;letter-spacing:0;white-space:pre-wrap;overflow-wrap:break-word;border:0;background:transparent}
+.paper .marks{position:absolute;inset:0;color:transparent;pointer-events:none;overflow:hidden}
+.paper textarea{position:relative;display:block;color:var(--text-bright);resize:none;outline:none}
+.marks mark{color:transparent;background:rgba(251,113,133,.34);border-bottom:3px solid var(--rose);border-radius:4px}.marks mark.sel{background:rgba(255,211,77,.45);border-color:#ffd34d}
+.side{display:flex;flex-direction:column;gap:.9rem}
+.side .panel{padding:1.1rem 1.2rem}.side h3{margin:0 0 .5rem;font-size:1.02rem;color:var(--text-bright)}.side p{margin:.2rem 0;color:var(--text);line-height:1.55}
+.wchips{display:flex;flex-wrap:wrap;gap:.45rem}.wchip{font:600 1rem Georgia,serif;padding:.42rem .8rem;border-radius:99px;border:2px solid rgba(251,113,133,.6);background:rgba(251,113,133,.12);color:#ffd7dd;cursor:pointer}
+.wchip.fixed,.wchip.name{border-color:rgba(52,211,153,.55);background:rgba(52,211,153,.12);color:var(--green);cursor:default}.wchip.sel{border-color:#ffd34d;background:rgba(255,211,77,.18);color:#fff}
+#fixer{border-color:#ffd34d}.fixrow{display:flex;gap:.5rem;margin:.6rem 0;flex-wrap:wrap}.fixrow .input{flex:1 1 150px;font-size:1.25rem;letter-spacing:.05em}
+.hintline{font-weight:700;letter-spacing:.12em;color:#ffd34d;min-height:1.4em}
+.improve{padding:1.1rem 1.3rem;margin-bottom:1.6rem;border-left:2px solid #ffd34d;font-size:1.05rem}
+.pic{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;padding:1.1rem 1.3rem;margin-bottom:1.6rem}.pic img{width:150px;max-height:120px;object-fit:cover;border-radius:8px}
+.chip.revising{color:#ffd34d}
+@media(max-width:860px){.rev{grid-template-columns:1fr}.side{order:-1}}
 
 /* modal (reused pattern) */
 .modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:1.5rem;background:rgba(2,4,9,.82);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -207,6 +217,9 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
   .score-real{margin-left:0;text-align:left}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+#toast:empty{visibility:hidden}
+#fixer{scroll-margin-top:84px}
+@media(max-width:640px){.userchip{display:none}}
 </style>
 </head>
 <body>
@@ -232,6 +245,7 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
     </a>
     <a class="btn ghost sm backBtn" href="index.html">← Bridge</a>
     <div class="topbar-spacer"></div>
+    <span id="goalPill"></span>
     <span class="userchip">Signed in as <b id="userChipName">—</b></span>
     <button id="btnNewAssignment" class="btn sm" hidden>+ New Assignment</button>
     <button id="btnSignOut" class="btn ghost sm">Sign out</button>
@@ -262,7 +276,27 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
         <span class="wordcount" id="wordCount">0 words</span>
         <span class="savestate" id="saveState"></span>
         <div style="flex:1"></div>
-        <button id="btnGrade" class="btn gold">Grade This Essay</button>
+        <button id="btnGrade" class="btn gold">Submit my draft</button>
+      </div>
+    </section>
+
+    <!-- ── REVISE ── -->
+    <section id="screen-revise" class="screen">
+      <button class="btn ghost sm" id="btnBackToList3" style="margin-bottom:1.2rem">← Back to assignments</button>
+      <div class="steps"><span class="ok">✓ Draft</span><span class="now">Revise</span><span>Publish</span></div>
+      <h1 id="revTitle" style="margin:.2rem 0 1rem;font-size:1.7rem"></h1>
+      <div class="rev">
+        <div>
+          <div class="paper"><div class="marks" id="marks" aria-hidden="true"></div><textarea id="revText" spellcheck="false" aria-label="Your essay"></textarea></div>
+          <div class="write-foot"><span class="wordcount" id="revCount"></span><span class="savestate" id="revSave"></span><div style="flex:1"></div>
+            <button id="btnFinal" class="btn gold">Submit final version</button></div>
+        </div>
+        <div class="side">
+          <div class="panel" id="fixer" hidden></div>
+          <div class="panel"><h3 id="wHead">Words to fix</h3><div class="wchips" id="wChips"></div></div>
+          <div class="panel" style="border-left:2px solid var(--green)"><h3>What you did well</h3><p id="revPraise"></p></div>
+          <div id="revImprove"></div>
+        </div>
       </div>
     </section>
 
@@ -279,6 +313,8 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
         <div class="score-real" id="scoreReal" hidden></div>
       </div>
 
+      <div class="panel improve" id="improveBox" hidden></div>
+      <div class="panel pic" id="picBox" hidden></div>
       <div class="sec-head"><h2>Most Important Feedback</h2><div class="rule"></div></div>
       <div class="panel narrative" id="overallFeedback"></div>
 
@@ -291,7 +327,6 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
       <div class="sec-head"><h2>Sentence by Sentence</h2><div class="rule"></div></div>
       <div class="sentence-list" id="sentenceList"></div>
 
-      <div id="coachSection"></div>
     </section>
   </main>
 </div>
@@ -301,7 +336,7 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
   <div class="panel">
     <div class="label">Essay Coach</div>
     <h2 id="assignModalTitle">New assignment</h2>
-    <p class="sub">Set a prompt, a minimum word count, and who it is for. Students must meet the minimum before submitting.</p>
+    <p class="sub">Set a prompt, a minimum word count, and who it is for.</p>
     <div id="errAssign" class="err" hidden></div>
     <label class="field">
       <span class="label">Title</span>
@@ -329,18 +364,19 @@ main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:clamp(1.75rem,5vw,3
 <!-- ── Grade confirmation modal ── -->
 <div id="gradeModal" class="modal">
   <div class="panel">
-    <div class="label">Final Submission</div>
-    <h2>Ready to be graded?</h2>
-    <p class="sub">Once you submit, this exact essay is what gets scored — you can't edit it afterward. Take a last look before you confirm.</p>
+    <h2 id="gmTitle">Ready to submit?</h2>
+    <p class="sub" id="gmText"></p>
     <div class="modal-actions">
       <button id="cancelGrade" class="btn ghost">Keep writing</button>
-      <button id="confirmGrade" class="btn gold">Yes, grade it</button>
+      <button id="confirmGrade" class="btn gold">Yes, submit it</button>
     </div>
   </div>
 </div>
 
 <div id="toast"></div>
 
+<script src="shared/goals.js" data-tool="essay-coach"></script>
+<script src="shared/spelling-round.js"></script>
 <script>
 /* ══════════════════════════════════════════════════════════════
    CONFIG + API
@@ -351,7 +387,6 @@ let ME=null;
 let familyMembers=[];
 let currentAssignment=null; // {id, title, prompt, length_guidance}
 let saveDraftTimer=null;
-let savePracticeTimer=null;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -429,15 +464,16 @@ async function boot(){
 }
 $('btnSignOut').onclick=async()=>{ await api('POST','/auth/logout'); localStorage.removeItem(TOKEN_KEY); location.href='index.html'; };
 
-const screens={ list:$('screen-list'), write:$('screen-write'), results:$('screen-results') };
+const screens={ list:$('screen-list'), write:$('screen-write'), revise:$('screen-revise'), results:$('screen-results') };
 function show(n){ Object.values(screens).forEach(s=>s.classList.remove('active')); screens[n].classList.add('active'); window.scrollTo(0,0); }
 $('btnBackToList1').onclick=()=>{ flushDraftSave(); show('list'); loadAssignments(); };
+$('btnBackToList3').onclick=async()=>{ clearTimeout(saveDraftTimer); await saveRevision(); show('list'); loadAssignments(); };
 $('btnBackToList2').onclick=()=>{ show('list'); loadAssignments(); };
 
 /* ══════════════════════════════════════════════════════════════
    Assignment list
 ══════════════════════════════════════════════════════════════ */
-const STATUS_LABEL={ not_started:'Not started', draft:'In progress', grading:'Grading…', graded:'Graded' };
+const STATUS_LABEL={ not_started:'Not started', draft:'Writing', grading:'Being read…', revising:'Time to revise', graded:'Published' };
 
 let lastAssignments=[];
 
@@ -519,7 +555,7 @@ async function loadAssignments(){
       const id=el.dataset.open;
       const item=items.find(a=>a.id===id);
       if(item.status==='graded') openResults(id,ME.id);
-      else openWrite(id);
+      else openWrite(id);   // opens the right stage: drafting or revising
     });
   });
 }
@@ -560,6 +596,7 @@ async function openWrite(assignmentId){
   const r=await api('GET',`/essays/assignments/${assignmentId}/essay`);
   if(r.error){ toast(r.error,true); return; }
   currentAssignment=r.assignment;
+  if(r.essay.status==='revising'){ openRevise(r.essay.draft_text,r.revision); return; }
   $('writeTitle').textContent=r.assignment.title;
   $('writePrompt').textContent=r.assignment.prompt;
   $('writeLen').textContent=r.assignment.min_words?`Minimum length: ${r.assignment.min_words} words`:(r.assignment.length_guidance?`Length guidance: ${r.assignment.length_guidance}`:'');
@@ -570,29 +607,102 @@ async function openWrite(assignmentId){
   $('draftText').focus();
 }
 
-$('btnGrade').onclick=()=>{
-  const words=countEssayWords($('draftText').value);
-  const min=minimumWords();
-  if(!words){ toast('Write something before grading.',true); return; }
-  if(min&&words<Math.ceil(min*.75)){ toast(`Write at least ${Math.ceil(min*.75)} words before submitting.`,true); return; }
-  openModal('gradeModal');
-};
+/* Two submits share one question box: the draft, and the final version. */
+let onConfirm=null;
+function askSubmit(title,text,go){ $('gmTitle').textContent=title; $('gmText').textContent=text; onConfirm=go; openModal('gradeModal'); }
 $('cancelGrade').onclick=()=>closeModal('gradeModal');
-$('confirmGrade').onclick=async()=>{
-  closeModal('gradeModal');
-  clearTimeout(saveDraftTimer);
-  const saved=await api('PUT',`/essays/assignments/${currentAssignment.id}/essay/draft`,{draft_text:$('draftText').value});
-  if(saved.error){ toast(saved.error,true); return; }
-  const btn=$('btnGrade');
-  btn.disabled=true; btn.textContent='Grading… this can take a moment';
-  const r=await api('POST',`/essays/assignments/${currentAssignment.id}/essay/grade`);
-  btn.disabled=false; btn.textContent='Grade This Essay';
-  if(r.error){ toast(r.error,true); return; }
-  await openResults(currentAssignment.id,ME.id);
+$('confirmGrade').onclick=()=>{ closeModal('gradeModal'); onConfirm(); };
+
+$('btnGrade').onclick=()=>{
+  const words=countEssayWords($('draftText').value), min=minimumWords();
+  if(!words){ toast('Write something first.',true); return; }
+  if(min&&words<Math.ceil(min*.75)){ toast(`Write at least ${Math.ceil(min*.75)} words before you submit.`,true); return; }
+  askSubmit('Submit your draft?','You will get it back with notes, so you can make it even better before it is published.',submitDraft);
 };
+async function submitDraft(){
+  clearTimeout(saveDraftTimer);
+  const btn=$('btnGrade'); btn.disabled=true; btn.textContent='Reading your draft… about a minute';
+  CLSGoals.touch();
+  const r=await api('POST',`/essays/assignments/${currentAssignment.id}/essay/submit`,{ text:$('draftText').value });
+  btn.disabled=false; btn.textContent='Submit my draft';
+  if(r.error){ toast(r.error,true); return; }
+  openRevise(r.text,r.revision);
+}
 
 /* ══════════════════════════════════════════════════════════════
-   Results + coaching
+   Revising: every marked word gets fixed, then the final version
+   goes in. The marks sit behind the text and follow it exactly.
+══════════════════════════════════════════════════════════════ */
+let REV=null, picked=null;
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const wordRe=w=>new RegExp(`(?<![\\p{L}\\p{N}'’])${reEsc(w)}(?![\\p{L}\\p{N}]|['’]\\p{L})`,'giu');
+const stillThere=w=>w.status==='open'&&wordRe(w.wrong).test($('revText').value);
+
+function openRevise(text,rev){
+  REV=rev; picked=null;
+  $('revTitle').textContent=currentAssignment.title;
+  $('revText').value=text; $('revPraise').textContent=rev.praise;
+  $('revImprove').innerHTML=rev.improvements.map((i,k)=>`<div class="panel" style="margin-bottom:.9rem;border-left:2px solid #ffd34d"><h3>${k+1}. ${esc(i.title)}</h3><p>${esc(i.how)}</p></div>`).join('');
+  $('fixer').hidden=true; $('revSave').textContent='Saved';
+  show('revise'); drawRevise();
+}
+function drawRevise(){
+  const text=$('revText').value, open=REV.words.filter(stillThere);
+  let html=esc(text);
+  for(const w of open) html=html.replace(wordRe(esc(w.wrong)),m=>`<mark class="${picked===w.i?'sel':''}">${m}</mark>`);
+  $('marks').innerHTML=html+'\n';
+  const ta=$('revText'); ta.style.height='auto'; ta.style.height=Math.max(ta.scrollHeight,innerHeight*.52)+'px';
+  $('wHead').textContent=open.length?`${open.length} ${open.length===1?'word':'words'} to fix`:REV.words.length?'Every word is fixed!':'No misspelled words. Great job!';
+  $('wChips').innerHTML=REV.words.map(w=>{ const o=stillThere(w); return `<button class="wchip ${o?'':w.status==='name'?'name':'fixed'} ${picked===w.i?'sel':''}" data-w="${w.i}" ${o?'':'disabled'}>${o?'':'✓ '}${esc(w.wrong)}</button>`; }).join('');
+  const n=countEssayWords(text), min=minimumWords();
+  $('revCount').textContent=min?`${n} / ${min} words`:`${n} words`;
+  $('btnFinal').disabled=open.length>0;
+}
+function pickWord(i){
+  picked=i; const w=REV.words[i], f=$('fixer'); f.hidden=false;
+  f.innerHTML=`<h3>How do you spell this?</h3><p style="font:1.3rem Georgia,serif;color:#ffc2cb;text-decoration:line-through">${esc(w.wrong)}</p>
+    <div class="fixrow"><input class="input" id="fixIn" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="none"><button class="btn gold sm" id="fixGo">Fix it</button></div>
+    <div class="hintline" id="fixHint">${w.answer?esc(w.answer):w.hint?esc(w.hint):''}</div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">${w.say?'<button class="btn ghost sm" id="fixSay">🔊 Hear it</button>':''}${w.can_be_name?'<button class="btn ghost sm" id="fixName">It is a name or made-up word</button>':''}</div><div id="fixKeys"></div>`;
+  const go=()=>tryFix({ attempt:$('fixIn').value });
+  LetterKeys.attach($('fixIn'),$('fixKeys'),go); $('fixGo').onclick=go;
+  if($('fixSay')) $('fixSay').onclick=()=>SpellRound.Voice.say(w.say,'');
+  if($('fixName')) $('fixName').onclick=()=>tryFix({ name:true });
+  drawRevise(); $('fixIn').focus({ preventScroll:true });
+  if(innerWidth<860) f.scrollIntoView({ block:'start', behavior:'smooth' });
+}
+async function tryFix(body){
+  if(!body.name&&!String(body.attempt).trim()) return;
+  clearTimeout(saveDraftTimer);
+  const i=picked, r=await api('POST',`/essays/assignments/${currentAssignment.id}/essay/word`,{ i, text:$('revText').value, ...body });
+  if(r.error){ toast(r.error,true); return; }
+  REV.words=r.words; $('revText').value=r.text; $('revSave').textContent='Saved';
+  if(r.ok){
+    const next=REV.words.find(stillThere); toast(body.name?'Got it. Names can stay.':'You got it!');
+    if(next) pickWord(next.i); else { picked=null; $('fixer').hidden=true; drawRevise(); if(REV.words.length) CLSGoals.celebrate({ title:'Every word is fixed!', icon:'✏️' }); }
+  } else { pickWord(i); $('fixIn').value=''; toast(REV.words[i].answer?'Here it is. Copy it carefully.':REV.words[i].hint?'Not yet. Here is a hint.':'Not quite. Try again!',true); }
+}
+$('wChips').onclick=e=>{ const b=e.target.closest('[data-w]'); if(b&&!b.disabled) pickWord(+b.dataset.w); };
+$('revText').addEventListener('input',()=>{ drawRevise(); $('revSave').textContent='Typing…'; clearTimeout(saveDraftTimer); saveDraftTimer=setTimeout(saveRevision,1000); });
+async function saveRevision(){
+  if(!currentAssignment||!$('screen-revise').classList.contains('active')) return;
+  const r=await api('PUT',`/essays/assignments/${currentAssignment.id}/essay/draft`,{ draft_text:$('revText').value });
+  $('revSave').textContent=r.error?'Not saved':'Saved';
+}
+$('btnFinal').onclick=()=>askSubmit('Publish it?','This is your final version. It gets one last spelling check, then your score, and it goes in the family newspaper.',submitFinal);
+async function submitFinal(){
+  clearTimeout(saveDraftTimer);
+  const btn=$('btnFinal'); btn.disabled=true; btn.textContent='Checking… about a minute';
+  const r=await api('POST',`/essays/assignments/${currentAssignment.id}/essay/final`,{ text:$('revText').value });
+  btn.disabled=false; btn.textContent='Submit final version';
+  if(r.error){ toast(r.error,true); return; }
+  if(!r.ok){ openRevise(r.text,r.revision); toast(r.reason==='new_words'?`Almost! ${r.found} more ${r.found===1?'word':'words'} to fix.`:'A few words still need fixing.',true); return; }
+  await openResults(currentAssignment.id,ME.id);
+  CLSGoals.celebrate({ big:true, icon:'📰', title:'You are published!', sub:'Your story is in the family newspaper.' });
+}
+
+/* ══════════════════════════════════════════════════════════════
+   Results
 ══════════════════════════════════════════════════════════════ */
 const RUBRIC_LABELS={ mechanics:'Mechanics', word_choice:'Word Choice & Voice', organization:'Organization & Flow',
   argument:'Argument Quality', persuasion:'Persuasiveness & Rhetoric', polish:'Overall Polish' };
@@ -609,7 +719,7 @@ async function openResults(assignmentId,studentId){
 
   $('scoreNum').textContent=r.adaptive_score;
   $('scoreMsg').textContent=isSelf
-    ? 'Keep this up and it only goes up from here.'
+    ? 'Every essay makes you a stronger writer.'
     : `${esc(r.student.display_name||r.student.email)}’s adaptive (student-facing) score.`;
   if(isParent){
     $('scoreReal').hidden=false;
@@ -641,72 +751,27 @@ async function openResults(assignmentId,studentId){
     return `<div class="sentence-item ${cls}"><div class="sentence-text">${esc(s.text)}</div>${issuesHtml}</div>`;
   }).join('') || '<div class="empty">No sentence feedback returned.</div>';
 
-  renderCoaching(r.coaching, isSelf);
+  const im=r.improvement, up=im&&im.first!=null?im.final-im.first:0;
+  $('improveBox').hidden=!im;
+  if(im) $('improveBox').innerHTML=`${up>0?`<b>Your revising raised your score by ${up} ${up===1?'point':'points'}</b>, from ${Number(im.first)} to ${Number(im.final)}.`:'<b>You revised it and got it published.</b>'}${im.words_fixed?` You fixed ${im.words_fixed} ${im.words_fixed===1?'word':'words'}, and they are in your spelling games now.`:''}`;
+  $('picBox').hidden=!(isSelf&&r.published_at);
+  if(isSelf&&r.published_at) drawPic(r.picture,r.picture_caption);
   show('results');
 }
 
-function renderCoaching(coaching,isSelf){
-  const box=$('coachSection');
-  if(!coaching || !coaching.issues || !coaching.issues.length){ box.innerHTML=''; return; }
-
-  if(!isSelf){
-    const done=coaching.completed;
-    box.innerHTML=`<div class="sec-head"><h2>Coaching Progress</h2><div class="rule"></div></div>
-      <div class="panel coach-banner ${done?'done':''}">${done?'✓ All 5 issues addressed during practice.':'Still working through the top 5 issues.'}</div>`;
-    return;
-  }
-
-  const done=coaching.completed;
-  let html=`<div class="sec-head"><h2>Practice: Fix Your Top 5</h2><div class="rule"></div></div>
-    <div class="panel coach-banner ${done?'done':''}">${done
-      ? '✓ Nice work — you’ve addressed all 5. This practice doesn’t change your recorded grade, but it’s exactly the kind of revising that shows up in your next essay.'
-      : 'This won’t change your recorded grade for this essay — it’s practice for next time. Revise the text below, then check each fix.'}</div>`;
-
-  coaching.issues.forEach((issue,idx)=>{
-    const statusChip = issue.status==='resolved' ? '<span class="chip graded">Resolved</span>'
-      : issue.status==='partial' ? '<span class="chip draft">Good effort</span>'
-      : issue.status==='accepted' ? '<span class="chip not_started">Moved on</span>'
-      : '<span class="chip grading">Needs work</span>';
-    html+=`<div class="panel coach-issue">
-      <div class="coach-top"><span class="ct">${esc((issue.issue_type||'').replace(/_/g,' '))}</span>${statusChip}</div>
-      <div class="coach-desc">${esc(issue.description||'')}</div>
-      ${issue.quote?`<div class="coach-quote">"${esc(issue.quote)}"</div>`:''}
-      ${issue.status==='open'?`<button class="btn sm" data-check="${idx}">Check This Fix</button>`:''}
-      ${issue.last_note?`<div class="coach-note">${esc(issue.last_note)}</div>`:''}
-    </div>`;
-  });
-
-  html+=`<div class="sec-head"><h2>Your Practice Draft</h2><div class="rule"></div></div>
-    <textarea id="practiceText" class="input">${esc(coaching.practice_text||'')}</textarea>
-    <div class="savestate" id="practiceSaveState"></div>`;
-
-  box.innerHTML=html;
-
-  $('practiceText').addEventListener('input',()=>{
-    $('practiceSaveState').textContent='Typing…';
-    clearTimeout(savePracticeTimer);
-    savePracticeTimer=setTimeout(savePractice,1000);
-  });
-
-  box.querySelectorAll('[data-check]').forEach(btn=>{
-    btn.addEventListener('click',async()=>{
-      clearTimeout(savePracticeTimer);
-      await savePractice();
-      btn.disabled=true; btn.textContent='Checking…';
-      const idx=btn.dataset.check;
-      const r=await api('POST',`/essays/assignments/${currentResults.assignmentId}/essay/coaching/check`,{ issue_index:Number(idx) });
-      if(r.error){ toast(r.error,true); btn.disabled=false; btn.textContent='Check This Fix'; return; }
-      renderCoaching(r.coaching,true);
-    });
-  });
-}
-
-async function savePractice(){
-  if(!currentResults) return;
-  const el=$('practiceText'); if(!el) return;
-  $('practiceSaveState').textContent='Saving…';
-  const r=await api('PUT',`/essays/assignments/${currentResults.assignmentId}/essay/practice`,{ practice_text:el.value });
-  const st=$('practiceSaveState'); if(st) st.textContent=r.error?'Not saved':'Saved';
+// A photo or drawing for the newspaper, shrunk here before it is sent.
+function drawPic(src,caption){
+  $('picBox').innerHTML=`${src?`<img src="${esc(src)}" alt="">`:''}<div style="flex:1;min-width:200px"><b>${src?'Your newspaper picture':'Add a picture to your story'}</b>
+    <p style="margin:.3rem 0 .7rem;color:var(--dim)">Take a photo or snap a drawing you made.</p>
+    <input class="input" id="picCap" maxlength="120" placeholder="Caption" value="${esc(caption||'')}" style="margin-bottom:.6rem">
+    <label class="btn sm" style="display:inline-block">${src?'Change picture':'Choose picture'}<input type="file" id="picFile" accept="image/*" hidden></label>
+    ${src?'<button class="btn ghost sm" id="picSave">Save caption</button>':''} <a class="btn ghost sm" href="news.html" style="text-decoration:none">See the newspaper</a></div>`;
+  const send=async data=>{ const r=await api('PUT',`/essays/assignments/${currentResults.assignmentId}/essay/picture`,{ picture:data, caption:$('picCap').value }); if(r.error){ toast(r.error,true); return; } toast('It is in the paper!'); drawPic(data,$('picCap').value); };
+  $('picFile').onchange=async e=>{ const f=e.target.files[0]; if(!f) return;
+    try{ const img=await createImageBitmap(f), k=Math.min(1,1000/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      let q=.82,d=c.toDataURL('image/jpeg',q); while(d.length>560000&&q>.3){ q-=.12; d=c.toDataURL('image/jpeg',q); } await send(d); }
+    catch(x){ toast('That picture did not work. Try another one.',true); } };
+  if($('picSave')) $('picSave').onclick=()=>send(src);
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -770,35 +835,10 @@ $('saveAssign').onclick=async()=>{
 
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal('assignModal'); closeModal('gradeModal'); } });
 
-/* ══════════════════════════════════════════════════════════════
-   Time on task — the heartbeat the Flight Deck reads
-   The Worker holds the clock and decides what each beat is worth,
-   so a closed tab simply stops counting. Nothing to end.
-══════════════════════════════════════════════════════════════ */
-(function timeOnTask(){
-  const BEAT_SLUG='essay-coach', EVERY=45000;
-  let timer=null, last=0;
-  function beat(force){
-    const token=localStorage.getItem(TOKEN_KEY);
-    if(!token) return;
-    const now=Date.now();
-    if(!force && now-last<EVERY-2000) return;
-    last=now;
-    fetch(API_URL+'/activity/beat',{ method:'POST', keepalive:true,
-      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
-      body:JSON.stringify({ tool:BEAT_SLUG }) }).catch(()=>{});
-  }
-  function run(){
-    clearInterval(timer);
-    if(document.visibilityState==='visible'){ beat(); timer=setInterval(beat,EVERY); }
-  }
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='hidden') beat(true);
-    run();
-  });
-  addEventListener('pagehide',()=>beat(true));
-  run();
-})();
+// Writing, revising and reading feedback are the work. Browsing the list is not.
+CLSGoals.idleMs=90000;     // room to stop and think
+CLSGoals.working=()=>!screens.list.classList.contains('active')&&currentResults?.isSelf!==false;
+
 
 boot();
 </script>
