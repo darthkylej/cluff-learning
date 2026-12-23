@@ -1,0 +1,229 @@
+// BOOK 6: THE GLASS DESERT
+= 61 A Great Deal of Sand [desert]
+> There is a lot to say about sand, but by noon on the first day, Corin has said it all.
+- @ tied a scarf over {s} nose | and kept putting one foot in front of the other.
+- The heat came off the dunes in waves, | and the horizon wobbled like jelly.
+- Bram's wooden leg sank with every step, | so Wren gave it a snowshoe.
+wren> It is a sand shoe now.
+- At midday they hid under a blanket | and shared one bottle of warm water.
+pip> I am a woodland creature. I would like that written down.
+- @ wrote it down, | and sand fell out of the book.
+! @ jumped away from the sand | as it began to slide. => A pit opens where {e} was standing. At the bottom are the bones of a cart, still loaded with silver cups. :: It takes four people and a goat to pull {m} out of the pit. ; coins 45
+* scorpion: Something as clear as a window uncurls from the sand. You can see the poison inside its tail.
++d @ jumped to the right | as the glass tail smashed into the ground.
++a @ struck where the sun shone through | and heard the glass crack.
+- When the sun went down, | the desert turned as cold as a cellar.
+- They lay close together and looked up, | and there were more stars than sky.
+
+= 62 The Raiders [desert]
+- @ saw the dust first, | a long yellow feather in the east.
+- Then came the drums, | and then came the camels.
+bram> Raiders. Sit up straight. Never let them see you are thirsty.
+- Twenty riders made a circle around them | and pulled down their scarves.
+zahra> I am Zahra of the Long Dune. You are walking on my roof.
+- @ looked down at the sand | and saw a chimney by {s} foot.
+? Zahra waits for an apology.
+1 Say sorry to the roof => A muffled voice from under the sand says, "Apology accepted!" A hand comes out of the chimney and passes up a cool jug. ; heal 20
+2 Ask if there is any soup => There is a pause. "There is soup," says the sand. It is spicy enough to grow hair on a boot. ; heart
+- Under the dunes was a whole hidden town, | with carpets and lamps and cool stone halls.
+zahra> We trade water for stories. That is the law. But for a month nobody can remember how the stories end.
+- @ opened the Evercopy | and read to them until midnight.
+- When the hero got home at last, | even the camels were listening.
+* raider: One band of riders did not come to hear stories. They ride for whoever pays, and the Scribe pays well.
++d @ rolled under a camel | as the arrows flew over it.
+^ raider: The fight spills out onto the dunes. @ is on a camel. It was not {s} idea.
+- @ learned that a camel has two speeds, | and that both of them are wrong.
+- In the morning Zahra filled their bottles | and pointed toward the flash on the horizon.
+
+= 63 The Sea of Glass [glass]
+> Long ago, lightning struck this part of the desert for a hundred days. The sand melted. Now it is a frozen sea, smooth and blazing.
+- @ tied rags around {s} boots | so they would not slip.
+- The glass was as clear as water, | and old things were trapped inside it.
+- @ saw a ship, a bell, | and a bird with its wings still open.
+~ @ slid one foot forward and then the other.
+~ The glass groaned but it did not break.
+~ {E} stepped over the crack without a sound.
+~ Ten more steps and there was sand again.
+- Something moved under the surface, | long and slow and very deep.
+corin> Did anybody else see that?
+- Everybody else had seen it, | and nobody wanted to say so.
+! @ grabbed Biscuit by the horns | as the glass split open. => Goat and hero skid to a stop at the very edge. Biscuit coughs up a gold ring she has been saving. :: They both go in up to the waist. Biscuit is furious. ; coins 45
+* scorpion: The noise has called the scorpions. They walk on the glass without a sound, and there are a lot of them.
++a @ skated in a wide circle | and swung as {e} flew past.
+- @ sat down on the warm sand | and picked bits of glass out of {s} sleeves.
+- Behind them the long shape turned, | and followed along underneath.
+
+= 64 The Town of Two Shadows [oasis]
+- The oasis had palm trees, a blue pool, | and white houses with open doors.
+- Children ran up to them, laughing, | and pulled them toward a table full of food.
+pip> Something is wrong. I smell nothing. Food should smell.
+- @ picked up a red apple | and it weighed no more than a breath.
+- Every person at the table | had two shadows, and one of them was grey.
+- @ smiled and nodded, | and nudged Wren under the table.
+% @ put the apple back on the plate.
+% {E} stood up slowly and pushed in the chair.
+% The laughing did not stop but the faces did.
+- The whole town watched them go, | with smiles that stayed on too long.
+* mirage: The white houses melt like sugar. A knight made of hot air and moonlight steps out of the last one.
++a @ closed {s} eyes to stop believing in it | and struck at the sound of its feet.
++d @ let the first blade pass right through {m}, | because it was not real, and blocked the second.
+- When the knight faded, | there was only a dry hole and one dead tree.
+- @ dug in the hole with a tin cup | until the sand turned dark and wet.
+? There is just enough water for one more thing.
+1 Water the dead tree => By morning it has a single green leaf. @ has never felt so proud of a leaf. ; heart
+2 Fill the spare bottle => It will be worth more than gold tomorrow. ; potion
+- @ wrote in the book that there had been a town here, | because somebody ought to know.
+
+= 65 The Riddle Gate [ruins]
+- Two stone lions sat in the sand, | with a gate between them.
+- One of the lions was asleep. | The other had been waiting for company.
+lion> Three questions! Three! It has been six hundred years. Oh, this is exciting. Wake up, Gerald.
+- @ sat down in front of the paws | and said that {e} was ready.
+lion> What gets bigger the more you take away from it?
+- @ thought about it, looked at the desert, | and said that it was a hole.
+lion> Ha! What has hands but cannot clap?
+- @ thought about Reedham | and said that it was a clock.
+lion> Last one. The hard one. What can you give away and still keep?
+? What is the answer?
+1 Your word => "YOUR WORD!" roars the lion, and it weeps with joy. "Gerald, {e} got it!" Gerald opens one eye and spits out a treasure chest key. ; coins 60
+2 A cold => The lion laughs so hard that its ear falls off. "That is better than the real answer!" It lets @ keep the ear. It makes a fine shield. ; shield
+- The gate rolled open, | and Gerald went back to sleep.
+^ mirage: The Hush was waiting for the gate to open. Grey riders come over the dune without a single sound.
+- @ held the gate while the others ran through, | and it closed on the end of {s} scarf.
+* mirage: One of the grey riders made it inside.
++d @ fought with {s} scarf still stuck in the door | and blocked with both hands.
+- @ cut the scarf in half | and gave the short end to Gerald.
+
+= 66 The Buried Library [ruins]
+> Behind the gate is a stair. Below the stair is a library, buried to its roof. The shelves go down and down.
+- @ held the lamp high | and saw ten thousand books.
+- {E} pulled one off the shelf, | and every page was blank.
+- The next one was blank too, | and so was the one after that.
+pip> He has been here. This was the great library of Sarn. I had friends in here.
+- Pip climbed onto {s} shoulder | and did not say anything funny.
+- @ walked along the empty shelves | and touched each spine as {e} passed.
+- On the lowest floor | one candle was still burning.
+> There is a desk, an inkwell, and a cup of tea. The tea is warm.
+- @ turned over a sheet of paper | and found the same line written forty times.
+- It said, I had a daughter. | Every line but one was crossed out.
+wren> He left in a hurry. Why leave that?
+! @ pulled the page from the candle | before it caught fire. => Safe. Behind it on the desk is a pen case, still full, and Pip knows how to make the ink bite. :: Only a corner is left, but it is the corner that matters. ; strike
+* blot: The inkwell tips over, all on its own. It holds a great deal more ink than it should.
++a @ threw the cup of tea at it | and struck while it was steaming.
+^ blot: Ink pours down the stairs from above like a black river. The only way out is up the shelves.
+- @ climbed out through the roof | with one saved page inside {s} shirt.
+
+= 67 Sandstorm [desert]
+- The horizon turned brown, | and then it stood up.
+zahra> RUN!
+- Zahra came over the dune at a gallop, | leading five empty camels.
+- @ threw {f} onto the nearest one | and grabbed whatever there was to grab.
+^ raider: The storm is a mile high and right behind them. So are the raiders, who are also running away and are still managing to be rude.
+- The sky went dark at two in the afternoon, | and the sand bit like bees.
+~ @ crawled along the rope to the next camel.
+~ {E} tied the knot by feel alone.
+~ {E} held the rope and would not let go.
+- @ got the last camel to lie down | and pulled a blanket over everyone.
+- The wind screamed for hours, | and they told jokes until they ran out.
+corin> Knock knock.
+- @ asked who was there, | and Corin said it was sand.
+! @ punched a hole in the drift | and found clean air. => Moonlight! And the storm has uncovered an old shrine, with a full flask on its step. :: @ gets a mouthful of dune first. It does not improve with time. ; potion
+* raider: One raider crawls out of the next drift over. He sees @. He sighs and picks up his bow.
++d @ was too tired to jump | so {e} just sat down and the arrow went over.
+- When the sun came up, | the dunes were all in different places.
+- Right in front of them stood a tower of clear glass, | and it had not been there the day before.
+
+= 68 The Glass Tower [glasstower]
+- The tower had no door, | so @ walked around it twice.
+- Inside the glass was a golden light, | and it was sound asleep.
+wren> The Sunlight Lantern! It should be bright enough to see from the coast. It looks like a night light.
+- @ knocked on the wall, | and the whole tower rang.
+- Biscuit licked the glass | and walked straight through it.
+pip> Oh, it is one of those. You have to not think about it.
+- @ hummed a song and looked the other way, | and then {e} was inside.
+- Corin tried it nine times | and bumped his nose nine times.
+~ @ climbed the clear stair and did not look down.
+~ {E} could see the ground between {s} toes.
+~ {E} went around and around toward the light.
+? Halfway up is a sundial with two buttons.
+1 Press the sun => A wash of gold warmth pours down the stairs, and every bruise fades. ; heal 25
+2 Press the moon => A drawer slides open, full of old silver. ; coins 50
+- The golden light opened one eye | and asked what time it was.
+sun> Is it morning? It never seems to be morning anymore. Something keeps swallowing the mornings.
+* mirage: Pale knights step out of the walls. There is one for each reflection.
++a @ broke the reflection | and the knight broke with it.
+- Then the ground shook, | and a crack ran all the way up the tower.
+- @ looked down through the glass, | and something enormous looked up.
+
+= 69 The Thing Below [glasstower]
+- It was as wide as a river, | and its mouth was a circle of teeth.
+zahra> The Sand Wyrm. My grandmother said it was as small as a snake, once. Then it began to eat the hours.
+- Every time it bit the tower | the sun jumped backward in the sky.
+- @ had the same thought twice, | and then {e} had it again.
+corin> Did anybody else see that? Wait. Did I already say that?
+- @ wrote the time in the book | and held on to it with both hands.
+- Zahra blew a horn, | and her riders came pouring over the dunes.
+! @ leaped to the balcony | as the stairs broke away. => {E} lands next to a long glass spear, sharp as winter. Bram whistles from below. :: {E} lands on Corin. He has comments. ; strike
+^ wyrm: It circles the tower, faster and faster, and the floor begins to tilt.
+- @ slid down the tilting floor | and grabbed the lantern on the way by.
+- The Sunlight sat in {s} arms | as heavy and warm as a sleeping cat.
+* scorpion: Shaken out of the sand by the hundreds, the scorpions run up the walls.
++d @ kicked the door shut on a glass tail | and it snapped clean off.
+sun> I can wake up. But I need a reason. Tell me about tomorrow.
+- @ told the light about pancakes, | and rain, and going home.
+- It got a little brighter | with every word.
+
+= 70 The Sand Wyrm [desert]
+- @ rode out onto the open sand | with the little sun under one arm.
+- The dunes rose up like waves, | and the riders spread out on both sides.
+bram> Feet apart! No, wait. You are on a camel. Knees together!
+** wyrm: The Wyrm bursts out of the desert and blocks out the sky. The camel says a word.
++a @ galloped along its side | and dragged the blade through its scales.
++a @ stood up on the saddle | and jumped for the ridge on its back.
++a @ fed it a barrel of Zahra's spiciest soup | and got out of the way.
++a @ held the Sunlight high | and struck while it was blinded.
++d @ yanked the camel to the left | as the teeth closed on empty sand.
++d @ leaped from the camel's back | and landed on Corin's.
++d @ outran the crack in the ground | by the length of one hoof.
+- The Wyrm reared up for the last time, | and @ threw a whole morning down its throat.
+> Dawn comes up inside it. You can see it through the scales, pink, then gold. The Wyrm hiccups. It starts to shrink. It hiccups again.
+- When the dust settled there was a small brown snake | sitting in the sand, looking embarrassed.
+- Zahra picked it up, tucked it in her scarf, | and named it Tuesday.
+
+= 71 Morning [glasstower]
+- @ carried the lantern up what was left of the tower | and set it on the highest step.
+sun> Pancakes. You promised there would be pancakes.
+- Bram made pancakes on a hot shield, | and the Sunlight blazed like a trumpet.
+- For the first time in a month, | the desert had a real morning.
+- All the lost hours came home at once, | and @ remembered three birthdays {e} had almost forgotten.
+> In the buried library, words begin to creep back onto the pages. Pip can feel it in his spines. He dances. It is not a good dance.
+? Zahra opens her tent to them and says to choose.
+1 A curved dagger => It is light, quick, and a hundred years old. It teaches {s} left hand what the right one knows. ; strike
+2 A song about today => The whole camp sings it. @ is in every verse, and in the last one {e} is nine feet tall. ; heart
+zahra> The next light is in the Winter Peaks. Nobody comes back from there. But I said that about here, too.
+* raider: The hired raiders ride in to say that they quit. Their captain disagrees, loudly, with a sword.
++a @ knocked his turban off | and then his sword, and then him.
+- @ gave Zahra a page from the Evercopy, | with every ending the town had lost.
+- Tuesday the snake waved goodbye | with the only end that he could wave.
+^ raider: One last race, just for fun this time, to the edge of the dunes.
+- The camels won, | and they were unbearable about it.
+
+= 72 The Page That Would Not Burn [foothills]
+- On the last warm night, | @ took out the saved page and read it by the fire.
+- I had a daughter. I had a daughter. | I had a daughter.
+bram> Fenn never had a child. I would have known. I had supper with the man every week.
+- @ asked him what they used to talk about, | and Bram opened his mouth to answer.
+- Nothing came out, | and the old man's face went white.
+bram> There is a hole. Right there. In the middle of every supper, there is a hole.
+- Wren was very quiet | on the other side of the fire.
+wren> Fourteen years ago. A flood. A cradle on a river. And a name that ends in "lin."
+- @ said that they did not know for sure, | but {s} heart was pounding.
+wren> If it is true, he did not lose me. He erased me. That is not the same thing.
+- @ moved over to her side of the fire | and could not find the right words, so {e} did not use any.
+! @ snatched the page | as the wind blew it toward the flames. => It lands in {s} hand. In the firelight, one more word shows through, very faint. "Forgive." :: It falls in the fire. It does not burn. It just lies there, glowing, until Wren picks it up. ; charm
+* blot: The firelight bends. A great dark shape has been listening, and now it wants the page.
++d @ stood in front of Wren | and the darkness broke around {m} like water.
++a @ read the line out loud | and the blade burned gold.
+^ blot: It does not die. It only backs away, and it follows them up into the hills until dawn.
+- In the morning there was frost on the blankets, | and the mountains were white.
+- @ shook the last of the sand out of {s} boots | and started to climb.

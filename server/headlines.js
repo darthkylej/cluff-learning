@@ -67,6 +67,17 @@ const T = {
   math_boss: (n, d) => [[`${n} Outraces ${clean(d.boss)}!`, `It was close. ${clean(d.boss)} would like a rematch.`]],
   math_gold: (n, d) => [[`${d.count} Gold Facts for ${n}`, `Fast and right, again and again.`]],
   math_record: (n, d) => [[`New Record: ${n} Scores ${d.score} in Chase Mode`, `The monster has filed a complaint.`]],
+  typing_boss: (n, d) => [
+    [`${n} Defeats ${clean(d.foe)}!`, `It took quick fingers and a steady blade.`],
+    [`Victory! ${clean(d.foe).replace(/^t/, 'T')} Falls to ${n}`, `Typed one clean strike at a time.`],
+  ],
+  typing_lantern: (n, d) => [
+    [`${n} Lights the ${clean(d.lantern)}`, d.lit >= 9 ? `All nine lanterns are burning. The story is complete!` : `That makes ${d.lit} of nine in Quill and Blade.`],
+  ],
+  typing_speed: (n, d) => [
+    [`${n} Passes ${d.wpm} Words a Minute`, `The keyboard has asked for a short rest.`],
+    [`Speed Record: ${n} Types ${d.wpm} Words a Minute`, `Witnesses saw only a blur.`],
+  ],
   invaders_level: (n, d) => [
     [`${n} Reaches Level ${d.level} in Spell Invaders`, `Earth is safe for another week.`],
   ],

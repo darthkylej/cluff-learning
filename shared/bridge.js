@@ -5,8 +5,8 @@
   const FALL = ['#7cc7ff', '#f5a3c7', '#8be3a5', '#c3a6ff', '#ffd08a'];
   const CHEERS = ['👏', '🎉', '💪'];
   const DAYS = ['M', 'T', 'W', 'T', 'F'];
-  const SHORT = { 'spanish-tutor': 'Spanish', 'essay-coach': 'Writing', 'math-facts': 'Math', 'spelling-drill': 'Spelling' };
-  const ICON = { 'spanish-tutor': '💬', 'essay-coach': '✏️', 'math-facts': '🔢', 'spelling-drill': '🔤' };
+  const SHORT = { 'spanish-tutor': 'Spanish', 'essay-coach': 'Writing', 'math-facts': 'Math', 'spelling-drill': 'Spelling', 'typing-trainer': 'Typing' };
+  const ICON = { 'spanish-tutor': '💬', 'essay-coach': '✏️', 'math-facts': '🔢', 'spelling-drill': '🔤', 'typing-trainer': '⚔️' };
   const mins = s => Math.floor(s / 60);
   const need = s => Math.max(1, Math.ceil(s / 60));
   const el = id => document.getElementById(id);

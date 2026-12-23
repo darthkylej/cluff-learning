@@ -3405,7 +3405,7 @@ async function handleParentsOverview(request, env) {
   const idOnly = [];
   const inIdsAlone = idList(idOnly, ids);
 
-  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR, goldR] = await Promise.all([
+  const [timeR, bankR, spellR, mathR, mathSetR, essayR, assignedR, spanishR, goldR, typingR] = await Promise.all([
     query(env, timeSql, p),
     query(env, `SELECT COUNT(*)::int AS n FROM spelling_words WHERE level > 0`),
     query(env, `
@@ -3455,6 +3455,10 @@ async function handleParentsOverview(request, env) {
       SELECT user_id, COUNT(*)::int AS gold FROM math_fact_stats
        WHERE streak >= 3 AND avg_ms <= CASE WHEN op IN ('mul','div') OR GREATEST(ABS(a), ABS(b)) <= 20 THEN 4500 ELSE 9000 END
          AND user_id IN (${inIdsAlone}) GROUP BY user_id`, idOnly),
+    query(env, `
+      SELECT user_id, state->'hist' AS hist, (state->>'ch')::int AS chapter,
+             (state->'skill'->>'wpm')::float AS wpm, (state->'skill'->>'acc')::float AS acc, updated_at
+        FROM tool_progress WHERE tool_slug = 'typing-trainer' AND user_id IN (${inIdsAlone})`, idOnly),
   ]);
 
   const bank = Number(bankR.rows?.[0]?.n || 0);
@@ -3464,7 +3468,7 @@ async function handleParentsOverview(request, env) {
     return m;
   };
   const spell = byUser(spellR.rows), math = byUser(mathR.rows);
-  const mathSet = byUser(mathSetR.rows), gold = byUser(goldR.rows);
+  const mathSet = byUser(mathSetR.rows), gold = byUser(goldR.rows), typing = byUser(typingR.rows);
   const essay = byUser(essayR.rows), assigned = byUser(assignedR.rows);
   const spanish = byUser(spanishR.rows);
 
@@ -3527,6 +3531,12 @@ async function handleParentsOverview(request, env) {
           ops: mathOpsFlags(mathSet.get(k)?.settings),
           last_at: math.get(k)?.updated_at || null,
         } : null,
+        'typing-trainer': typing.get(k)?.chapter ? {
+          chapter: Math.min(109, Number(typing.get(k).chapter)),
+          wpm: Math.round(Number(typing.get(k).wpm || 0)), acc: Math.round(Number(typing.get(k).acc || 0) * 100),
+          started_wpm: Number(typing.get(k).hist?.[0]?.w || 0),
+          last_at: typing.get(k).updated_at,
+        } : null,
         'essay-coach': {
           assigned: Number(assigned.get(k)?.assigned || 0),
           started:  Number(es?.started || 0),
@@ -3572,7 +3582,7 @@ async function handleParentsStudent(request, env, studentId) {
 
   const tz = await resolveTimeZone(env, new URL(request.url).searchParams.get('tz'));
 
-  const [dailyR, visitsR, spellBandsR, weakR, bankR, mathR, essaysR, spanishR, skillsR, streak] = await Promise.all([
+  const [dailyR, visitsR, spellBandsR, weakR, bankR, mathR, typingR, essaysR, spanishR, skillsR, streak] = await Promise.all([
     query(env, `
       SELECT (m.started_at AT TIME ZONE $2)::date AS day, m.tool_slug, SUM(m.seconds)::int AS seconds
         FROM module_sessions m
@@ -3600,6 +3610,7 @@ async function handleParentsStudent(request, env, studentId) {
        LIMIT 12`, [studentId]),
     query(env, `SELECT COUNT(*)::int AS n FROM spelling_words WHERE level > 0`),
     query(env, `SELECT state, updated_at FROM tool_progress WHERE user_id = $1 AND tool_slug = 'math-facts'`, [studentId]),
+    query(env, `SELECT state, updated_at FROM tool_progress WHERE user_id = $1 AND tool_slug = 'typing-trainer'`, [studentId]),
     query(env, `
       SELECT a.id, a.title, a.created_at,
              COALESCE(e.status, 'not_started') AS status,
@@ -3639,6 +3650,7 @@ async function handleParentsStudent(request, env, studentId) {
       weakest: weakR.rows || [],
     },
     math: mathR.rows?.[0] ? { state: mathR.rows[0].state, updated_at: mathR.rows[0].updated_at } : null,
+    typing: typingR.rows?.[0]?.state?.v ? { state: { ch: typingR.rows[0].state.ch, hist: typingR.rows[0].state.hist, skill: typingR.rows[0].state.skill }, updated_at: typingR.rows[0].updated_at } : null,
     // Always present, even for a learner who has never played — the set
     // they have been given is worth seeing before there is a score.
     math_settings: await getMathSettings(env, studentId),

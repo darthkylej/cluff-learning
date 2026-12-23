@@ -533,6 +533,10 @@ function progressLine(slug,p,visits){
     return 'Best <b>'+p.best+'</b> · '+p.runs+' run'+(p.runs===1?'':'s')
       +(p.ops?' · '+opsLabel(p.ops):'');
   }
+  if(slug==='typing-trainer'){
+    if(!p||!p.wpm) return '<span class="quiet">Not started yet</span>';
+    return '<b>'+p.wpm+'</b> words a minute · '+p.acc+'% accurate · '+(p.chapter>108?'story finished':'chapter <b>'+p.chapter+'</b> of 108');
+  }
   if(slug==='essay-coach'){
     if(!p||!p.assigned) return '<span class="quiet">Nothing assigned yet</span>';
     const s='<b>'+p.graded+'</b> of '+p.assigned+' graded';
@@ -657,7 +661,7 @@ function renderStudent(s,d){
     +(legend?'<div class="legend">'+legend+'</div>':'');
 
   $('dtPanels').innerHTML=[
-    spellingPanel(d), mathPanel(d), essayPanel(d), spanishPanel(d),
+    spellingPanel(d), mathPanel(d), typingPanel(d), essayPanel(d), spanishPanel(d),
   ].filter(Boolean).join('');
 
   $('dtVisits').innerHTML=(d.visits||[]).length
@@ -738,6 +742,20 @@ function mathPanel(d){
     +'</div>'+note
     +'<div class="note">'+(st.quest?'Adventure: world '+(Number(st.quest.world||0)+1)+', '+Number(st.quest.stars||0)+' stars. ':'')+'Best score and runs are from Chase mode.</div>'
     +'</div>';
+}
+
+function typingPanel(d){
+  const st=d.typing&&d.typing.state, h=(st&&st.hist)||[];
+  if(!st||!h.length) return '<div class="panel mpanel">'+panelHead('typing-trainer','not started')+'<div class="note">No chapters finished yet.</div></div>';
+  const v=h.slice(-40), top=Math.max(...v.map(x=>x.w),1), avg=a=>Math.round(a.reduce((n,x)=>n+x.w,0)/a.length);
+  const pts=v.map((x,i)=>(v.length>1?i*300/(v.length-1):0).toFixed(1)+','+(62-x.w/top*56).toFixed(1)).join(' ');
+  return '<div class="panel mpanel">'+panelHead('typing-trainer','last played '+relTime(d.typing.updated_at))
+    +'<div class="stat-row">'
+      +'<div class="stat"><div class="k">Words a minute</div><div class="v" style="color:var(--rose)">'+Math.round(st.skill.wpm)+'</div></div>'
+      +'<div class="stat"><div class="k">Accuracy</div><div class="v">'+Math.round(st.skill.acc*100)+'%</div></div>'
+      +'<div class="stat"><div class="k">Chapter</div><div class="v">'+Math.min(108,Number(st.ch))+'</div></div>'
+    +'</div>'+(v.length>1?'<svg viewBox="0 0 300 66" style="width:100%;margin-top:.6rem" aria-label="Speed by chapter"><polyline points="'+pts+'" fill="none" stroke="var(--rose)" stroke-width="2.5"/></svg>':'')
+    +'<div class="note">First chapters: '+avg(h.slice(0,3))+' words a minute. Latest: '+avg(h.slice(-3))+'. The story has 108 chapters, about one per school day.</div></div>';
 }
 
 function essayPanel(d){

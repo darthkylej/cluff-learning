@@ -1,0 +1,205 @@
+// BOOK 3: THE DEEP MINE
+= 25 The Deepfolk [mine]
+> The deepfolk are short, wide, and proud of their eyebrows. They have dug this mountain for a thousand years. Now they sit in the dark beside their tools.
+- @ walked down the long stone stairs | past carts that nobody was pushing.
+- An old woman with silver braids | held up a pickaxe and frowned at it.
+orla> I am Orla, queen of the Deep. I believe I used to know what this was for.
+- @ wrote the word dig in the book | and turned the page to show her.
+> Orla gasps. She swings the pickaxe once, just for joy, and takes a chunk out of the throne.
+orla> Our lamp, the Emberheart, went dark two weeks ago. The Iron Warden was built to protect it. Now it will not let anyone near.
+- @ asked how big the Warden was, | and nobody wanted to answer.
+wren> You built a giant metal man. And it went wrong. And you have the plans?
+- Orla unrolled a drawing | as long as a dining table.
+! @ caught the oil lamp | before it fell on the plans. => Not a drop spilled. Orla nods slowly and presses a gold nugget into {s} hand. :: The corner burns off. It was only the part that said DANGER. ; coins 35
+* bat: The dark has made the cave bats bold. They dive at the only light in the hall.
+- Orla gave them helmets with candles on top, | and Bram's did not fit over his ears.
+- They stepped into the mine cart, | and @ noticed that it had no brakes.
+
+= 26 No Brakes [mine]
+- Wren pulled the lever, | and it came off in her hand.
+wren> That is fine. That is probably fine.
+- The cart dropped into the dark | and @ left {s} stomach at the top.
+! @ leaned hard to the right | as the track split in two. => The cart takes the good track. A chute of loose coins rattles past, and Pip holds out a helmet. :: The cart takes the other track, which has a waterfall on it. ; coins 25
+^ bat: The bats have decided this is a race.
+- @ pulled Bram's head down | just before the low beam.
+~ @ stood on the edge to reach the switch.
+~ {E} counted to three and pushed the bar.
+- The cart screamed around the last bend | and shot off the end of the track.
+> There is a moment, in midair, when Biscuit looks almost happy.
+- They landed in a lake of warm mud | with a sound like a giant kiss.
+- @ wiped {s} eyes | and found every pocket full of mud.
+* bat: Not even the mud discourages the bats. They circle back in a long black ribbon.
++a @ flung a handful of mud | and then followed it with the blade.
+- @ climbed out of the lake | and saw old tracks leading deeper down.
+- The footprints were as long as a bathtub, | and they were made of rust.
+
+= 27 The Crystal Hall [crystal]
+- Blue crystals grew from every wall, | and each one held a tiny reflection of @.
+pip> Do not touch them. Also, they make me look thin. I like it here.
+- @ walked between the tall crystals | and heard them hum.
+- Every step rang a different note, | like walking across a piano.
+wren> There is that song again! Light the lamp and close the door. The crystals know it!
+- @ hopped from stone to stone | to play the next few notes.
+# 3-3-4-5-5-4-3-2 => The tune fills the hall. High above, a crystal shutter opens, and cool air rolls in.
+- A thread brushed {s} cheek, | and @ slowly looked up.
+> The ceiling is one enormous web. It glitters. It is also moving.
+% @ backed away one step at a time.
+% {E} did not touch a single thread.
+* spider: Clear as glass, big as a pony. The spider lets itself down without a sound.
++a @ rang the nearest crystal | and struck while the spider covered its ears.
++d @ cut the sticky thread | that had wrapped around {s} ankle.
+- The spider scuttled off | and left behind a ball of shining silk.
+- Wren stuffed the silk into her pack, | because Wren never leaves good string behind.
+
+= 28 The Golem Garden [mine]
+> Somebody has planted a garden of statues. Each one is a deepfolk miner, carved from grey stone. Each one has its hand out.
+- @ shook one of the stone hands | to be polite.
+- The stone hand shook back | and did not let go.
+! @ slipped out of {s} glove | and jumped clear. => The statue studies the empty glove. A ruby drops from its other hand in trade. :: It takes Bram, Wren, and a bucket of soap to get loose. ; coins 30
+bram> Golems. They only do the last thing they were told. The question is, what were they told?
+- @ brushed the dust off a stone plaque | and read it by candlelight.
+- It said to stop anyone | who carries words into the deep.
+pip> I would like it noted that I am a hedgehog and carry no words at all.
+* golem: The garden stands up, one statue at a time.
++a @ climbed a stone arm like a ladder | and knocked on the big stone head.
++d @ rolled between two golems | and they bumped foreheads with a crack.
+? The last golem kneels, waiting for a new order.
+1 Tell it to rest => The golem sits down with a sigh that took a hundred years. A small green flower opens on its shoulder, and the smell is wonderful. ; heal 15
+2 Tell it to guard the garden => The golem salutes. It breaks off a stone shield, sized for a person, and holds it out. ; shield
+- @ left {s} other glove | for the golem that liked it.
+- They followed the rusty footprints | through a door shaped like a keyhole.
+
+= 29 Lost in the Dark [mine]
+- The candles went out | all at the same time.
+- @ held up the quill, | and its light barely reached {s} feet.
+pip> It is the Hush. It is thick down here. Keep talking. Everybody say something true.
+- Bram said that he snored, | and everyone agreed.
+- Wren said she was afraid | that nobody had ever looked for her.
+- @ found her hand in the dark | and said that {e} would have looked.
+~ @ felt for the edge with one foot.
+~ The bridge was only one brick wide.
+~ {E} followed the sound of the goat.
+! @ caught Wren by the sleeve | when the brick broke. => Up she comes. She does not make a joke for almost a full minute. Then she fixes {s} blade so it hums. :: They both swing from the bridge until Bram hauls them up like fish. ; strike
+* inkling: Little cold hands reach up from under the bridge.
++a @ said {s} mother's name out loud | and the blade blazed white.
+^ inkling: The dark behind them is waking up, and it is not little anymore.
+- @ ran toward a tiny red spark | that grew into the mouth of a forge.
+- They tumbled into the warm red light | and slammed the iron gate.
+
+= 30 The Sleeping Forge [forge]
+- The forge was as big as a church, | and one coal still glowed in the ashes.
+- @ knelt and blew on the coal | until it turned orange.
+wren> Look at these tools! Nobody move. Nobody touch anything. I live here now.
+- Wren found the Warden's spare parts | laid out like bones on a table.
+> She works all night. @ hands her things. "Wrench. Pliers. Smaller pliers. No, that is a sandwich."
+- @ pumped the bellows | until {s} arms felt like noodles.
+- By morning there was a small brass hammer | that buzzed when Wren pressed the button.
+wren> One good tap with this, right over his heart plate, and he should remember who he is. Should.
+? The forge has enough fire left for one more job.
+1 Sharpen the silver quill => Sparks fly off it like fireflies. It has never been so eager. ; strike
+2 Bake a mountain of bread => Bram cries a little. It is the best bread he ever made, and it sticks to the ribs. ; heart
+* golem: The noise has drawn a pair of golems to the gate. They were told to bring back quiet.
++d @ hid behind the great anvil | as a stone fist flattened the table.
+- @ tied the brass hammer to {s} belt | and splashed cold water on {s} face.
+- Somewhere below them, | something very heavy took one slow step.
+
+= 31 The Bottomless Stair [forge]
+> The stair to the Emberheart winds around a shaft with no bottom. Wren dropped a bolt down it an hour ago. She is still listening.
+- @ started down the steps | with one hand on the wall.
+~ The third step was loose so {e} skipped it.
+~ The seventh step was not there at all.
+~ @ crossed the gap on a rusty pipe.
+- Hot wind blew up from below | and made {s} coat flap like wings.
+! @ threw the spider silk | and caught the swinging chain. => It holds! Everybody slides across in style. Biscuit wears goggles. :: It holds on the fourth throw, just as the stairs begin to go. ; charm
+- The stairs fell away behind them, | one after another after another.
+^ golem: A golem is running down the falling stairs. It does not seem to know it is falling.
+- @ dove through an archway | and pulled the others in after {m}.
+orla> You took the long way.
+> Queen Orla sits on a barrel, eating a pickle. There is, it turns out, an elevator.
+- @ opened {s} mouth, closed it again, | and accepted a pickle.
+* spider: Something came down in the elevator with her. It is hiding on the ceiling.
+- Orla pointed with her pickle | at a round door glowing a dull, sleepy red.
+
+= 32 The Heart Plate [forge]
+orla> My husband built the Warden. He gave it one rule. Keep the light safe. Then the grey came, and it forgot what the light was.
+- @ peeked through the round door | and saw two red eyes in the dark.
+- The Warden sat with its arms around the cold lamp, | like a child holding a toy.
+wren> The plate is on the left side of his chest. You will have to get in close.
+- @ nodded and tried to look like someone | who got in close all the time.
+- Bram went over the plan three times | with spoons and a salt shaker.
+% @ slid one foot inside the door.
+% The huge metal head did not turn.
+% {E} reached for the hammer on {s} belt.
+% A bolt rolled across the floor.
+- Every light on the Warden came on | at exactly the same time.
+^ warden: Plan B is running.
+- @ made it back through the door | with the end of {s} scarf smoking.
+* golem: Two golems step out of the wall to block the hall. Bram says this is good practice.
+- That night @ wrote the plan in the book, | crossed it out, and wrote a better one.
+- The better plan | had a goat in it.
+
+= 33 The Iron Warden [forge]
+- Biscuit walked straight up to the Iron Warden | and began to eat its shoelace.
+> The Warden does not have shoelaces. It has cables. It looks down. This is not in its rules.
+- @ ran while the red eyes were turned away | and jumped for the ladder on its back.
+** warden: The Warden stands up, and it goes on standing up for quite some time.
++a @ swung from the ladder | and kicked the lever behind its ear.
++a @ wedged a pickaxe into the turning gears | and jumped down.
++a @ ran up the long iron arm | and slashed the hose at its neck.
++a @ tapped the plate over its heart | with the little brass hammer.
++d @ rolled between its feet | as the great fist cracked the floor.
++d @ hung on with both hands | while it tried to shake {m} off.
++d @ ducked behind a pillar | and the pillar was suddenly not there.
+- @ hit the heart plate one last time | and shouted for it to remember.
+> The red eyes flicker. Yellow. Then a soft, warm gold.
+warden> KEEP... THE LIGHT... SAFE. OH. OH DEAR. DID I DO ALL THIS?
+- @ patted the huge iron finger | and told it that everyone has bad weeks.
+- The Warden carefully picked up a broken chair | and tried to put it back together.
+
+= 34 The Emberheart [mine]
+- The Emberheart needed a spark, | and the last forge coal had gone cold.
+wren> Fire needs three things. Heat, air, and something to burn. We have air.
+- @ thought about the first spark | and how it had wanted the truth.
+- One by one the miners came forward, | and each one told a story they were glad to remember.
+> A wedding. A first pickaxe. A terrible soup. The lamp begins to glow, faint as a blush.
+- @ told them about Millbrook, | and the smell of the bakery in the morning.
+- Bram told them about his son, | and his voice only shook once.
+? Wren says she has no stories from before the inn.
+1 Tell her about the raft => "I was there for that one," Wren says. "Oh. I do have stories." The lamp jumps. @ feels ten feet tall. ; heart
+2 Say this is her first chapter => Wren rubs her eyes under her goggles. "Then I want it to be a good one." The lamp jumps, and the coins on the floor all shine. ; coins 40
+- The Emberheart roared to life, | and the whole mountain hummed under their feet.
+* spider: The light runs through every crack, and the things that love the dark come scrambling out.
++d @ stood back to back with the Warden | as the spiders closed in.
+- When it was quiet again, | the picks began to ring like bells.
+- Queen Orla danced with the Warden | and only one table was broken.
+
+= 35 Under the Roots of the World [crystal]
+orla> The fastest way west is the old water road. Nobody has used it since my grandmother. She said it was haunted. She also said that about carrots.
+- @ climbed into a long stone boat | that should not have been able to float.
+- The boat floated anyway | and carried them into the dark.
+- Glowing fish swam under them | like stars that had fallen in.
+- @ saw old paintings on the walls | of nine lights in a ring.
+pip> Nine lanterns, one for each part of a good story. A beginning. A friend. A fear. I forget the rest. I was very young.
+! @ grabbed the low rope | and stopped the boat before the falls. => Just in time. The rope is tied to a miner's old savings jar. :: They go over the falls, which are fortunately short and unfortunately cold. ; coins 30
+~ @ stepped from the boat onto the wet stone.
+~ {E} walked under the drip without a sound.
+^ spider: A great many eyes open along the walls. Not all of them are paintings.
+- A thin line of daylight showed ahead, | and @ had forgotten how blue it was.
+* spider: The biggest one sits between them and the sky.
+- They stepped out onto a green hillside | and lay down in the sun like lizards.
+- Far below, on the plain, | stood a city with a hundred white towers.
+
+= 36 The Road to Vellport [road]
+- The road to the city was wide and busy, | and nobody on it looked anybody in the eye.
+- @ passed wagons and wizards and geese, | and every person wore a mask.
+bram> Vellport. City of Masks. I fought a duel here once over a hat.
+- @ asked who won, | and Bram touched his bald head sadly.
+- At the gate a guard in a tin mask | held out his hand for their names.
+> Two hundred names are written in his book. As @ watches, the ink on the oldest page fades away.
+pip> Do not give him your name! The city is collecting them!
+! @ signed the book | with a name {e} made up on the spot. => "Welcome, Sir Turnip Bucket," says the guard. Inside {s} mask is a folded city pass. :: {E} takes too long. The guard squints, and calls for his friends. ; charm
+* mask: Three masked thieves have been working the line at the gate. They have noticed the silver blade.
++a @ tripped one thief with {s} scarf | and disarmed the second.
+- A boy on a white horse watched the whole fight | and clapped very slowly.
+corin> Not terrible. Your footwork is a disgrace. I am Corin Vale, first blade of the Academy. Try not to bleed on the street.
+- @ picked up {s} hat | and decided that {e} did not like him at all.

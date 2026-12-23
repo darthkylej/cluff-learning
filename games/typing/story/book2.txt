@@ -1,0 +1,204 @@
+// BOOK 2: THE RIVER ROAD
+= 13 The Worst Raft in the World [river]
+> The river Tamble runs south for ninety miles. They need a boat. They have eleven coins, a goat, and some string.
+- @ tied six logs together | and stood back to admire the raft.
+- The raft fell apart | before {e} finished admiring it.
+wren> You used a granny knot. On a raft. Do you want to drown?
+- A girl in brass goggles | was sitting on the dock with her feet in the water.
+- She fixed the knots in two minutes | and added a sail made of old shirts.
+wren> I am Wren. I build things. I do not have a last name. I was left at the inn with a wrench and a blanket.
+- @ offered her a cinnamon roll | and she offered to be captain.
+~ @ walked along the longest log with {s} arms out.
+~ The raft dipped and {e} kept {s} balance.
+! @ threw the rope | before the current pulled them away. => It loops the post on the first try. Wren salutes and tosses over a spare gadget. :: It lands in the river. So does @. Everybody learns something. ; charm
+* rat: River rats swarm up the dock, squeaking. They seem to like the smell of the goat.
+- The raft slid out into the current, | and Millbrook became a small gold light behind them.
+- @ sat at the front with the book | and wrote down everything that had happened.
+
+= 14 Rapids [river]
+- The river turned white | and began to roar.
+wren> Those are only little rapids! The big ones come after!
+- @ grabbed the long pole | and pushed off from the first rock.
+- The raft spun in a full circle, | and Bram turned slightly green.
+! @ leaned left with all {s} weight | to miss the black rock. => The raft slides by with an inch to spare. A fish lands in the soup pot. Dinner! :: Crunch. They lose a log, a boot, and some dignity. ; heal 8
+- @ tied Biscuit to the mast | and she ate the knot.
+^ rat: The rats have a raft too. It is a better raft.
+~ @ jumped to the next log and stood still.
+~ {E} waited for the wave to pass.
+- @ cut the last rope | and the rat raft drifted into a whirlpool.
+- The river let out one more roar | and then lay down as flat as glass.
+- @ lay on {s} back | and laughed until {s} sides hurt.
+* rat: One rat did not go into the whirlpool. It is the captain, and it has a tiny hat.
+- They drifted past sleepy farms | while Wren repaired the raft with the tiny hat.
+
+= 15 The Town That Forgot Fridays [river]
+> Reedham is a river town with a clock tower, a market, and a problem. Everyone thinks today is Thursday. They have thought so for three weeks.
+- @ bought apples from a woman | who had sold the same apples every day since spring.
+- The town clock said noon | and it had said noon for a very long time.
+wren> That clock is not broken. It just does not know what comes next.
+- @ climbed the tower ladder | with the book under one arm.
+- Dust and feathers covered the gears, | and an owl looked very offended.
+# 4-5-6-7 => The gears count along. Four, five, six, seven. The big hand twitches.
+- @ wrote the word Friday | on a clean white page.
+> The bell rings so hard that every pigeon in Reedham leaves at once. In the street below, people cheer. Friday is fish pie day.
+? The mayor wants to give @ a reward.
+1 Ask for fish pie => It is excellent fish pie. {E} can feel it doing good. ; heart
+2 Ask for the clock's old pendulum => Wren turns it into a neat little arm guard. ; shield
+* bandit: Not everyone is pleased. Bandits had been robbing the same shop every Thursday for three weeks.
++d @ ducked behind a barrel of pickles | as an arrow thumped into it.
+- The mayor gave them a proper boat | and named it the Friday.
+- @ steered into the evening | with a full stomach and a real rudder.
+
+= 16 Fog on the Water [river]
+- The fog came down so thick | that @ could not see {s} own hands.
+bram> Fog like this, you steer by sound. Hush now. The good kind of hush.
+- @ listened to the water | and turned the boat toward the quiet side.
+% The boat slid past the bandit camp.
+% {E} held the oar and did not breathe.
+% A guard yawned only ten feet away.
+- When the campfires faded, | everyone breathed out at once.
+- @ heard a girl singing | somewhere far out in the fog.
+> It is Wren, half asleep at the rudder. She does not know where she learned the song.
+wren> I only know the first part. It goes, light the lamp and close the door. Then it just stops.
+- @ wrote the line in the book | so it would not get lost.
+! @ pushed the boat away | from a wall of sharp stakes. => A clean miss. A bag of coins hangs on the last stake, and Pip hooks it with one foot. :: A stake rips the sail and pokes @ in the arm. ; coins 20
+* bandit: The guard was not so sleepy after all. Arrows start to fall out of the fog.
++d @ dropped to the deck and rolled to the side | to avoid the incoming arrows.
+- @ cut the rope across the river | and the Friday slipped through into the dark.
+- By dawn the fog was gold, | and the first reeds of the marsh stood all around them.
+
+= 17 The Marsh [marsh]
+- The river broke into a hundred little streams, | and all of them looked the same.
+pip> The Reedlight should be shining. I cannot see it. I also cannot see anything else, because I am in the hood.
+- @ stood on the bow | and tested the water with a pole.
+- Bubbles rose beside the boat | and popped with a terrible smell.
+wren> It was Biscuit.
+- Biscuit looked at the sky | as if she had heard nothing.
+~ @ hopped from one mossy stump to the next.
+~ The stump sank a little and {e} hopped again.
+~ {E} reached the island without wet socks.
+- @ found an old stone post | with an arrow scratched into it.
+! @ yanked {s} foot free | before the mud closed over it. => Out it pops, with a jeweled buckle stuck to the boot. :: The mud keeps the boot for a while. It gives it back without the polish. ; coins 20
+* lurker: The next stump opens its eyes. It is not a stump.
++a @ jammed the pole into the great jaws | and struck while they were stuck.
+- @ pulled the boat over the last mud bank | and flopped down on dry grass.
+- All night long the frogs sang one word | over and over again. The word was Baron.
+
+= 18 The Frog Court [marsh]
+> In the middle of the marsh stands a palace made of lily pads and stolen furniture.
+- Two frogs in tin helmets | crossed their spears and said ribbit.
+pip> They say you must bow to Baron Croak. Lower. No, lower than that.
+- @ bowed until {s} nose touched a lily pad | and the pad began to sink.
+croak> I am the BARON. I have eaten the light, and it was DELICIOUS. Now my belly glows in the dark.
+- @ looked at the giant frog's belly | and it really was glowing.
+? How should @ answer a frog who ate a lantern?
+1 Praise his glowing belly => Baron Croak is flattered. He tosses down a royal snack, which turns out to be real food. ; potion
+2 Ask him to give it back => The Baron laughs so hard that a gold ring pops off his toe. ; coins 30
+croak> Guests are entertained until sunset. Then guests are SUPPER.
+- @ whispered a plan to Wren | while the frogs played the bagpipes.
+% @ tiptoed behind the velvet curtain.
+% {E} lifted the key from a sleeping toad.
+- Wren packed something into a barrel | and would not say what it was.
+^ lurker: A lurker is guarding the kitchen door. It has also been told about supper.
+- @ hid the key in {s} sock | and got back just before dessert.
+
+= 19 Pepper [marsh]
+wren> Frogs hate pepper. I read it once. Or I made it up. We are about to find out.
+- @ rolled the barrel across the lily pads | as quietly as a barrel can roll.
+~ The barrel wobbled and {e} held it straight.
+~ One slip and the whole palace would wake.
+- @ stopped beside the throne | and loosened the lid.
+! @ kicked the barrel over | and covered {s} face. => A black cloud goes up. Four hundred frogs start to sneeze, and coins fly out of every pocket. :: The wind changes. @ gets a noseful, sneezes eleven times, and has to feel {s} way out. ; coins 35
+- Frogs bounced off the walls | with every enormous sneeze.
+- @ unlocked the boat house | and freed three fishermen and a very annoyed swan.
+* lurker: The palace guard has a longer snout than most, so it got twice the pepper. It is furious.
++d @ jumped to the left | as the lurker sneezed and snapped at the same time.
+- The fishermen rowed away singing, | and the swan bit a frog on purpose.
+croak> WHO put PEPPER on my PALACE?
+- @ turned around slowly | and saw the Baron filling the doorway.
+bram> Well. Feet apart, then.
+
+= 20 Baron Croak [marsh]
+- The Baron hopped once | and every lily pad in the marsh jumped.
+- @ looked at the light in his belly | and had an idea.
+wren> Whatever it is, do it fast!
+- @ tucked the book into {s} belt | and rolled up {s} sleeves.
+** croak: Baron Croak puffs himself up until he is the size of a barn. His tongue is as long as a rope.
++a @ grabbed the end of the tongue | and tied it to a fence post.
++a @ bounced off a lily pad | and landed both feet on his round belly.
++a @ poked him in the ribs | exactly where the light was glowing.
++a @ tossed the last of the pepper | straight up his nose.
++d @ jumped rope with the giant tongue | as it lashed across the water.
++d @ dove under a lily pad | when the Baron came crashing down.
++d @ spun aside | and the sticky tongue grabbed a chair instead.
+- The Baron took a deep breath, | crossed his eyes, and sneezed.
+> Out shoots a ball of green gold light, a dozen spoons, and somebody's grandfather clock.
+- @ caught the light in the jam jar | before it could float away.
+croak> Oh. I feel so much better. I had the worst stomach ache since March.
+- The Baron shook {s} hand very gently | and asked if they would stay for a normal supper.
+
+= 21 The Reedlight [marsh]
+> The second lantern stands on a stone tower, sunk up to its windows in the mud.
+- @ waded to the tower | with the jar held over {s} head.
+- Green weeds covered the steps, | and something had scratched words on the wall.
+> The scratches say, "I am sorry, Elin. I cannot carry it. A.F."
+- @ copied the words into the book | and wondered who Elin was.
+pip> A.F. Aldous Fenn. He was here. He stood right on this step.
+- Wren touched the scratched letters | and pulled her hand back as if they were hot.
+wren> I do not know why that makes me sad. That is silly. I do not know any Elin.
+# 21-12-3 => The rusty door reads its old numbers and groans open.
+- @ climbed through a broken window | into the lamp room.
+* inkling: A dozen small shapes drip from the ceiling. The Hush has been waiting here a long time.
++d @ covered the jar with {s} own body | as the ink rained down.
+- @ tipped the light into the lantern | and shut the little glass door.
+- The marsh turned green and gold for miles, | and every frog in it began to sing.
+- @ sat on the roof with Wren | and neither of them talked for a while.
+
+= 22 The Bandit Bridge [river]
+- South of the marsh, a stone bridge crossed the river, | and a chain hung from it like a curtain.
+- @ slowed the boat | and counted seven archers on the wall.
+bandit> Toll is everything you have. We already know about the book.
+- @ asked who had told them, | and the bandit chief held up a bag of new gold.
+> The coins are stamped with a quill. The Pale Scribe is paying for @'s capture.
+! @ ducked under the chain | as the boat shot forward. => The mast takes the chain right off the wall. Wren whoops and keeps a link for luck. :: The chain sweeps off {s} hat and a bit of {s} hair. ; charm
+* bandit: The archers leap down onto the deck. The boat was not built for this many people.
++a @ rocked the boat with both feet | and two bandits fell in the river.
++d @ held up a frying pan | and an arrow rang against it like a bell.
+- Bram caught the chief by the collar | and asked him one quiet question.
+bandit> He went to the mountains! The deepfolk have a lantern down in their mine. Please put me down.
+- @ let the bandits swim ashore | and kept the bag of gold.
+^ bandit: More riders thunder along the bank, trying to reach the next bend first.
+- @ hid the boat under a willow | until the hoofbeats faded.
+
+= 23 Uphill [foothills]
+- The river ended at a waterfall, | so they said goodbye to the good boat Friday.
+- @ patted the rudder | and pretended {s} eyes were not wet.
+wren> We can build another. We can call it Saturday.
+- The path climbed through yellow grass, | and the air smelled like cold stone.
+- Biscuit skipped from rock to rock | and waited for everyone else to catch up.
+~ @ edged along the narrow ledge.
+~ A pebble fell and never seemed to land.
+~ {E} kept one hand on the cold wall.
+- @ stopped at the top | and saw mountains stacked up to the sky.
+! @ yelled a warning | and pulled Bram back from the edge. => The ledge falls where he was standing. Bram says nothing for a minute. Then he hands over his own arm guard. :: Bram slides down ten feet of gravel on his dignity. ; shield
+* bandit: A bandit scout stands up from the yellow grass with his bow already drawn.
+- They found a cave before dark, | with old wood stacked by the wall.
+bram> I had a boy about your age, once. He would have liked you. Get some sleep.
+- @ lay awake for a while | and wrote that down too.
+
+= 24 The Door in the Mountain [foothills]
+- At noon they found the door, | and it was forty feet tall.
+> It is made of iron and shaped like a frowning face. There is no handle, no bell, and no crack to put a finger in.
+- @ knocked politely, | and the mountain knocked back.
+wren> It is a talking lock! I have always wanted to meet one.
+- The iron lips moved with a screech | and asked them for a true sentence.
+? What does @ tell the door?
+1 I am not a real hero yet => The iron face thinks about it. "TRUE," it booms. "YET IS A GOOD WORD." Something heavy and useful drops from its mouth. ; shield
+2 My feet hurt and I want soup => "EXTREMELY TRUE," booms the door. It has been waiting two hundred years for someone honest. It pays well. ; coins 40
+# 100-20-3 => One hundred years, twenty kings, three wars. The door counts them all and unlocks.
+- The door swung open | and warm air rushed out, smelling of coal.
+* bat: So do the bats. They have not seen the sun in a very long time, and they blame @.
++a @ swung the lantern in a wide circle | and struck at the shapes in the dark.
+^ bat: The rest of the flock pours out after them. The tunnel inside is just wide enough to run.
+- When the last bat was gone, | @ stood in a hall so big that it had its own clouds.
+- Far below, a thousand little fires twinkled, | and every one of them was going out.

@@ -372,7 +372,7 @@ export function createFamily(lib) {
           SELECT u.id, u.display_name, u.email, COALESCE(json_object_agg(t.tool_slug, t.minutes) FILTER (WHERE t.tool_slug IS NOT NULL), '{}') AS targets
             FROM family_members fm JOIN users u ON u.id = fm.user_id LEFT JOIN learner_targets t ON t.user_id = u.id
            WHERE fm.family_id = $1 AND fm.role = 'learner' GROUP BY u.id ORDER BY u.display_name`, [family.id]),
-        query(env, `SELECT slug, name FROM tools WHERE slug IN ('spanish-tutor','essay-coach','math-facts','spelling-drill') ORDER BY sort_order`),
+        query(env, `SELECT slug, name FROM tools WHERE slug IN ('spanish-tutor','essay-coach','math-facts','spelling-drill','typing-trainer') ORDER BY sort_order`),
       ]);
       return json(request, { start_date: day(settings.start_date), reward_days: settings.reward_days, timezone: settings.timezone,
         tools: tools.rows || [], learners: (t.rows || []).map(l => ({ id: l.id, name: l.display_name || l.email, targets: l.targets })) });
@@ -533,7 +533,8 @@ export function createFamily(lib) {
   // Games report what happened; the words are always ours. The headline
   // is built from a template, so a tablet cannot print anything it likes.
   const GAME_NEWS = new Set(['pet_hatched', 'pet_trick', 'pet_show', 'pet_photo', 'food_venue', 'food_recipe', 'food_critic',
-    'math_world', 'math_boss', 'math_gold', 'math_record', 'invaders_level']);
+    'math_world', 'math_boss', 'math_gold', 'math_record', 'invaders_level',
+    'typing_boss', 'typing_lantern', 'typing_speed']);
   async function handleGameNews(request, env) {
     return withUser(request, env, async (session) => {
       const family = await getMembership(env, session.user_id);
