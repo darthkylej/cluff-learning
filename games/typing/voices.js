@@ -1,16 +1,9 @@
 /* ============================================================
-   Hero voices: the family's own "ouch" clips.
-   They are published encrypted, because this site is public. The
-   key comes from the API, for signed-in family members only.
+   Hero voices: the family's own "ouch" clips, in voices/.
+   To add one, save it there and list its name here.
 ============================================================ */
-const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-
-export async function openPack(buf, keyB64) {
-  const key = await crypto.subtle.importKey('raw', bytes(keyB64), 'AES-GCM', false, ['decrypt']);
-  const all = new Uint8Array(buf);
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: all.slice(0, 12) }, key, all.slice(12));
-  return JSON.parse(new TextDecoder().decode(plain)).clips;
-}
+export const HIT = Array.from({ length: 12 }, (_, i) => `hit-${i + 1}`);
+export const DOWN = ['down-1']; // when a hero is knocked out
 
 /* A shuffled deck: every clip gets a turn before any repeats, and a
    new shuffle never starts with the clip that was just heard. */
@@ -25,29 +18,23 @@ export function deck(items, rnd = Math.random) {
   };
 }
 
-export function createVoices(getKey, url = new URL('./voices/family.bin', import.meta.url)) {
-  let clips = null, hit, down, busy = 0, now = null;
-  async function load() {
-    try {
-      const key = await getKey(); if (!key) return;
-      const r = await fetch(url); if (!r.ok) return;
-      clips = await openPack(await r.arrayBuffer(), key);
-      const a = clips.filter(c => !c.long), b = clips.filter(c => c.long); hit = deck(a.length ? a : b); down = deck(b.length ? b : a);
-    } catch (e) { clips = null; } // voices are a bonus
-  }
+export function createVoices(base = new URL('./voices/', import.meta.url)) {
+  const files = new Map(), hit = deck(HIT), down = deck(DOWN);
+  let busy = 0, now = null;
+  const get = name => fetch(new URL(name + '.m4a', base)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(d => files.set(name, { d })).catch(() => {}); // voices are a bonus
+  const load = () => Promise.all([...HIT, ...DOWN].map(get));
   // Voices never talk over each other, but a knockout cuts in.
   async function say(ctx, out, knockedOut = false) {
-    if (!clips?.length || (ctx.currentTime < busy && !knockedOut)) return null;
-    const c = (knockedOut ? down : hit)();
+    if (!files.size || (ctx.currentTime < busy && !knockedOut)) return;
+    const c = files.get((knockedOut ? down : hit)()); if (!c) return;
     busy = ctx.currentTime + .3;
     try {
-      c.buf ??= await ctx.decodeAudioData(bytes(c.d).buffer);
+      c.buf ??= await ctx.decodeAudioData(c.d.slice(0));
       const n = ctx.createBufferSource(); n.buffer = c.buf; n.playbackRate.value = .97 + Math.random() * .06;
       try { if (knockedOut) now?.stop(); } catch (e) {}
       now = n; n.connect(out); n.start(ctx.currentTime + .05);
       busy = ctx.currentTime + .05 + c.buf.duration;
-      return c;
-    } catch (e) { return null; }
+    } catch (e) {}
   }
-  return { load, say, get count() { return clips?.length || 0; } };
+  return { load, say, get count() { return files.size; } };
 }

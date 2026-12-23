@@ -412,10 +412,7 @@ what the hero does.
 - **Sound effects** (`games/typing/sfx.js`) are made in the browser, with no files.
   `LEVEL` evens out how loud each one is.
 - **Hero voices** (`games/typing/voices.js`) play when a hero is hit or knocked
-  out. This repo is public, so the clips are encrypted in `voices/family.bin`.
-  `GET /games/voices` gives the key (`families.voice_key`) to signed-in family
-  members only. To change the clips, run `tools/pack-voices.mjs`. Never commit
-  the clips or the key.
+  out. Clips are in `games/typing/voices/`.
 - **Music** follows the story (`games/typing/music.js`). `moodOf` picks the track
   for a scene, and `TRACKS` holds the two loop points of each file in
   `games/typing/music/`. It has its own switch and volume.

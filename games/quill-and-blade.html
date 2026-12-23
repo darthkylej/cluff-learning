@@ -86,7 +86,7 @@ const bookOf=n=>Math.ceil(n/12);
 
 /* ── Sound effects ────────────────────────────────────────── */
 let AC=null, FX=null, OUT=null;
-const V=createVoices(async()=>(await api('GET','/games/voices')).key);
+const V=createVoices();
 const S=new Proxy({},{ get:(_,name)=>(...a)=>{ if(!Q?.sound) return; try{ if(!AC){ AC=new AudioContext(); const c=AC.createDynamicsCompressor(), g=AC.createGain(); g.gain.value=.9; c.connect(g).connect(AC.destination); FX=makeSfx(AC,c); OUT=c; } if(AC.state!=='running') AC.resume(); FX[name]?.(...a); }catch(e){ /* sound is a bonus */ } } });
 
 /* ── Music ────────────────────────────────────────────────── */
