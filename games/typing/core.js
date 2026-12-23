@@ -66,9 +66,9 @@ export function accuracyFactor(acc) {
 export const judge = (m, goal) => clamp(m.wpm / goal, 0, 1.2) * accuracyFactor(m.acc);
 
 export function dodge(q, dmg) {
-  if (q >= 0.84) return { hurt: 0, word: 'Safe!' };
-  if (q >= 0.64) return { hurt: Math.min(1, dmg), word: 'Grazed' };
-  if (q >= 0.4) return { hurt: Math.max(1, Math.ceil(dmg / 2)), word: 'Hit' };
+  if (q >= 0.9) return { hurt: 0, word: 'Safe!' };
+  if (q >= 0.68) return { hurt: Math.min(1, dmg), word: 'Grazed' };
+  if (q >= 0.42) return { hurt: Math.max(1, Math.ceil(dmg / 2)), word: 'Hit' };
   return { hurt: dmg, word: 'Direct hit' };
 }
 export function strike(q, power, perfect) {
