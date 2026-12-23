@@ -27,12 +27,24 @@ test('two choices never start out identical at any level', () => {
   }
 });
 
-test('every chapter plans to about ten minutes for slow and fast typists', () => {
-  for (const w of [15, 25, 40, 60]) for (const c of story) {
-    const g = w * 1.03, st = C.stageOf(at(w), c.n); let t = 62;
-    c.scenes.forEach((s, i) => { t += C.isFill(s) ? C.fillBudget(c, i, g, st, t) : C.sceneSeconds(s, g, st); });
-    assert.ok(t >= 590 && t < 700, `chapter ${c.n} at ${w} wpm: ${Math.round(t)}s`);
+test('chapters stay near ten minutes with every line typed in full', () => {
+  for (const [w, most] of [[18, 14.5], [28, 11], [40, 11], [60, 11]]) {
+    const mins = story.map(c => {
+      const g = w * 1.03; let t = 62;
+      c.scenes.forEach((s, i) => { t += C.isFill(s) ? C.fillBudget(c, i, g, t) : C.sceneSeconds(s, g); });
+      assert.ok(t >= 590, `chapter ${c.n} at ${w} wpm is short`);
+      assert.ok(t / 60 <= most, `chapter ${c.n} at ${w} wpm: ${(t / 60).toFixed(1)} min`);
+      return t / 60;
+    }).sort((a, b) => a - b);
+    assert.ok(mins[54] < 10.7, `${w} wpm: middle chapter ${mins[54].toFixed(1)} min`);
   }
+});
+
+test('fast typists face more foes in the same ten minutes', () => {
+  const fights = w => { const g = w * 1.03; let n = 0; for (const c of story) { let t = 62; c.scenes.forEach((s, i) => { if (!C.isFill(s)) { t += C.sceneSeconds(s, g); return; } const b = C.fillBudget(c, i, g, t); t += b; n += b / C.lineSeconds(g); }); } return n / story.length; };
+  assert.ok(fights(40) > fights(28) && fights(28) > fights(18));
+  console.log('fight lines per chapter at 18, 28, 40, 60 wpm:', [18, 28, 40, 60].map(w => fights(w).toFixed(1)).join(', '));
+  assert.ok(C.weight(60, 18) > C.weight(60, 40), 'a long line is a heavier blow for a slow typist');
 });
 
 test('good typing is safe, sloppy typing hurts, terrible typing hurts most', () => {
@@ -57,12 +69,10 @@ test('one odd line cannot swing the level', () => {
   assert.ok(s.wpm < 33);
 });
 
-test('lines shrink and simplify for beginners, and keep the whole story', () => {
+test('everyone types the whole line, in simpler form for beginners', () => {
   const t = 'Carl dropped to the ground, | and rolled to the side | to avoid the incoming arrow.';
-  const easy = C.fit(t, 1, 26), full = C.fit(t, 3, 150);
-  assert.equal(easy.type, 'carl dropped to the ground');
-  assert.equal(easy.rest, 'and rolled to the side to avoid the incoming arrow.');
-  assert.equal(full.rest, '');
+  assert.equal(C.whole(t, 1), 'carl dropped to the ground and rolled to the side to avoid the incoming arrow');
+  assert.equal(C.whole(t, 3), 'Carl dropped to the ground, and rolled to the side to avoid the incoming arrow.');
   assert.equal(C.fillNames('@ raised {s} blade. {E} was ready.', { name: 'Claire', kind: 'girl' }), 'Claire raised her blade. She was ready.');
 });
 
@@ -70,4 +80,9 @@ test('warmups use weak keys', () => {
   const keys = Object.fromEntries([...'etaoinshr'].map(k => [k, { n: 20, miss: 0, ms: 200 }])); keys.q = { n: 10, miss: 6, ms: 500 };
   assert.equal(C.weakKeys({ keys })[0], 'q');
   assert.match(C.drill(['quick', 'cat', 'quit', 'queen', 'dog', 'quiet'], ['q'], 40), /q/);
+});
+
+test('every place in the story has a living scene', async () => {
+  const { SCENES } = await import('../games/typing/scene.js');
+  for (const c of story) for (const p of [c.place, ...c.scenes.filter(s => s.t === 'place').map(s => s.place)]) assert.ok(SCENES.includes(p), p);
 });
