@@ -391,20 +391,26 @@ reported as doing all four.
 A 108-chapter story in nine books, one chapter per school day. The learner types
 what the hero does.
 
-- **It fits the learner.** The first lines find their speed. Lines get longer, and
-  capitals and punctuation arrive, as they improve. The expected speed sits 2% to
-  12% above what they can do now and climbs through the year (`goalWpm`).
+- **It fits the learner.** The first lines find their speed. Capitals and
+  punctuation arrive as they improve. Everyone types the whole line. The
+  expected speed sits 2% to 12% above what they can do now and climbs through
+  the year (`goalWpm`).
 - **Fights**: speed and accuracy set the damage dealt and how well a blow is
   dodged. Three clean lines charge the blade. Fast mashing does nothing.
 - **Other scenes**: beat the clock, cross a log with no mistakes, sneak, pick a
   lock, run away, and choose what happens next.
 - **Every chapter is about ten minutes of typing at any speed.** Fights are sized
-  to fill whatever the story lines leave (`fillBudget`). A test checks all 108.
+  to fill whatever the story lines leave (`fillBudget`), so faster typists meet
+  more foes. A line that takes longer to type hits harder (`weight`).
+  A test checks all 108.
 - **Story format**: plain text, one scene per line. The marks are listed in
-  `parseStory`. `|` marks where a long line may be cut for a slower typist.
+  `parseStory`. `|` marks in the story files are ignored.
 - **Pictures** are optional. Add `place-`, `foe-`, `who-` or `hero-` files as
   `.webp` in `games/typing/img/`, then list their names in `img/list.js`.
-
+- **Living scenes** (`games/typing/scene.js`): leaves, clouds, smoke, fireflies,
+  birds and sparks. `PLACES` lists what moves in each place.
+- **Sound effects** (`games/typing/sfx.js`) are made in the browser, with no files.
+  `LEVEL` evens out how loud each one is.
 - **Music** follows the story (`games/typing/music.js`). `moodOf` picks the track
   for a scene, and `TRACKS` holds the two loop points of each file in
   `games/typing/music/`. It has its own switch and volume.

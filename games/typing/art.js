@@ -41,35 +41,6 @@ export function drawPlace(cv, key) {
   hill(h * .72, h * .13, mid, w / 5); row(h * .78, h * .2, 6, .9);
   hill(h * .86, h * .04, near, w / 3);
 }
-export const weatherOf = key => (P[key] || P.wood)[6];
-
-export function weather(cv, kind) {
-  const c = cv.getContext('2d'); let bits = [], raf = 0, t0 = 0;
-  const N = { snow: 70, rain: 90, ember: 34, spark: 26, leaf: 16, dust: 26, bubble: 26, paper: 12, fog: 7, star: 50, cloud: 5 }[kind] || 0;
-  if (!N || matchMedia('(prefers-reduced-motion: reduce)').matches) { c.clearRect(0, 0, cv.width, cv.height); return () => {}; }
-  const up = kind === 'ember' || kind === 'bubble' || kind === 'spark';
-  for (let i = 0; i < N; i++) bits.push({ x: Math.random(), y: Math.random(), s: .4 + Math.random() * .9, p: Math.random() * 6 });
-  const col = { snow: '#fff', rain: 'rgba(190,215,235,.55)', ember: '#ffb347', spark: '#ffe9a0', leaf: '#d9a441', dust: 'rgba(255,225,170,.6)', bubble: 'rgba(200,245,255,.6)', paper: '#f4efe0', star: '#fff' }[kind];
-  function step(t) {
-    raf = requestAnimationFrame(step); if (t - t0 < 33) return; const dt = Math.min(.1, (t - t0) / 1000); t0 = t;
-    const w = cv.width, h = cv.height; c.clearRect(0, 0, w, h);
-    for (const b of bits) {
-      const v = { snow: .09, rain: 1.5, ember: .12, spark: .035, leaf: .09, dust: .015, bubble: .12, paper: .06, fog: 0, star: 0, cloud: 0 }[kind] * b.s;
-      b.y += (up ? -v : v) * dt; b.x += (kind === 'fog' || kind === 'cloud' ? .012 * b.s : kind === 'dust' ? .05 : Math.sin(t / 900 + b.p) * .012) * dt;
-      if (b.y > 1.05) b.y = -.05; if (b.y < -.05) b.y = 1.05; if (b.x > 1.25) b.x = -.25;
-      const x = b.x * w, y = b.y * h;
-      if (kind === 'fog' || kind === 'cloud') { const r = h * .32 * b.s, g = c.createRadialGradient(x, h * (.35 + b.y * .6), 0, x, h * (.35 + b.y * .6), r); g.addColorStop(0, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.save(); c.translate(x, 0); c.scale(2.4, 1); c.translate(-x, 0); c.fillRect(x - r, 0, r * 2, h); c.restore(); continue; }
-      c.fillStyle = col; c.globalAlpha = kind === 'star' || kind === 'spark' ? .4 + .6 * Math.abs(Math.sin(t / 700 + b.p)) : .85;
-      if (kind === 'rain') c.fillRect(x, y, 1.6, 15 * b.s);
-      else if (kind === 'paper' || kind === 'leaf') { c.save(); c.translate(x, y); c.rotate(t / 700 + b.p); c.scale(1, Math.cos(t / 400 + b.p)); c.fillRect(-7 * b.s, -5 * b.s, 14 * b.s, 10 * b.s); c.restore(); }
-      else { c.beginPath(); c.arc(x, y, (kind === 'snow' ? 3.2 : 2.4) * b.s, 0, 7); c.fill(); }
-      c.globalAlpha = 1;
-    }
-  }
-  raf = requestAnimationFrame(step);
-  return () => { cancelAnimationFrame(raf); c.clearRect(0, 0, cv.width, cv.height); };
-}
-
 // ── The hero ─────────────────────────────────────────────────────
 export const SKIN = ['#ffe0c4', '#f3c69b', '#c98d5e', '#8a5a3a'];
 export const HAIR = ['#3a2418', '#7a4a22', '#c98b3a', '#e8c667', '#b5482a', '#1d1d24'];

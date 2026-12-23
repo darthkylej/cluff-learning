@@ -6,7 +6,7 @@
    - goalWpm()   what the story expects of them: a little more than
                  they can do now, and more as the months go by
    - judge()     turns a line into sword work: 0 is a flop, 1 is great
-   - fit()       cuts a line to a length that suits their speed
+   - weight()    a longer line for this kid is a heavier blow
 ============================================================ */
 
 export const CHAPTER_SECONDS = 600;           // one chapter is one school day
@@ -86,15 +86,17 @@ export function tidy(text, stage) {
 }
 export const maxChars = (goal, seconds) => clamp(Math.round(goal * 5 / 60 * seconds), 24, 150);
 
-/* "He ducked | and rolled left | to dodge the arrow." The first piece is
-   always typed; more pieces are added while they fit. What is left over
-   is still shown, so the story always makes sense. */
-export function fit(text, stage, limit) {
-  const parts = text.split('|').map(s => s.trim());
-  let n = 1;
-  while (n < parts.length && tidy(parts.slice(0, n + 1).join(' '), stage).length <= limit) n++;
-  return { type: tidy(parts.slice(0, n).join(' '), stage), rest: parts.slice(n).join(' ') };
-}
+/* Everyone types the whole line, whatever their speed. The clock, the
+   strength of a hit and the number of foes make up the difference. The "|"
+   marks in the story files only show where a line can breathe. */
+export const whole = (text, stage) => tidy(text.replace(/\s*\|\s*/g, ' '), stage);
+
+/* A long line takes a slow typist longer, so it lands a heavier blow. A
+   16-second line counts as 1. This way a slow typist meets one or two foes
+   in the time that a fast one meets five. */
+export const weight = (chars, goal) => clamp(chars / (goal * 5 / 60) / 16, 0.7, 2.2);
+export const usualLine = goal => clamp(maxChars(goal, 18) * 0.85, 42, 88);     // characters in a made-up fight line
+export const lineSeconds = goal => usualLine(goal) / (goal * 5 / 60) + 3.2;
 
 export function fillNames(text, hero) {
   const g = hero.kind === 'girl'
@@ -165,7 +167,7 @@ const P = {
   blot: [['@ jumped over the black puddle', '@ held the light high', '@ leaned away', '@ stepped out of reach', '@ shook the ink off', '@ spoke {s} own name aloud', '@ backed away'], ['as # stretched toward {m}', 'when # splashed forward', 'as cold ink dripped down', 'before # could touch {m}', 'as the grey crept closer'], ['and the darkness hissed', 'and refused to forget', 'while the quill glowed brighter', 'and felt warm again']],
   run: [['@ sprinted down the path', '@ jumped a fallen branch', '@ skidded around the corner', '@ ran faster', '@ leaped across the gap', '@ grabbed a rope and swung', '@ ducked under a beam', '@ slid down the slope', '@ bounded up the steps', '@ dodged between the rocks', '@ squeezed through the gap', '@ vaulted over the wall'], ['without looking back', 'with lungs burning', 'as # crashed behind {m}', 'while Pip held on tight', 'and kept {s} balance', 'two steps at a time', 'as loose stones rolled away'], ['and spotted the way out ahead', 'and gained a few more steps', 'while the footsteps behind grew louder', 'and did not slow down', 'as Pip yelled directions']],
 };
-export function phrase(kind, foe, seen = [], chapter = 99, rnd = Math.random) {
+export function phrase(kind, foe, seen = [], chapter = 99, limit = 150, rnd = Math.random) {
   // Nobody is mentioned before the hero has met them.
   const met = t => !(chapter < 5 && /Bram/.test(t)) && !(chapter < 3 && /Pip/.test(t));
   const pick = a => a[Math.floor(rnd() * a.length)];
@@ -175,7 +177,8 @@ export function phrase(kind, foe, seen = [], chapter = 99, rnd = Math.random) {
     if (seen.includes(a) && i < 11) continue;
     seen.push(a); if (seen.length > 5) seen.shift();
     let [b, c] = [pick(sets[1].filter(met)), pick(sets[2].filter(met))];
-    return `${a} | ${b} | ${c}`.replaceAll('#', foe ? theName(foe) : 'it') + '.';
+    const name = foe ? theName(foe) : 'it', say = (...p) => p.join(' ').replaceAll('#', name) + '.';
+    return say(a, b, c).length <= limit ? say(a, b, c) : say(a, b);
   }
 }
 export function theName(foe) {
@@ -217,24 +220,24 @@ export function parseStory(text) {
 
 /* About how long a scene takes this kid, in seconds, so the fights can
    be sized to make every chapter come out near ten minutes. */
-export function sceneSeconds(s, goal, stage) {
+export function sceneSeconds(s, goal) {
   const speed = goal * 5 / 60;                                     // characters per second
-  const one = (t, secs) => fit(t, stage, maxChars(goal, secs)).type.length / speed + 2.5;
+  const one = t => whole(t, 3).length / speed + 2.5;
   switch (s.t) {
-    case 'type': return one(s.text, 24);
-    case 'quick': return one(s.text, 18) + 2;
-    case 'log': return s.lines.reduce((n, l) => n + one(l, 15) * 1.5, 0);
-    case 'sneak': return s.lines.reduce((n, l) => n + one(l, 18), 0);
+    case 'type': return one(s.text);
+    case 'quick': return one(s.text) + 2;
+    case 'log': return s.lines.reduce((n, l) => n + one(l) * 1.5, 0);
+    case 'sneak': return s.lines.reduce((n, l) => n + one(l), 0);
     case 'lock': return s.text.length / speed * 2 + 3;
-    case 'choice': return one(s.options[0]?.text || '', 15) + 5;
+    case 'choice': return one(s.options[0]?.text || '') + 5;
     case 'tell': case 'say': return Math.min(7, s.text.length / 25);
     default: return 0;                                             // fights and chases fill what is left
   }
 }
 export const isFill = s => s.t === 'fight' || s.t === 'chase';
-export function fillBudget(chapter, index, goal, stage, spent) {
+export function fillBudget(chapter, index, goal, spent) {
   const rest = chapter.scenes.slice(index + 1);
-  const later = rest.reduce((n, s) => n + sceneSeconds(s, goal, stage), 0);
+  const later = rest.reduce((n, s) => n + sceneSeconds(s, goal), 0);
   const fills = 1 + rest.filter(isFill).length;
-  return Math.max(45, (CHAPTER_SECONDS - spent - later) / fills);
+  return Math.max(40, (CHAPTER_SECONDS - spent - later) / fills);
 }
