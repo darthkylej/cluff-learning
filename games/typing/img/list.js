@@ -2,5 +2,7 @@
 // Backgrounds: place-<key>.webp   Foes: foe-<key>.webp   People: who-<key>.webp   Heroes: hero-1..4.webp
 export const PICTURES = new Set([
   'hero-1', 'hero-2', 'hero-3', 'hero-4',
-  'who-pip', 'who-bram', 'who-wren', 'who-corin', 'who-scribe',
+  'who-pip', 'who-bram', 'who-wren', 'who-corin', 'who-scribe', 'who-biscuit', 'who-mosstooth',
+  'place-millbrook', 'place-wood', 'place-heartwood', 'place-bridge',
+  'foe-inkling', 'foe-wolf', 'foe-thief', 'foe-rat', 'foe-mosstooth',
 ]);
