@@ -16,9 +16,9 @@ const PLACES = {
   road: ['cloud 4', 'glow .128 .176 .12 255,225,150', 'bird', 'butterfly 3', 'leaf 6', 'seed 8'], city: ['cloud 3', 'bird', 'petal 7', 'mote 10'],
   academy: ['dust 24', 'beam', 'lamp .2 .3 .06', 'lamp .8 .3 .06'], arena: ['cloud 3', 'petal 16', 'dust 14', 'bird'],
   rooftops: ['star 50', 'shoot', 'bat', 'lamp .7 .35 .04', 'cloud 2 dim'], clockmarket: ['mote 26', 'lamp .25 .3 .07', 'lamp .6 .25 .07', 'lamp .85 .35 .06', 'dust 10'],
-  tower: ['cloud 6 low', 'bird', 'mote 10'], ship: ['cloud 4', 'gull', 'glint 0 .5 1 .72 40', 'spray'], island: ['cloud 3', 'gull', 'glint 0 .5 1 .7 34', 'petal 6'],
-  sea: ['cloud 4', 'gull', 'glint 0 .45 1 .95 60', 'spray'], temple: ['bubble 34', 'fish 6', 'beam', 'mote 16'], storm: ['cloud 6 dim', 'rain 120', 'flash', 'spray'],
-  shore: ['cloud 3', 'gull', 'glint 0 .5 1 .75 40'], desert: ['dust 46 wind', 'cloud 2', 'bird', 'shimmer'], glass: ['twinkle 44 255,250,225', 'dust 20 wind', 'cloud 2', 'shimmer'],
+  tower: ['cloud 6 low', 'bird', 'mote 10'], ship: ['cloud 3', 'glow .315 .292 .13 255,240,190', 'lamp .911 .23 .05', 'gull', 'glint .27 .5 .42 .64 24', 'glint .4 .5 .95 .64 16', 'spray'], island: ['cloud 3', 'glow .136 .232 .12 255,240,180', 'gull', 'glint .14 .52 .23 .76 22', 'glint .1 .56 .9 .7 22', 'petal 6', 'butterfly 2'],
+  sea: ['cloud 3', 'glow .288 .485 .12 255,200,120', 'smoke .777 .52', 'gull', 'glint .23 .51 .36 .8 30', 'glint 0 .52 1 .8 22', 'spray'], temple: ['glow .46 .02 .3 210,255,250', 'beam', 'bubble 34', 'fish 6', 'glint .05 .78 .95 .95 24', 'mote 16'], storm: ['cloud 5 dim', 'glow .58 .17 .2 150,255,210', 'lamp .911 .23 .06', 'rain 120', 'flash', 'spray', 'spray'],
+  shore: ['cloud 3', 'glow .293 .315 .12 255,190,110', 'gull', 'glint .24 .34 .35 .5 20', 'glint 0 .4 1 .76 28', 'bubble 5'], desert: ['dust 46 wind', 'cloud 2', 'bird', 'shimmer'], glass: ['twinkle 44 255,250,225', 'dust 20 wind', 'cloud 2', 'shimmer'],
   oasis: ['cloud 2', 'glint .3 .6 .7 .75 20', 'butterfly 3', 'petal 8', 'bird'], ruins: ['dust 34 wind', 'mote 16', 'beam'], glasstower: ['twinkle 30 255,245,210', 'glow .5 .45 .2 255,215,110', 'dust 24 wind', 'cloud 2'],
   snow: ['snow 90', 'cloud 3'], ice: ['snow 50', 'twinkle 30 210,240,255'], snowvillage: ['snow 80', 'smoke .3 .45', 'smoke .62 .42', 'lamp .35 .6 .05', 'cloud 2'],
   lair: ['twinkle 34 190,255,225', 'glow .5 .6 .25 110,240,170', 'mote 20', 'drip 4'], peak: ['cloud 6 low', 'snow 44', 'bird'],
@@ -101,5 +101,7 @@ export function startScene(back, front, key, { pos = [.5, .88], ratio = 1500 / 8
 export const SCENES = Object.keys(PLACES);
 
 // How far down each picture the view sits, 0 to 1. Lower shows more sky.
-const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64 };
+const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64, ship: .74, island: .7, sea: .88, temple: .68, storm: .76, shore: .66 };
+// Places that rock with the waves: how hard.
+export const ROCK = { ship: 'calm', sea: 'calm', storm: 'rough' };
 export const viewOf = key => VIEW[key] ?? .88;
