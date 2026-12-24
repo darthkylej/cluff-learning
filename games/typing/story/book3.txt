@@ -13,7 +13,7 @@ wren> You built a giant metal man. And it went wrong. And you have the plans?
 ! @ caught the oil lamp | before it fell on the plans. => Not a drop spilled. Orla nods slowly and presses a gold nugget into {s} hand. :: The corner burns off. It was only the part that said DANGER. ; coins 35
 * bat: The dark has made the cave bats bold. They dive at the only light in the hall.
 - Orla gave them helmets with candles on top, | and Bram's did not fit over his ears.
-- They stepped into the mine cart, | and @ noticed that it had no brakes.
+- They climbed into a mine cart to go and find the Warden, | and @ noticed that it had no brakes.
 
 = 26 No Brakes [mine]
 - Wren pulled the lever, | and it came off in her hand.
@@ -21,6 +21,12 @@ wren> That is fine. That is probably fine.
 - The cart dropped into the dark | and @ left {s} stomach at the top.
 ! @ leaned hard to the right | as the track split in two. => The cart takes the good track. A chute of loose coins rattles past, and Pip holds out a helmet. :: The cart takes the other track, which has a waterfall on it. ; coins 25
 ^ bat: The bats have decided this is a race.
++r The cart hit a bump, | and for a moment nobody was sitting down.
++r @ leaned left, | and the whole cart leaned with {m}.
++r Sparks flew from the wheels | as they took the next curve.
++r A bat landed on Bram's helmet | and seemed to enjoy the ride.
++r @ ducked as a wooden beam went by | much too fast.
++r The track dropped away, | and so did everyone's supper.
 - @ pulled Bram's head down | just before the low beam.
 ~ @ stood on the edge to reach the switch.
 ~ {E} counted to three and pushed the bar.
@@ -30,8 +36,8 @@ wren> That is fine. That is probably fine.
 - @ wiped {s} eyes | and found every pocket full of mud.
 * bat: Not even the mud discourages the bats. They circle back in a long black ribbon.
 +a @ flung a handful of mud | and then followed it with the blade.
-- @ climbed out of the lake | and saw old tracks leading deeper down.
-- The footprints were as long as a bathtub, | and they were made of rust.
+- @ climbed out of the lake | and saw huge footprints leading deeper down.
+- Each one was as long as a bathtub, | and all of them were made of rust.
 
 = 27 The Crystal Hall [crystal]
 - Blue crystals grew from every wall, | and each one held a tiny reflection of @.
@@ -45,7 +51,7 @@ wren> There is that song again! Light the lamp and close the door. The crystals 
 > The ceiling is one enormous web. It glitters. It is also moving.
 % @ backed away one step at a time.
 % {E} did not touch a single thread.
-* spider: Clear as glass, big as a pony. The spider lets itself down without a sound.
+*1 spider: Clear as glass, big as a pony. The spider lets itself down without a sound.
 +a @ rang the nearest crystal | and struck while the spider covered its ears.
 +d @ cut the sticky thread | that had wrapped around {s} ankle.
 - The spider scuttled off | and left behind a ball of shining silk.
@@ -83,6 +89,12 @@ pip> It is the Hush. It is thick down here. Keep talking. Everybody say somethin
 * inkling: Little cold hands reach up from under the bridge.
 +a @ said {s} mother's name out loud | and the blade blazed white.
 ^ inkling: The dark behind them is waking up, and it is not little anymore.
++r @ ran through the dark | with one hand on the wall.
++r @ held Wren's hand tight | and did not let go.
++r The quill gave just enough light for one more step, | and then one more.
++r Somewhere in front, | the goat was running too.
++r Cold fingers caught {s} coat, | and @ tore free.
++r Bram called out, | and @ ran toward his voice.
 - @ ran toward a tiny red spark | that grew into the mouth of a forge.
 - They tumbled into the warm red light | and slammed the iron gate.
 
@@ -110,14 +122,20 @@ wren> One good tap with this, right over his heart plate, and he should remember
 ~ The seventh step was not there at all.
 ~ @ crossed the gap on a rusty pipe.
 - Hot wind blew up from below | and made {s} coat flap like wings.
-! @ threw the spider silk | and caught the swinging chain. => It holds! Everybody slides across in style. Biscuit wears goggles. :: It holds on the fourth throw, just as the stairs begin to go. ; charm
+! @ threw the spider silk | and caught the swinging chain. => It holds! Everybody slides across in style. Biscuit wears Wren's goggles, for luck. :: It holds on the fourth throw, just as the stairs begin to go. ; charm
 - The stairs fell away behind them, | one after another after another.
 ^ golem: A golem is running down the falling stairs. It does not seem to know it is falling.
++r @ ran down three steps, | and four steps fell away behind {m}.
++r The golem came down the stairs | like a wardrobe on a hill.
++r @ jumped a gap | and did not think about the bottom, because there was none.
++r Every step shook | as the golem landed on it.
++r @ grabbed the rail, | and the rail came off.
++r Dust and pebbles rained down from above.
 - @ dove through an archway | and pulled the others in after {m}.
 orla> You took the long way.
 > Queen Orla sits on a barrel, eating a pickle. There is, it turns out, an elevator.
 - @ opened {s} mouth, closed it again, | and accepted a pickle.
-* spider: Something came down in the elevator with her. It is hiding on the ceiling.
+*1 spider: Something came down in the elevator with her. It is hiding on the ceiling.
 - Orla pointed with her pickle | at a round door glowing a dull, sleepy red.
 
 = 32 The Heart Plate [forge]
@@ -133,6 +151,12 @@ wren> The plate is on the left side of his chest. You will have to get in close.
 % A bolt rolled across the floor.
 - Every light on the Warden came on | at exactly the same time.
 ^ warden: Plan B is running.
++r @ ran for the round door | with iron feet pounding behind {m}.
++r A beam of red light swept the floor, | and @ jumped over it.
++r The Warden reached out, | and @ slid under the great iron hand.
++r "This is Plan B?" yelled Pip. | "What was Plan A?"
++r @ ran in a zigzag, | because the Warden was not good at corners.
++r The hammer bounced on {s} belt with every step.
 - @ made it back through the door | with the end of {s} scarf smoking.
 * golem: Two golems step out of the wall to block the hall. Bram says this is good practice.
 - That night @ wrote the plan in the book, | crossed it out, and wrote a better one.
@@ -182,10 +206,16 @@ orla> The fastest way west is the old water road. Nobody has used it since my gr
 pip> Nine lanterns, one for each part of a good story. A beginning. A friend. A fear. I forget the rest. I was very young.
 ! @ grabbed the low rope | and stopped the boat before the falls. => Just in time. The rope is tied to a miner's old savings jar. :: They go over the falls, which are fortunately short and unfortunately cold. ; coins 30
 ~ @ stepped from the boat onto the wet stone.
-~ {E} walked under the drip without a sound.
+~ {E} crept along the wall without a sound.
 ^ spider: A great many eyes open along the walls. Not all of them are paintings.
++r @ ran along the edge of the water | with the others close behind.
++r Threads dropped from the roof, | and @ slashed a way through.
++r A hundred glass feet tapped on the stone like rain.
++r @ jumped over a puddle | and saw eight legs in the reflection.
++r The painted walls rushed by, | one lantern after another.
++r Wren threw a handful of bolts behind her, | and something squeaked.
 - A thin line of daylight showed ahead, | and @ had forgotten how blue it was.
-* spider: The biggest one sits between them and the sky.
+*1 spider: The biggest one sits between them and the sky.
 - They stepped out onto a green hillside | and lay down in the sun like lizards.
 - Far below, on the plain, | stood a city with a hundred white towers.
 
@@ -197,7 +227,7 @@ bram> Vellport. City of Masks. I fought a duel here once over a hat.
 - At the gate a guard in a tin mask | held out his hand for their names.
 > Two hundred names are written in his book. As @ watches, the ink on the oldest page fades away.
 pip> Do not give him your name! The city is collecting them!
-! @ signed the book | with a name {e} made up on the spot. => "Welcome, Sir Turnip Bucket," says the guard. Inside {s} mask is a folded city pass. :: {E} takes too long. The guard squints, and calls for his friends. ; charm
+! @ signed the book | with a name {e} made up on the spot. => "Welcome, Sir Turnip Bucket," says the guard. Inside {s} mask is a folded city pass. :: {E} takes so long that the guard writes down Sir Turnip Bucket himself, and then calls for his friends. ; charm
 * mask: Three masked thieves have been working the line at the gate. They have noticed the silver blade.
 +a @ tripped one thief with {s} scarf | and disarmed the second.
 - A boy on a white horse watched the whole fight | and clapped very slowly.

@@ -1,6 +1,6 @@
 // BOOK 2: THE RIVER ROAD
 = 13 The Worst Raft in the World [river]
-> The river Tamble runs south for ninety miles. They need a boat. They have eleven coins, a goat, and some string.
+> The river Tamble runs south for ninety miles. They need a boat. They have a goat, some string, and no idea how to sail.
 - @ tied six logs together | and stood back to admire the raft.
 - The raft fell apart | before {e} finished admiring it.
 wren> You used a granny knot. On a raft. Do you want to drown?
@@ -23,28 +23,34 @@ wren> Those are only little rapids! The big ones come after!
 ! @ leaned left with all {s} weight | to miss the black rock. => The raft slides by with an inch to spare. A fish lands in the soup pot. Dinner! :: Crunch. They lose a log, a boot, and some dignity. ; heal 8
 - @ tied Biscuit to the mast | and she ate the knot.
 ^ rat: The rats have a raft too. It is a better raft.
++r @ pushed off the river bottom with the long pole.
++r The rats paddled in perfect time, | which was annoying.
++r Wren turned the shirt sail, | and the raft jumped forward.
++r @ swung the pole | and knocked a rat into the foam.
++r White water splashed over the logs | and over @.
++r @ steered between two rocks | with an inch on each side.
 ~ @ jumped to the next log and stood still.
 ~ {E} waited for the wave to pass.
-- @ cut the last rope | and the rat raft drifted into a whirlpool.
+- @ cut the rope that the rats had thrown, | and their raft spun into a whirlpool.
 - The river let out one more roar | and then lay down as flat as glass.
 - @ lay on {s} back | and laughed until {s} sides hurt.
-* rat: One rat did not go into the whirlpool. It is the captain, and it has a tiny hat.
+*1 rat "the rat captain": One rat did not go into the whirlpool. It is the captain, and it has a tiny hat.
 - They drifted past sleepy farms | while Wren repaired the raft with the tiny hat.
 
 = 15 The Town That Forgot Fridays [river]
 > Reedham is a river town with a clock tower, a market, and a problem. Everyone thinks today is Thursday. They have thought so for three weeks.
-- @ bought apples from a woman | who had sold the same apples every day since spring.
-- The town clock said noon | and it had said noon for a very long time.
+- @ bought apples from a woman | who was having the same day over and over.
+- The town clock said noon, | even though the sun was going down.
 wren> That clock is not broken. It just does not know what comes next.
 - @ climbed the tower ladder | with the book under one arm.
 - Dust and feathers covered the gears, | and an owl looked very offended.
-# 4-5-6-7 => The gears count along. Four, five, six, seven. The big hand twitches.
+# 4-5-6-7 => The gears count along. Four, five, six, seven. The gears turn again, and the big hand twitches.
 - @ wrote the word Friday | on a clean white page.
 > The bell rings so hard that every pigeon in Reedham leaves at once. In the street below, people cheer. Friday is fish pie day.
 ? The mayor wants to give @ a reward.
 1 Ask for fish pie => It is excellent fish pie. {E} can feel it doing good. ; heart
 2 Ask for the clock's old pendulum => Wren turns it into a neat little arm guard. ; shield
-* bandit: Not everyone is pleased. Bandits had been robbing the same shop every Thursday for three weeks.
+* bandit: Not everyone is pleased. Bandits have been robbing the same shop every Thursday, and it has been Thursday for three weeks.
 +d @ ducked behind a barrel of pickles | as an arrow thumped into it.
 - The mayor gave them a proper boat | and named it the Friday.
 - @ steered into the evening | with a full stomach and a real rudder.
@@ -53,7 +59,7 @@ wren> That clock is not broken. It just does not know what comes next.
 - The fog came down so thick | that @ could not see {s} own hands.
 bram> Fog like this, you steer by sound. Hush now. The good kind of hush.
 - @ listened to the water | and turned the boat toward the quiet side.
-% The boat slid past the bandit camp.
+% A bandit camp lay on the bank and they had to pass it.
 % {E} held the oar and did not breathe.
 % A guard yawned only ten feet away.
 - When the campfires faded, | everyone breathed out at once.
@@ -79,7 +85,7 @@ wren> It was Biscuit.
 ~ {E} reached the island without wet socks.
 - @ found an old stone post | with an arrow scratched into it.
 ! @ yanked {s} foot free | before the mud closed over it. => Out it pops, with a jeweled buckle stuck to the boot. :: The mud keeps the boot for a while. It gives it back without the polish. ; coins 20
-* lurker: The next stump opens its eyes. It is not a stump.
+*1 lurker: The next stump opens its eyes. It is not a stump.
 +a @ jammed the pole into the great jaws | and struck while they were stuck.
 - @ pulled the boat over the last mud bank | and flopped down on dry grass.
 - All night long the frogs sang one word | over and over again. The word was Baron.
@@ -97,9 +103,15 @@ croak> I am the BARON. I have eaten the light, and it was DELICIOUS. Now my bell
 croak> Guests are entertained until sunset. Then guests are SUPPER.
 - @ whispered a plan to Wren | while the frogs played the bagpipes.
 % @ tiptoed behind the velvet curtain.
-% {E} lifted the key from a sleeping toad.
+% {E} lifted the boat house key from a sleeping toad.
 - Wren packed something into a barrel | and would not say what it was.
-^ lurker: A lurker is guarding the kitchen door. It has also been told about supper.
+^ lurker: The only way back is through the kitchen, and a lurker is guarding it. It has also been told about supper.
++r @ ran through the kitchen | and threw a pot behind {m}.
++r @ slid across a wet lily pad on {s} knees.
++r Soup went everywhere, | and the lurker slipped in it.
++r @ hopped from pad to pad, | and each one sank a little.
++r @ hid behind a stack of plates | and then ran again.
++r The long jaws snapped shut on a wooden spoon.
 - @ hid the key in {s} sock | and got back just before dessert.
 
 = 19 Pepper [marsh]
@@ -111,7 +123,7 @@ wren> Frogs hate pepper. I read it once. Or I made it up. We are about to find o
 ! @ kicked the barrel over | and covered {s} face. => A black cloud goes up. Four hundred frogs start to sneeze, and coins fly out of every pocket. :: The wind changes. @ gets a noseful, sneezes eleven times, and has to feel {s} way out. ; coins 35
 - Frogs bounced off the walls | with every enormous sneeze.
 - @ unlocked the boat house | and freed three fishermen and a very annoyed swan.
-* lurker: The palace guard has a longer snout than most, so it got twice the pepper. It is furious.
+*1 lurker "the palace guard": The palace guard has a longer snout than most, so it got twice the pepper. It is furious.
 +d @ jumped to the left | as the lurker sneezed and snapped at the same time.
 - The fishermen rowed away singing, | and the swan bit a frog on purpose.
 croak> WHO put PEPPER on my PALACE?
@@ -140,14 +152,14 @@ croak> Oh. I feel so much better. I had the worst stomach ache since March.
 = 21 The Reedlight [marsh]
 > The second lantern stands on a stone tower, sunk up to its windows in the mud.
 - @ waded to the tower | with the jar held over {s} head.
-- Green weeds covered the steps, | and something had scratched words on the wall.
+- Green weeds covered the steps, | and somebody had scratched words on the wall.
 > The scratches say, "I am sorry, Elin. I cannot carry it. A.F."
 - @ copied the words into the book | and wondered who Elin was.
 pip> A.F. Aldous Fenn. He was here. He stood right on this step.
 - Wren touched the scratched letters | and pulled her hand back as if they were hot.
 wren> I do not know why that makes me sad. That is silly. I do not know any Elin.
-# 21-12-3 => The rusty door reads its old numbers and groans open.
-- @ climbed through a broken window | into the lamp room.
+# 21-12-3 => The rusty lock clicks through its old numbers, and the door groans open.
+- @ hurried up the winding stairs | and into the lamp room.
 * inkling: A dozen small shapes drip from the ceiling. The Hush has been waiting here a long time.
 +d @ covered the jar with {s} own body | as the ink rained down.
 - @ tipped the light into the lantern | and shut the little glass door.
@@ -168,6 +180,12 @@ bandit> Toll is everything you have. We already know about the book.
 bandit> He went to the mountains! The deepfolk have a lantern down in their mine. Please put me down.
 - @ let the bandits swim ashore | and kept the bag of gold.
 ^ bandit: More riders thunder along the bank, trying to reach the next bend first.
++r @ leaned on the rudder, | and the Friday swung into the fast water.
++r Hooves drummed along the bank, | closer and closer.
++r Wren pulled the sail tight, | and the boat leaped ahead.
++r @ ducked as an arrow stuck in the mast.
++r The river bent left, | and @ bent with it.
++r Bram threw a pot, a pan, | and most of the turnips.
 - @ hid the boat under a willow | until the hoofbeats faded.
 
 = 23 Uphill [foothills]
@@ -181,7 +199,7 @@ wren> We can build another. We can call it Saturday.
 ~ {E} kept one hand on the cold wall.
 - @ stopped at the top | and saw mountains stacked up to the sky.
 ! @ yelled a warning | and pulled Bram back from the edge. => The ledge falls where he was standing. Bram says nothing for a minute. Then he hands over his own arm guard. :: Bram slides down ten feet of gravel on his dignity. ; shield
-* bandit: A bandit scout stands up from the yellow grass with his bow already drawn.
+*1 bandit "the bandit scout": A bandit scout stands up from the yellow grass with his bow already drawn.
 - They found a cave before dark, | with old wood stacked by the wall.
 bram> I had a boy about your age, once. He would have liked you. Get some sleep.
 - @ lay awake for a while | and wrote that down too.
@@ -198,7 +216,13 @@ wren> It is a talking lock! I have always wanted to meet one.
 # 100-20-3 => One hundred years, twenty kings, three wars. The door counts them all and unlocks.
 - The door swung open | and warm air rushed out, smelling of coal.
 * bat: So do the bats. They have not seen the sun in a very long time, and they blame @.
-+a @ swung the lantern in a wide circle | and struck at the shapes in the dark.
++a @ swung a torch in a wide circle | and struck at the shapes in the dark.
 ^ bat: The rest of the flock pours out after them. The tunnel inside is just wide enough to run.
++r @ ran down the tunnel | with wings beating behind {m}.
++r The lantern swung, | and shadows jumped all over the walls.
++r @ ducked under a low beam | without slowing down.
++r Biscuit's hooves rang on the stone like a bell.
++r @ rounded a corner | and nearly lost a boot.
++r Pip pulled the hood shut | and yelled directions from inside.
 - When the last bat was gone, | @ stood in a hall so big that it had its own clouds.
 - Far below, a thousand little fires twinkled, | and every one of them was going out.

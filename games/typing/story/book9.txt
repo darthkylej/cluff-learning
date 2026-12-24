@@ -6,11 +6,17 @@
 pip> It was never him! He only opened the door! It has been wearing him like a coat, and now it does not need him!
 - @ grabbed the Homelight with one hand | and Wren with the other.
 ^ hush: Grey nothing pours up the stairs. Where it touches the books, there is not even dust.
++r @ ran, | and the floor behind {m} was not there anymore.
++r @ held the Homelight high, | and the grey slowed down.
++r Shelves as tall as towers fell over | without a sound.
++r @ pulled Wren through a doorway | just before it was gone.
++r Theo shouted a warning, | but no sound came out.
++r The stairs were going, one by one, | from the bottom up.
 ~ @ ran across a falling shelf.
 ~ {E} jumped to the lamp chain and swung.
 ~ {E} landed on a ledge as wide as a ruler.
 - Theo held the door with his shield, | and Bram held Theo.
-! @ blew the brass whistle | with the last of {s} breath. => For a moment, nothing. Then, very far off, a ship's bell. "You said ANY water!" a voice yells. She must mean the lake. :: {E} drops it. Biscuit steps on it. It works just as well. ; charm
+! @ blew the brass whistle | with the last of {s} breath. => For a moment, nothing. Then, very far off, a ship's bell. It seems that a mirror lake counts as water. :: {E} drops it. Biscuit steps on it. It works just as well. ; charm
 - Out of the mirror lake came the Laughing Gull, | going much too fast and mostly made of paint.
 sable> All aboard! I owe everyone here money!
 * hound: The Hush sends its hounds. They are made of silence, and you only know they are there because everything else stops.
@@ -19,7 +25,7 @@ sable> All aboard! I owe everyone here money!
 - @ rolled onto the deck | and counted. Pip, Bram, Theo, Corin, goat.
 - {E} counted again. | Wren was not there.
 
-= 98 Inside the Whale of Nothing [grey]
+= 98 The Smallest Sound in the World [grey]
 - @ climbed back up on the rail, | and Corin grabbed {s} belt.
 corin> You cannot go back in there!
 - @ said that {e} could, | and that Corin was welcome to come along and complain.
@@ -50,6 +56,12 @@ scribe> Elin?
 wren> I go by Wren now. But that one is nice too.
 - @ wiped {s} eyes on {s} sleeve | and dropped an ink knight with the other hand.
 ^ hush: The Hush has fed on that hole for fourteen years. It just felt it close. The whole grey world comes roaring in at once.
++r @ ran along a road | that was one word wide.
++r The candle flickered, | and @ cupped {s} hand around it.
++r Corin half carried the old man, | and neither one complained.
++r @ could see the ship, | small and bright above them.
++r Wren ran with the music box under her arm.
++r The road behind them was gone | as soon as they stepped off it.
 - @ grabbed the candle, | and Corin grabbed the Scribe, and Wren grabbed the box.
 ~ @ wrote one stair and jumped to it.
 ~ {E} wrote the next while in the air.
@@ -63,7 +75,7 @@ bram> Aldous. You look terrible. I have soup.
 
 = 100 One Hundred [ship]
 > Pip has been keeping count. This is the hundredth chapter. He has made a very small cake.
-- @ blew out the candle, | and Biscuit ate it before the smoke cleared.
+- @ blew out the candle, | and Biscuit ate the cake before the smoke cleared.
 - The Laughing Gull was sailing across the sky, | because there was no sea left to sail on.
 sable> I do not know how it works! Do not ask it! It will notice!
 - Behind them the grey was eating the world, | and it was not in any hurry.
@@ -77,9 +89,15 @@ scribe> The ninth lantern. The Firstlight. It stands in the throne room of the o
 - The old man sat by himself at the back of the ship, | until Wren came and sat next to him with a broken clock.
 wren> Hold this. Not like that. Do you know anything about gears?
 - He said that he did not, | and she said that he had better learn.
-* page: Torn sky comes at them out of the west, howling.
+*1 page: Torn sky comes at them out of the west, howling.
 +a @ stood on the bow with the blade held high | and cut the storm in two.
 ^ page: Captain Finch tries to outrun it. She sings. It helps, for some reason.
++r Captain Finch spun the wheel | and sang louder.
++r @ pulled the torn sail tight | and tied it down.
++r Wren hammered a board over the newest hole.
++r The Gull climbed over a cloud | and slid down the other side.
++r Paper rattled on the deck like hail.
++r The Scribe held on to the mast and, very quietly, | began to help.
 - When the sun came up there was only half of it, | but it was still the sun.
 
 = 101 The Call [sky]
@@ -99,7 +117,13 @@ pip> How are you going to deliver them all? There is no road. There is no time.
 * hound: Grey shapes come bounding up out of the clouds. The Hush does not want anybody getting mail.
 +a @ slid down the sail on the blade | and landed in the middle of the pack.
 +d @ put {s} back against the mast | and kept them off with short hard cuts.
-^ hound: Two of them have gone after the birds.
+^> hound "the hounds": Two of them have gone after the birds.
++r @ ran the length of the deck after them.
++r A hound jumped for a bird, | and @ caught it by the tail.
++r @ swung out on a rope | and landed right in front of them.
++r The white birds climbed higher, | and @ cheered them on.
++r @ leaped over a hatch without slowing down.
++r Feathers drifted past, | but every bird was still flying.
 - @ chased them off the end of the ship and back again, | and not one letter was lost.
 - Then there was nothing to do but sail, | and hope that people still check their mail.
 
@@ -124,6 +148,12 @@ scribe> I grew up in that kitchen. I read to the boys there. Third door. There w
 +a @ fought up the stairs one step at a time | with Bram on the left and Theo on the right.
 +d @ dropped back two steps | and let the black blade bury itself in the rail.
 ^ inkknight: There are too many. They run for the great hall and bar the door.
++r @ ran up the stairs | with ink splashing at {s} heels.
++r @ pushed over a suit of armor | to block the way.
++r Black boots filled the hall | from wall to wall.
++r They ran past a long row | of empty picture frames.
++r Theo held the corner | until everyone was past.
++r Corin counted the knights | and then stopped, because it was not helping.
 - The door shook, | and dust came down like snow.
 - @ looked around at all of them, and the goat, | and there was nobody {e} would rather have been stuck with.
 
@@ -145,7 +175,13 @@ isolde> Well? Do not just stand there with your mouth open. Footwork!
 +d @ ducked | because a frog was coming through at head height.
 +d @ blocked a sword that was meant for Zahra, | and she blocked one that was meant for {m}.
 ! @ jumped on Vorrn's back | as she flew past the tower. => Up! The smallest dragon lands on {s} shoulder, twice as big as before, and burps a spark right onto the blade. :: {E} misses the back but catches the tail, and sees most of the battle upside down. ; strike
-^ hound: From up here @ can see the hounds circling around behind the camels.
+^> hound "the hounds": From up here @ can see the hounds circling around behind the camels.
++r Vorrn swept low over the camels, | and dust flew up.
++r @ leaned to the left, | and the dragon turned.
++r The hounds scattered, | and @ chased the biggest one.
++r The smallest dragon burped a spark at them.
++r @ shouted, | and the hounds looked up too late.
++r Wings out, claws out, | Vorrn dove at the pack.
 - @ shouted a warning from the sky, | and a giant put his apron down on top of all of them.
 - For one hour, | the grey went backward.
 
@@ -162,10 +198,16 @@ pip> It is taking their names! @, light the lamp! Now, now, NOW!
 - The throne room was round and bare, | and in the middle stood a lantern made of plain clear glass.
 - It was empty. | It had always been empty.
 - @ opened the little door | and did not know what to put inside.
-* hush: A hand of grey fog comes in under the door. It has all the time in the world.
+*1 hush: A hand of grey fog comes in under the door. It has all the time in the world.
 +a @ cut off one finger, and then another, | and they grew back.
 +d @ spread {s} coat over Wren | and shouted every name {e} could think of.
 ^ hush: They have to give up the room, one step at a time, and circle back around through the kitchens.
++r @ ran through the pantry | and out the other side.
++r Pots and pans faded away | as the grey rolled over them.
++r @ held Wren's sleeve, | and Wren held her father's.
++r The Scribe knew a back stair, | and they took it.
++r @ could not remember which way was left, | so Pip pointed.
++r One by one | the candles went out behind them.
 ! @ snatched the Homelight | off its hook before the grey could reach it. => Its warm glow fills the pantry. They catch their breath. It is only a minute, but it is a good minute. :: The glass cracks and burns {s} hand, but the flame keeps going. ; heal 30
 - Down in the yard it was almost silent now, | and only one voice was still shouting. It was Corin, saying the names.
 
@@ -192,6 +234,12 @@ wren> Dad. You too.
 +a @ fought with the gold light running down {s} arms, | and every stroke left a word in the air.
 +d @ stood over the two of them | and did not give back one inch of floor.
 ^ hush: Now. It has to be now. Everybody run.
++r @ ran for the throne room | with the golden pages held tight.
++r Every word that @ had written | shone through the cover.
++r Bram held one door, | and Theo held the next.
++r The floor turned to fog, | but @ ran on it anyway.
++r Wren and her father ran side by side.
++r The grey reached for the book, | and @ hugged it closer.
 
 = 106 The Hush [throne]
 - @ stood in front of the empty lantern | with the book in one hand and the blade in the other.
@@ -224,14 +272,20 @@ hush> give it to me. i am so quiet. nothing hurts in here. nothing ever has to h
 - In the yard a frog looked up and said, very clearly, | that this was HIS hat.
 - @ ran down the stairs three at a time | and jumped the last nine.
 ! @ dove through the crowd | and caught Corin as he fell over. => He has been shouting names for so long that he has no voice left. "One thousand," he whispers, "and twelve. I did not miss any." He puts his own sword in {s} hands. :: They both fall over. It is fine. They stay there for a while, laughing. ; heart
-^ hound: There is one hound left, and it is running in circles, terrified. It never asked to be made.
+^> hound "the last hound": There is one hound left, and it is running in circles, terrified. It never asked to be made.
++r The last hound ran under a table | and out again.
++r @ ran in circles too, | until both of them were dizzy.
++r @ slowed down, | and so did the hound, a little.
++r "It is all right," said @, | and its ears went up.
++r The hound hid behind a curtain | with its tail sticking out.
++r @ sat down for a second, | and it came one step closer.
 ~ @ walked toward it with one hand held out.
 ~ {E} did not make any sudden moves.
 ~ {E} let it smell the ink on {s} fingers.
 - {E} gave it a name. It was a good one. | It wagged a tail that it had not had a second ago.
-* inkknight: One ink knight does not know that it is over. @ salutes, and offers it one last proper duel.
+*1 inkknight "the last ink knight": One ink knight does not know that it is over. @ salutes, and offers it one last proper duel.
 +a @ used every single thing that Bram had taught {m}, | in order, just to see his face.
-+d @ turned the blade aside with two fingers of steel | and stepped in close.
++d @ turned the blade aside with the smallest move {e} knew | and stepped in close.
 - When it was over the knight took off its helmet, | and there was a very confused young man inside who wanted his supper.
 bram> Feet apart. Eyes open. Good words. Well, now. I do not believe I have anything left to teach you.
 - @ hugged him so hard | that his wooden leg squeaked.
@@ -244,10 +298,16 @@ bram> Feet apart. Eyes open. Good words. Well, now. I do not believe I have anyt
 - Down by the river there was hammering. | Wren and her father were building a boat, and arguing about knots.
 corin> Turnip! Same time tonight? I have a new move! It is terrible!
 - @ yelled back that {e} would be there, | and that the goat would be keeping score.
-^ wolf: An old grey wolf is waiting where the woods begin. It remembers {m}. It wants to race to the top.
+^> wolf "the old wolf": An old grey wolf is waiting where the woods begin. It remembers {m}. It wants to race to the top.
++r The old wolf looked back | to see if @ was coming.
++r @ took a shortcut | through the blacksmith's yard.
++r People leaned out of their windows to cheer.
++r They jumped the same fence | at the same time.
++r The wolf's tongue flapped like a flag.
++r @ was laughing too hard to run straight.
 - @ won by a nose, | or possibly lost by one. They will never agree on it.
 ! @ caught the falling pie | as Bram's window opened. => Blueberry. There is a gold coin baked into the bottom, "for old times." :: Blueberry. It is delicious off of the grass, too. ; coins 100
-* duelist: Corin did not wait until tonight. He drops out of a tree with a wooden sword and a huge grin.
+*1 duelist "Corin": Corin did not wait until tonight. He drops out of a tree with a wooden sword and a huge grin.
 +a @ tried out his own terrible new move on him, | and it worked.
 - At the top of the hill the old lantern burned, | steady and gold, and @ sat down underneath it.
 - {E} took out the quill and a sheet of paper | and thought for a while about how to begin.

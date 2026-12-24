@@ -405,6 +405,10 @@ what the hero does.
   A test checks all 108.
 - **Story format**: plain text, one scene per line. The marks are listed in
   `parseStory`. `|` marks in the story files are ignored.
+  `*` is a fight with a group, `*1` with a single foe, `**` with a boss. `^` is a
+  chase, `^>` a chase where the hero does the chasing. `+a`, `+d` and `+r` are
+  their attack, dodge and running lines. When those run out, whole sentences
+  come from `games/typing/lines.js`.
 - **Pictures** are optional. Add `place-`, `foe-`, `who-` or `hero-` files as
   `.webp` in `games/typing/img/`, then list their names in `img/list.js`.
 - **Living scenes** (`games/typing/scene.js`): leaves, clouds, smoke, fireflies,
