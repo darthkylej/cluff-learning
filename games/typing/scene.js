@@ -10,10 +10,10 @@ const PLACES = {
   wood: ['beam', 'leaf 12', 'mote 26', 'firefly 12', 'butterfly 2', 'bird'],
   heartwood: ['glow .68 .42 .3 255,190,70', 'glow .3 .47 .1 255,200,90', 'spark 44', 'firefly 14', 'leaf 5 gold'],
   bridge: ['cloud 3', 'glint .24 .62 .66 .76 34', 'glint .19 .46 .3 .53 8', 'butterfly 3', 'bird', 'leaf 6', 'mote 14'],
-  river: ['cloud 3', 'glint 0 .55 1 .95 46', 'butterfly 2', 'bird', 'mote 10'], marsh: ['fog 5', 'firefly 26', 'bubble 8', 'dragonfly 2'],
-  foothills: ['cloud 4', 'bird', 'seed 16', 'butterfly 2'], mine: ['dust 24', 'lamp .3 .3 .08', 'lamp .7 .28 .08', 'bat', 'drip 3'],
-  crystal: ['twinkle 40 170,215,255', 'mote 20', 'drip 3', 'glow .5 .5 .3 90,150,255'], forge: ['ember 44', 'glow .5 .85 .4 255,90,30', 'dust 10', 'shimmer'],
-  road: ['cloud 4', 'bird', 'butterfly 3', 'leaf 5', 'seed 8'], city: ['cloud 3', 'bird', 'petal 7', 'mote 10'],
+  river: ['cloud 3', 'glint .27 .54 .38 .75 30', 'glint .4 .56 .78 .74 22', 'butterfly 2', 'bird', 'leaf 4', 'mote 10'], marsh: ['fog 5', 'glint .3 .56 .72 .73 12', 'glow .13 .3 .14 255,190,90', 'firefly 26', 'bubble 5', 'dragonfly 2', 'leaf 3'],
+  foothills: ['cloud 4', 'glow .055 .295 .12 255,215,140', 'bird', 'seed 16', 'leaf 4', 'butterfly 2'], mine: ['fog 2', 'lamp .224 .215 .05', 'lamp .272 .38 .03', 'lamp .385 .405 .02', 'lamp .515 .27 .03', 'lamp .755 .18 .045', 'lamp .72 .285 .02', 'lamp .793 .24 .025', 'lamp .894 .21 .02', 'lamp .949 .19 .02', 'lamp .83 .425 .035', 'lamp .652 .52 .025', 'lamp .6 .39 .04', 'dust 22', 'bat', 'drip 2'],
+  crystal: ['glow .36 .42 .3 90,170,255', 'glow .92 .42 .14 90,220,255', 'glow .604 .43 .06 110,230,255', 'twinkle 40 170,215,255', 'glint .3 .67 .9 .74 18', 'mote 16', 'drip 3'], forge: ['glow .33 .5 .34 255,100,30', 'lamp .29 .58 .14', 'lamp .39 .6 .1', 'ember 44', 'dust 10', 'shimmer'],
+  road: ['cloud 4', 'glow .128 .176 .12 255,225,150', 'bird', 'butterfly 3', 'leaf 6', 'seed 8'], city: ['cloud 3', 'bird', 'petal 7', 'mote 10'],
   academy: ['dust 24', 'beam', 'lamp .2 .3 .06', 'lamp .8 .3 .06'], arena: ['cloud 3', 'petal 16', 'dust 14', 'bird'],
   rooftops: ['star 50', 'shoot', 'bat', 'lamp .7 .35 .04', 'cloud 2 dim'], clockmarket: ['mote 26', 'lamp .25 .3 .07', 'lamp .6 .25 .07', 'lamp .85 .35 .06', 'dust 10'],
   tower: ['cloud 6 low', 'bird', 'mote 10'], ship: ['cloud 4', 'gull', 'glint 0 .5 1 .72 40', 'spray'], island: ['cloud 3', 'gull', 'glint 0 .5 1 .7 34', 'petal 6'],
@@ -99,3 +99,7 @@ export function startScene(back, front, key, { pos = [.5, .88], ratio = 1500 / 8
   return { stop() { stopped = true; cancelAnimationFrame(raf); cb.clearRect(0, 0, back.width, back.height); cf?.clearRect(0, 0, front.width, front.height); }, burst };
 }
 export const SCENES = Object.keys(PLACES);
+
+// How far down each picture the view sits, 0 to 1. Lower shows more sky.
+const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64 };
+export const viewOf = key => VIEW[key] ?? .88;
