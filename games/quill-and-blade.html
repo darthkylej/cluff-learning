@@ -63,7 +63,7 @@ import * as C from './typing/core.js';
 import { drawPlace, heroSVG, foeSVG, picture, WHO, SKIN, HAIR, CLOAK } from './typing/art.js';
 import { WORDS } from './typing/words.js';
 import { createMusic, moodOf, hushFor } from './typing/music.js';
-import { startScene } from './typing/scene.js';
+import { startScene, viewOf } from './typing/scene.js';
 import { makeSfx } from './typing/sfx.js';
 import { createVoices } from './typing/voices.js';
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -142,7 +142,7 @@ $('mute').onclick=()=>{ Q.sound=!Q.sound; $('mute').textContent=Q.sound?'🔊':'
 /* ── The stage ────────────────────────────────────────────── */
 let view=null, pan=4, panTo=4, stepAt=0;
 const birds=(k,p)=>k==='thunder'?S.thunder():k==='gull'?S.gull(p):k==='bird'?S.chirp(p):0;
-function place(key){ where=key; $('bg').dataset.k=key; const p=picture('place-'+key); $('bgpic').hidden=!p; if(p) $('bgpic').src=p; else drawPlace($('bg'),key); view?.stop(); view=startScene($('fx'),$('fx2'),key,{onBird:birds}); pan=panTo=4; }
+function place(key){ where=key; $('bg').dataset.k=key; const p=picture('place-'+key); $('bgpic').hidden=!p; $('bgpic').style.objectPosition=`50% ${viewOf(key)*100}%`; if(p) $('bgpic').src=p; else drawPlace($('bg'),key); view?.stop(); view=startScene($('fx'),$('fx2'),key,{onBird:birds,pos:[.5,viewOf(key)]}); pan=panTo=4; }
 const stopFx=()=>{ view?.stop(); view=null; };
 /* The camera drifts a little on its own, follows the hero while a story
    line is being typed, and comes back during a pause. */
