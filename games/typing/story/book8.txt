@@ -30,10 +30,16 @@ pip> Write! Anything! We are only here as long as somebody says so!
 2 Write her a cat => It is orange and extremely rude. She is delighted. It brings @ a present, and for once it is not a mouse. ; charm
 wren> There are so many. Did he do all of this?
 pip> He crossed out one page. The Hush did the rest. That is the trouble with a hole. It does not stay the size you made it.
-* forgotten: A knight rides down the street with no face in his helmet. He guards this place. He does not know from what.
+*1 forgotten: A knight rides down the street with no face in his helmet. He guards this place. He does not know from what.
 +d @ caught the lance under one arm | and was carried half the length of the street.
 +a @ knocked on the empty helmet | and asked if anybody was home.
 ^ papersoldier: The scratching of the pen has given them away.
++r @ ran past doors that had no handles.
++r Paper boots rustled on the road behind {m}.
++r A pencil woman pointed the way, | and @ nodded thanks.
++r The soldiers turned sideways | and slipped between the fence posts.
++r @ wrote a quick wall across the street, | and it held for a moment.
++r Corin ran backward | so that he could keep an eye on them.
 - The pencil people closed their doors behind @ | and held them shut with all their pale strength.
 - The man with the hat stood in the road, | and he did not step aside.
 
@@ -50,7 +56,7 @@ bram> It is from my boy. He was a soldier. He always said he would write. I thou
 ~ {E} stepped on the thickest ones.
 ~ {E} did not read the ones with {s} own name.
 ! @ grabbed the last letter | before it blew off the edge. => It says "To Whoever Comes Next." It is from the lantern keeper before {m}. Inside is a pressed flower and some very good advice. :: It gets away. {E} wonders about it for the rest of {s} life. ; strike
-* page: The hill does not like being read. It gets up.
+*1 page: The hill does not like being read. It gets up.
 +a @ cut a path through the flying paper | with short quick strokes.
 +d @ threw {f} over Bram | as the envelopes came down like hail.
 - When the wind died down, | Bram tucked the letter inside his coat, on the left side.
@@ -71,6 +77,12 @@ shadow> They only like you because you have it. Who were you before? You were no
 ~ {E} did not stop to look at it.
 ~ {E} jumped for the dirt and made it.
 ^ blot: The lake climbs out of its bed and comes after them.
++r Cold grey water slapped at {s} heels.
++r @ ran up the bank, | and the lake came up after {m}.
++r The reflection ran below the surface, smiling.
++r @ did not look down, | no matter what it said.
++r Bram carried the goat, | and the goat allowed it.
++r A wave rose up behind them | with no sound at all.
 - @ ran until there was a stitch in {s} side, | and then {e} ran some more.
 * forgotten: Two more empty knights are waiting where the road bends. They used to be brothers.
 +a @ shouted that they looked alike, | and both helmets turned.
@@ -98,6 +110,12 @@ wren> I can pick any lock. There is no lock. That is cheating.
 1 Look inside => Somebody's lunch money, from a hundred years ago, and a note that says "back soon." ; coins 55
 2 Close it politely => The desk creaks. It has been a long time since anyone was polite. A hidden panel pops out, holding a bottle. ; potion
 ^ papersoldier: The whole staff has been alerted.
++r @ ran between the tall shelves.
++r Somebody said "Shhh!" | and a hundred paper feet ran faster.
++r @ pulled a row of books down behind {m}.
++r @ turned at the end of the aisle | and found another aisle.
++r Paper airplanes zipped past {s} ears.
++r Wren rolled a cart into their path, | and they folded.
 - @ pulled a ladder down behind them | and landed in the history section, on Bram.
 
 = 90 The Index of Everyone [library]
@@ -115,7 +133,7 @@ wren> That is my birthday. That is the day the innkeeper always gave me a cake. 
 - @ sat down on the floor too, | and so did everybody else, even the goat.
 wren> I have been looking for my family since I could walk. And he was right there. He was in all of our stories the whole time.
 ! @ caught the card | as a cold wind tried to take it. => {E} puts it in Wren's hand and closes her fingers over it. She takes the lucky wrench off her neck and hangs it around {s}. :: It flies up into the dark. Wren goes after it like a cat, and nobody has ever seen anyone climb so fast. ; heart
-* blot: The hole in the card gets bigger. It is not a hole in the card anymore.
+*1 blot: The hole in the card gets bigger. It is not a hole in the card anymore.
 +a @ stood on the ladder with one foot | and cut the darkness off at the root.
 +d @ slid the whole drawer cabinet over | and it rang like a gong as the thing hit it.
 - When it was quiet, Wren stood up | and wiped her nose on her glove.
@@ -132,6 +150,12 @@ corin> Why would you chain up a book?
 1 Write it a happy ending => It reads itself twice, wags its ribbon, and follows @ from then on. It fetches. ; charm
 2 Write it a good beginning => It shivers with excitement. A bookmark slides out of it, made of solid gold. ; coins 60
 ^ page: The big ones have broken their chains.
++r A dictionary snapped at {s} ankles.
++r Broken chains clanked along behind them.
++r @ threw a sandwich, | and two big books fought over it.
++r An atlas flapped overhead like a vulture.
++r @ jumped over a cookbook | that was only sleeping.
++r Covers clapped open and shut | like hungry jaws.
 - @ ran down the aisle | with an encyclopedia snapping at {s} heels.
 ~ @ jumped onto a rolling cart.
 ~ {E} balanced it around the first corner.
@@ -142,8 +166,17 @@ corin> Why would you chain up a book?
 > At the bottom of the stairs stands a knight in blue armor. There is a loaf of bread painted on his shield.
 - Bram stopped so suddenly | that Wren walked into his back.
 bram> I painted that. I painted that shield. For my boy, when he joined the guard.
-* forgotten: The knight does not know him. He raises his sword, and @ steps in between.
+*1 forgotten "the blue knight": The knight does not know him. He raises his sword, and @ steps in between.
++a @ called out Bram's name, | and the helmet turned a little.
++a @ tapped the painted loaf of bread | with the flat of the blade.
++a @ told him about the cinnamon rolls, | and his sword began to shake.
++a @ lowered the blade an inch | and said that nobody was angry.
++a @ asked him, very gently, | to think about the smell of bread.
 +d @ blocked every blow | and would not strike back, not this one.
++d @ caught the sword on {s} own | and gently pushed it away.
++d @ stepped back, and stepped back again, | and kept on talking.
++d The blue knight swung, | and Bram called out to him.
++d @ held {s} ground | and waited for him to hear them.
 - @ gave Bram the quill, | and the old man wrote one short word with a shaking hand.
 - The empty helmet filled up with light, | and somebody inside it said, "Dad?"
 
@@ -166,6 +199,12 @@ theo> The Scribe is at the bottom. He never comes up. He just writes the same li
 +d @ bent like a reed | as the paper spears went over.
 ! @ kicked over the lamp | at just the right moment. => Paper soldiers do not like lamps. In the ashes is an officer's coat, quilted and tough. :: They do not like lamps, but @ liked those eyebrows. ; shield
 ^ papersoldier: What is left of the army folds itself into one enormous wheel and rolls.
++r The paper wheel rolled over a shelf | and flattened it.
++r @ ran down the passage, | and the wheel filled it from side to side.
++r Theo ran beside his father, | and both of them were laughing.
++r @ saw a crack in the wall | and pointed to it.
++r Loose corners slapped the ground, | faster and faster.
++r Bram's wooden leg thumped along in time.
 - They squeezed through a crack in the wall, | and the paper wheel jammed behind them.
 - On the other side it was very dark, | and there was the sound of one pen, scratching.
 
@@ -184,7 +223,7 @@ scribe> Who is that? Tell her to go. There is something about her that hurts my 
 - @ wanted to yell at him, | and wanted to hug him, and did not know which.
 ! @ slammed {s} hand down on the paper | before he could cross out the line. => For one second his eyes are clear. "Elin," he says. Then it is gone. But the ink on that page stays, and @ feels it glow through {s} coat. :: The pen goes right through the paper and across {s} knuckles. The line is gone. But his hand was shaking. ; heart
 scribe> Leave me the book, and go home. Or stay, and be forgotten. I am sorry. I am always sorry.
-* blot: Fourteen years of crossed out lines lift themselves off the floor.
+*1 blot: Fourteen years of crossed out lines lift themselves off the floor.
 +d @ backed into the hall | while the black strokes slashed at the walls.
 +a @ cut through line after line after line, | and each one whispered as it fell.
 - The door swung shut, | and the pen began to scratch again.
@@ -201,6 +240,12 @@ wren> He looked right through me. I would rather he was dead. No, I would not. I
 1 Tell her what you wrote on the first day => "A girl in brass goggles fixed the knots in two minutes." Wren snorts. "It was ONE minute." She fixes {s} boots while she is at it, and now they practically fly. ; strike
 2 Give her the last cinnamon roll => It is eleven weeks old. They split it. It is still, somehow, good. ; heal 30
 ^ page: The library has decided that they have been loud for long enough.
++r @ jumped from one open drawer to another.
++r A whirl of paper came around the corner, | hissing for quiet.
++r @ climbed, | and blank cards rained down.
++r "We are in a library!" whispered Pip. | "Run quietly!"
++r Wren slid down a ladder, | and @ slid down after her.
++r Drawers flew open in front of them, | one after another.
 ~ @ ran along the top of the drawers.
 ~ {E} jumped from T to U to V.
 ~ {E} caught the edge of W with one hand.
@@ -225,7 +270,7 @@ shadow> First question. What if Wren is wrong about you? What if you are only br
 ~ {E} took one step and so did it.
 ~ {E} stopped and it stopped a moment late.
 ! @ moved first | in that one late moment. => There! It is only a copy. It can never go first. :: Almost. But now {e} has seen it. ; strike
-* shadow: It smiles with {s} mouth, and it comes at {m} fast.
+*1 shadow: It smiles with {s} mouth, and it comes at {m} fast.
 +d @ blocked {s} own favorite move | and hoped {e} did not look that silly doing it.
 +a @ did something {e} had never done before, | so the shadow could not know it.
 - It fell back, | and pieces of the dark came off it like old paint.

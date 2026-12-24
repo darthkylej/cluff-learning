@@ -31,8 +31,14 @@ wren> The good news is that it is beautiful.
 - Corin was last, | and the bridge began to sing.
 ! @ threw the rope to him | as the ice came apart. => He catches it, swings, and hits the cliff boots first. When he gets to the top he does not let go of @ for a while. He gives {m} his best gloves. :: He catches it on the second throw, by one hand. "I was never worried," he says, shaking. ; shield
 ^ snowwolf: The howling starts again, but these wolves are grey right through, and they do not want sausages.
++r @ ran through snow up to {s} knees.
++r The grey pack spread out | on both sides of the trail.
++r @ slid down a bank of snow on {s} back.
++r A howl came from the left, | so @ went right.
++r Corin threw a snowball | and hit the leader on the ear.
++r @ pulled Biscuit along, | and then Biscuit pulled @.
 - @ rolled a boulder across the path | and heard the pack go around.
-* wraith: Something steps out of the falling snow. It has a crown of icicles and no face.
+*1 wraith: Something steps out of the falling snow. It has a crown of icicles and no face.
 +d @ dropped below the freezing breath | and felt it turn {s} hat to ice.
 +a @ warmed the blade with {s} own breath | and struck at the crown.
 - They walked until the stars came out, | because stopping was worse.
@@ -70,7 +76,7 @@ bram> Giants. Nobody breathe loudly.
 - A pie sat cooling on the window ledge, | and Biscuit was already in it.
 giant> THERE IS A GOAT IN MY PIE.
 ! @ jumped off the table | and slid down the tablecloth. => It works just like a rope. A thimble falls beside {m}, big enough to wear on one arm. :: It works, but the whole table comes with {m}. ; shield
-* giant: The frost giant is not a bad person. But it was a very good pie.
+*1 giant: The frost giant is not a bad person. But it was a very good pie.
 +a @ whacked the giant toe | with everything {e} had.
 +d @ dodged the rolling pin | as it flattened a chair.
 - @ shouted that {e} knew a real baker, | and the giant stopped with one foot in the air.
@@ -85,21 +91,27 @@ corin> That is against the rules. I am almost sure there are rules.
 - @ made a pile of snowballs | and explained the plan with a stick.
 ! @ popped up, threw, and dropped down | in one smooth move. => Bonk! A helmet rolls down the wall. It is lined with fur and it fits. :: {E} drops down exactly one snowball too late. ; shield
 ^ giant: Young giants! Four of them! They are only nine feet tall and they think this is the best day ever.
++r @ ducked as a snowball | as big as a barrel flew over.
++r @ hid behind a drift, | and a giant hand lifted the drift away.
++r The young giants laughed, | and snow slid off the cliffs.
++r @ dove into a tunnel in the snow | and popped up somewhere else.
++r Corin got hit, got up, | and demanded a rematch.
++r @ threw one over {s} shoulder | and heard a loud "Hey!"
 - @ skidded behind a drift | with snow down the back of {s} neck.
 - Wren built a catapult | from two skis and Bram's suspenders.
 - Bram held up his trousers with one hand | and pulled the lever with the other.
 - A snowball the size of a cow | sailed over the wall in perfect silence.
 > There is a pause. There is a very large splat. Then there is giggling, so deep that it makes icicles fall.
-* giant: The oldest one wants a real fight, one on one, as a matter of honor.
+*1 giant "the young giant": The oldest one wants a real fight, one on one, as a matter of honor.
 +a @ ran between his legs | and tied his boot laces together.
 +d @ rolled left | as a snowball like a boulder shook the ground.
 - The young giant fell down, laughing, | and declared that @ was the winner.
-- They all drank hot cider together, | and @ had to use a rowboat for a cup.
+- They all drank hot cider together, | and the smallest cup was as big as a bathtub.
 
 = 78 What Corin Heard [ice]
 - Two days below the summit | they camped in a cave of blue ice.
 - @ took the first watch, | wrapped in every blanket they owned.
-- Halfway through the night Corin sat down beside {m} | and held out half of a biscuit.
+- Halfway through the night Corin sat down beside {m} | and held out half of a sandwich.
 corin> When we get there. If it goes badly. I want you to have my horse.
 - @ said that {e} did not want a horse, | {e} wanted Corin.
 corin> I used to practice alone at night because I thought if I was good enough, someone would come in and watch. And then someone did. With a goat.
@@ -114,8 +126,14 @@ corin> I used to practice alone at night because I thought if I was good enough,
 +d @ pulled Corin's head down | as the ice above them exploded.
 - Back to back they turned in a slow circle, | and nothing got past them.
 ^ wraith: The whole cave is waking up. Bram is still asleep. He is dragged out by his good leg.
++r @ ran for the mouth of the cave | with ice falling all around.
++r A white hand came out of the wall, | and @ ducked under it.
++r Corin pulled Bram, | and Wren pulled the goat.
++r Long cracks raced @ across the floor.
++r Bram snored right through it.
++r Cold blue shapes poured out of the walls.
 - @ dove into the snow outside | and listened to the cave fall in.
-- "Half a biscuit," said Corin, breathing hard. | "I dropped the other half in there."
+- "Half a sandwich," said Corin, breathing hard. | "I dropped the other half in there."
 
 = 79 The Frozen Falls [ice]
 - A waterfall had frozen in the middle of a leap, | four hundred feet from top to bottom.
@@ -129,7 +147,7 @@ wren> Spikes for your boots. Hooks for your hands. If you fall, think of somethi
 - On the flat ice at the top | @ lay on {s} stomach and hugged the ground.
 - Through the ice {e} saw fish, | stopped in the middle of a turn.
 ! @ whacked the ice | and jumped back from the crack. => A plume of warm water shoots up. There are hot springs under here! They all have the first bath in a month. :: The plume of warm water gets @ right in the face. It is still quite nice. ; heal 25
-* giant: The lookout at the top is a full grown frost giant with a club made from a pine tree. He has not heard about the cinnamon.
+*1 giant "the lookout": The lookout at the top is a full grown frost giant with a club made from a pine tree. He has not heard about the cinnamon.
 +a @ chopped the ice around his feet | until it tipped.
 +d @ jumped off the edge, swung on the rope, | and landed behind him.
 - The giant floated away down the river | on his own piece of ice, looking puzzled.
@@ -154,6 +172,12 @@ vorrn> PUT IT DOWN, LITTLE THIEF.
 2 People are cold down there => The eye narrows. "YES," she says. Just that. A scale as big as a dinner plate drops at {s} feet. ; shield
 vorrn> RUN NOW. I WILL COUNT TO TEN. I AM NOT GOOD AT COUNTING.
 ^ vorrn: "ONE. NINE."
++r "Six," said the dragon. | "Two."
++r @ ran between the icicles, | and they rang like glasses.
++r White light grew behind {m}, | and @ knew what was coming.
++r @ slid across the smooth floor on {s} stomach.
++r The dragon did not hurry, | and that was worse.
++r @ could feel her breath | on the back of {s} neck.
 - @ dove under a shelf of rock | as white fire roared over the top.
 - When {e} looked at {s} empty hands, | they were shaking, and so was the mountain.
 
@@ -172,7 +196,7 @@ vorrn> THE LIGHT IS ALL THAT KEEPS THEM FROM GOING OUT. IF YOU TAKE IT, THEY DIE
 - @ did see, | and it was the worst thing {e} had seen yet.
 - {E} opened the Evercopy | and tried to write the word, but the ink ran off the page.
 ! @ caught the egg | as the ledge gave way. => It rolls into {s} arms, and Vorrn makes a sound like a sob. She breathes on {m}, very gently, and the cold goes out of {s} bones. :: {E} catches it with {s} stomach. "Oof," says @. The dragon stops breathing until {e} gives a thumbs up. ; heart
-* blot: The grey in the stones has felt {s} hand. It climbs out of the nest, big and cold and furious.
+*1 blot: The grey in the stones has felt {s} hand. It climbs out of the nest, big and cold and furious.
 +d @ curled {s} whole body around the egg | and let the darkness break on {s} back.
 +a @ called the blade, | and it flew to {s} hand from the snow.
 - It would not die, | and it would not leave the nest.
@@ -189,7 +213,7 @@ corin> It is a dragon, @!
 +a @ jumped from the giant's hand | and landed between her horns.
 +a @ told her the color of the smallest egg | and struck at the grey.
 +a @ swung from her tail | and sliced through the shadow on her back.
-+d @ hid behind the dragon scale | as white fire broke over it like a wave.
++d @ hid behind a spike of ice | as white fire broke over it like a wave.
 +d @ leaped from rock to rock | while the mountain fell down behind {m}.
 +d @ grabbed Corin's arm in midair | and swung them both around the spike of ice.
 - @ held on to one white horn | and shouted into her ear, over and over, the only word that mattered.
@@ -211,9 +235,15 @@ bram> That is two hats! That is TWO!
 2 Scales => She combs a pawful of loose scales out of her tail. Wren has them sewn into a coat by lunch. ; shield
 vorrn> THE LIGHT IS CALLED THE SPRINGLIGHT. IT WAS NEVER MINE. TAKE IT UP TO THE PEAK, WHERE IT CAN SEE EVERYONE.
 ^ snowwolf: The grey wolves make one last run at the cave. The dragon babies think they are toys.
++r @ scooped up a baby dragon and ran.
++r The second baby sneezed, | and one wolf left in a hurry.
++r A wolf lunged, | and the first baby bit its tail.
++r @ ran around the nest, | and so did everyone else.
++r Vorrn opened one eye | and let the children play.
++r @ passed the smallest dragon to Corin, | who passed it right back.
 - The smallest dragon rode on {s} shoulder, | right next to Pip.
 pip> It is staring at me. Tell it I am not a snack. TELL it.
-* wraith: The last wraith is waiting on the path to the peak.
+*1 wraith "the last wraith": The last wraith is waiting on the path to the peak.
 +a @ let the smallest dragon sneeze first | and swung right behind it.
 - @ lifted the green light onto its old stone post, | and the wind turned warm.
 
@@ -223,7 +253,7 @@ pip> It is staring at me. Tell it I am not a snack. TELL it.
 - Far below, thirty chimneys sent up real smoke, | and somebody was playing a terrible new trumpet.
 - The giant tied an apron on a pine tree | and waved it like a flag.
 - @ counted the lights on {s} fingers. | Mill, reed, ember, mirror, tide, sun, and spring.
-pip> Seven. Two left. One in the Silent Library, and one in the Scribe's own house. Those are the same place, more or less. It is past the edge of the map.
+pip> Seven. Two left. The eighth is in the Silent Library, where the Scribe lives. Nobody ever told me where to find the ninth. The library is past the edge of the map.
 wren> Then that is where we are going.
 - @ looked at her, | and she had already packed.
 vorrn> NO ROAD GOES THERE. HE ERASED THEM. YOU WILL HAVE TO FLY.
@@ -236,4 +266,10 @@ vorrn> NO ROAD GOES THERE. HE ERASED THEM. YOU WILL HAVE TO FLY.
 +d @ lay flat along the white neck | as a thousand pages screamed past.
 +a @ spun the blade in a circle | and shredded the first wave.
 ^ page: Vorrn tucks in her wings and dives straight through the middle of it.
++r Vorrn folded her wings | and dropped like a stone.
++r @ lay flat and held on | with both arms and both legs.
++r Paper hissed past on every side.
++r The dragon rolled, | and for a moment the sky was below them.
++r Biscuit bit a page | as it went by.
++r @ pointed to a gap, | and Vorrn shot through it.
 - Then there was no more color, | and no more sound at all.

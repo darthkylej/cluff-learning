@@ -12,7 +12,7 @@
 - @ ran up the stairs | and found the quill lying on an open book.
 - When {e} picked it up, | the quill stretched into a shining sword.
 > A line of silver words appears in the book. "What is written true is done." Then the grey thing reaches the top step.
-* inkling: It looks like a puddle that learned to stand up. It has no face, and it wants the book.
+*1 inkling: It looks like a puddle that learned to stand up. It has no face, and it wants the book.
 +a @ held the sword with both hands | and swung as hard as {e} could.
 +d @ hopped backward | as the inkling splashed at {s} boots.
 - @ stood in the dark with the book in {s} arms | and wondered what had just happened.
@@ -32,6 +32,12 @@ pip> That grey stuff is the Hush. It eats words. First signs, then songs, then n
 2 Why is there a hedgehog in my hood? => "It was warm, and I was tired," says Pip. "Also, I am very important." He pays rent in advance, one shiny button at a time. ; coins 20
 - @ packed bread, a rope, and a warm coat | and hid the book under {s} shirt.
 ^ inkling: Three inklings ooze out of the well and see the book. Pip suggests running.
++r @ ran past the well | and over the garden wall.
++r @ ducked under a line of wet laundry.
++r A wheelbarrow stood in the way, | so @ jumped it.
++r @ cut through the empty market | and out the other side.
++r "Left!" squeaked Pip. | "No, your other left!"
++r @ leaped over a sleeping cat | that did not even wake up.
 - @ crossed the last field | and stepped under the trees of the Whispering Wood.
 
 = 3 The Whispering Wood [wood]
@@ -46,7 +52,7 @@ pip> Do not answer them. My cousin answered a birch once. He was there for nine 
 - @ stepped onto the far bank | and finally let out {s} breath.
 ! @ snatched a branch | as the bank crumbled away. => {E} swung to safety and landed beside a patch of healing moss. :: {E} slid into the mud up to {s} knees. Pip thought it was hilarious. ; potion
 - @ heard a low growl | somewhere behind the ferns.
-* wolf: A lean grey wolf steps onto the path. The Hush has made it forget that it was ever afraid of people.
+*1 wolf: A lean grey wolf steps onto the path. The Hush has made it forget that it was ever afraid of people.
 +d @ kept the sword between them | and backed against a tree.
 - The wolf shook its head as if waking up, | then trotted off into the dark.
 - @ built a small fire | and listened to the trees until {e} fell asleep.
@@ -76,13 +82,13 @@ bram> Biscuit! That map was older than I am!
 - @ grabbed the last scrap | before the goat could swallow it.
 > The scrap shows a tree shaped like an open hand, and a tiny drawing of a heart.
 - @ looked at the goat, | and the goat looked at the silver book.
-! @ hugged the book to {s} chest | and spun away from the goat. => Biscuit gets a mouthful of air. She seems to respect that. :: Biscuit eats the blank last page. Pip faints. ; coins 15
+! @ hugged the book to {s} chest | and spun away from the goat. => Biscuit gets a mouthful of air. She seems to respect that. She spits out an old coin purse as a peace offering. :: Biscuit eats the blank last page. Pip faints. ; coins 15
 - Biscuit followed them out the gate | as if it had been her idea.
 ? Which way should they go?
 1 Follow the goat => Biscuit leads them straight to a patch of sweet clover. Under it is an old soldier's lunch box, with a full flask inside. ; potion
 2 Follow the crows => The crows lead them to a scarecrow wearing a very sturdy vest. Nobody else is using it. ; shield
 - @ marked the trail with chalk | so they could find the way home.
-* wolf: A bigger wolf blocks the road. Biscuit lowers her horns, but @ gets there first.
+*1 wolf: A bigger wolf blocks the road. Biscuit lowers her horns, but @ gets there first.
 - They camped under the tree | that was shaped like an open hand.
 - @ tied the goat to a root, | and by morning she had eaten the rope.
 
@@ -102,6 +108,12 @@ pip> The Heartwood is below. So are other things. I will be brave from inside th
 - @ reached the far side | without waking a single one.
 - Then Biscuit sneezed | so loudly that dust fell from the roof.
 ^ inkling: Every inkling in the room wakes up at once.
++r @ ran for the door | with a hundred inklings close behind.
++r @ jumped over a root as thick as a barrel.
++r Bram hopped on his good leg | faster than most people run.
++r Biscuit was in front, | because Biscuit had a head start.
++r @ ducked under a hanging root | and kept going.
++r Little inky feet pattered behind them like rain.
 - @ slammed the root door shut | and leaned on it with all {s} weight.
 - On this side of the door, | the golden light was even brighter.
 
@@ -132,9 +144,15 @@ bram> I know that man. Aldous Fenn. He was the royal scribe, the best there ever
 > The road thieves have set fire to the dry ferns to flush them out.
 - @ soaked {s} scarf in the stream | and tied it over {s} nose.
 ^ thief: The fire is behind, the thieves are close, and the only way is through the valley.
-! @ kicked the beaver dam | and jumped out of the way. => The dam bursts. A wall of water puts out the fire and washes the thieves around the bend, along with a purse. :: The dam holds until the third kick, and by then everyone's eyebrows are a bit shorter. ; coins 25
++r @ ran through the smoke | with the wet scarf over {s} nose.
++r Sparks rained down, | and @ brushed them off {s} sleeve.
++r @ jumped over a burning branch.
++r Bram pointed at a gap in the flames, | and @ ran for it.
++r The thieves were coughing too hard to run straight.
++r @ followed the goat, | because the goat seemed to know the way.
+! @ found the old beaver dam | and kicked it as hard as {e} could. => The dam bursts. A wall of water puts out the fire and washes the thieves around the bend, along with a purse. :: The dam holds until the third kick, and by then everyone's eyebrows are a bit shorter. ; coins 25
 - Biscuit trotted out of the smoke | with a thief's hat in her mouth.
-* thief: One very wet, very hatless thief climbs out of the creek. He is not happy.
+*1 thief: One very wet, very hatless thief climbs out of the creek. He is not happy.
 +d @ slipped on the wet stones | but blocked the swing just in time.
 - @ gave the thief a dry blanket | and told him to go home.
 bram> That was well done. Any fool can win a fight. It takes a bit more to end one.
@@ -167,7 +185,7 @@ mosstooth> I like turnips!
 ** mosstooth: The troll picks up his oar and swings it in a circle. The whole bridge hums.
 +a @ ran along the railing | and smacked the troll on his mossy nose.
 +a @ slid between his feet | and tickled him behind the knees.
-+a @ jumped onto his back | and pulled his hat down over his eyes.
++a @ jumped onto his back | and pulled the moss down over his eyes.
 +d @ dropped flat on the boards | as the great oar whistled overhead.
 +d @ hopped over the oar | like a child with a jump rope.
 +d @ grabbed the railing | while the whole bridge rocked from side to side.
@@ -188,7 +206,7 @@ pip> They are still in there. The words are only sleeping. Get that spark to the
 - A little girl sat on the steps | holding a doll with no face.
 - @ wrote the word friend in the book | and gave the page to the girl.
 > The doll's stitched smile comes back. So does the girl's.
-* inkling: The mist bunches up and stands. The Hush knows what is in the jar.
+*1 inkling: The mist bunches up and stands. The Hush knows what is in the jar.
 +a @ shouted {s} own name | and cut the grey thing in half.
 - The mill stood at the top of the hill, | black against the red sky.
 - @ took one long look at the village | and started to climb.
@@ -197,13 +215,19 @@ pip> They are still in there. The words are only sleeping. Get that spark to the
 > A hundred and twelve steps to the lantern. The sun is touching the hills.
 - @ counted the steps out loud | so {e} would not think about the shadows.
 ^ inkling: At step forty, the stairs behind {m} fill with grey, rising like water in a bucket.
-~ @ crossed the broken beam with {s} arms out.
++r @ took the stairs two at a time.
++r The grey swallowed step after step behind {m}.
++r @ slipped, caught the rail, | and kept climbing.
++r Around and around went the stairs, | and up and up went @.
++r The jar bumped against {s} chest, | warm and bright.
++r @ counted out loud. | Fifty, fifty one, fifty two.
+~ The stairs had crumbled so {e} crossed on a beam.
 ~ One more step and {e} would be there.
 - @ opened the jar | and the spark jumped into the cold lantern.
 > For one breath, nothing. Then gold light pours over Millbrook like a sunrise in a hurry.
 - Down in the village the signs came back | one word at a time.
 - The baker leaned out his window | and shouted the word bread.
-* inkling: The last of the Hush boils up the stairs in one furious lump. It has nowhere left to go but through @.
+*1 inkling: The last of the Hush boils up the stairs in one furious lump. It has nowhere left to go but through @.
 +a @ stood in front of the lantern | and did not move an inch.
 - When it was over, | somebody downstairs was laughing and somebody was crying.
 pip> One lit. Eight to go. The next is in the marshes, a week down the river. I hate boats.

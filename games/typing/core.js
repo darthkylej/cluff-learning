@@ -9,6 +9,8 @@
    - weight()    a longer line for this kid is a heavier blow
 ============================================================ */
 
+import { DEFEND, SETS, SPECIAL } from './lines.js';
+
 export const CHAPTER_SECONDS = 600;           // one chapter is one school day
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -131,6 +133,7 @@ export function drill(words, weak, limit, rnd = Math.random) {
 // ── Foes. hp and dmg are what the player sees. ───────────────────
 export const powerOf = (chapter, blade = 0) => 10 + Math.floor((chapter - 1) / 12) * 2 + blade;
 export const FOES = {
+  biscuit: { name: 'Biscuit', e: '🐐', hp: 20, dmg: 1, how: 'beast' }, // only ever chases
   inkling: { name: 'Inkling', e: '🫧', hp: 18, dmg: 2, how: 'blot' }, wolf: { name: 'Grey Wolf', e: '🐺', hp: 26, dmg: 3, how: 'beast' },
   thief: { name: 'Road Thief', e: '🥷', hp: 28, dmg: 3, how: 'blade' }, mosstooth: { name: 'Old Mosstooth', e: '🧌', hp: 72, dmg: 4, how: 'giant' },
   rat: { name: 'River Rat', e: '🐀', hp: 24, dmg: 3, how: 'beast' }, bandit: { name: 'Bridge Bandit', e: '🏹', hp: 32, dmg: 3, how: 'archer' },
@@ -151,39 +154,32 @@ export const FOES = {
   page: { name: 'Storm of Pages', e: '🌪️', hp: 74, dmg: 6, how: 'flyer' }, hush: { name: 'The Hush', e: '🌫️', hp: 190, dmg: 7, how: 'blot' },
 };
 
-// ── Fight phrases, mixed fresh every time ────────────────────────
-const P = {
-  strike: [
-    ['@ lunged forward', '@ leaped to the left', '@ stepped in close', '@ spun on one heel', '@ ducked under the guard', '@ feinted to the right', '@ sprang off a rock', '@ took one deep breath', '@ circled around', '@ waited for the opening', '@ charged with a shout', '@ slid across the ground', '@ jumped high', '@ held steady', '@ raced in low', '@ pushed off the wall'],
-    ['and struck with the bright blade', 'and swung with both hands', 'and slashed from the side', 'and thrust straight ahead', 'and tapped twice before striking', 'and brought the blade down hard', 'and drove # backward', 'and caught # off balance', 'and cut upward in a silver arc', 'and hit # with the flat of the sword', 'and struck three times in a row', 'and swept the blade low'],
-    ['before # could blink', 'while Pip cheered from {s} hood', 'just as Bram had taught {m}', 'with a flash of silver light', 'and jumped clear again', 'until # stumbled back', 'without a single wasted step', 'and landed lightly on both feet', 'as the quill hummed in {s} hand', 'then raised {s} guard once more'],
-  ],
-  beast: [['@ jumped backward', '@ rolled to one side', '@ dropped flat', '@ dashed behind a rock', '@ raised the blade', '@ twisted away', '@ hopped sideways', '@ ducked low', '@ scrambled up a ledge', '@ stood firm'], ['as # pounced', 'to escape the snapping jaws', 'when # sprang at {m}', 'as sharp claws swiped past', 'before # could bite', 'as # charged', 'to avoid the lashing tail'], ['and felt the wind of it on {s} cheek', 'and came up ready to fight', 'with only a hair to spare', 'and kept {s} eyes on the teeth', 'while pebbles flew everywhere']],
-  blade: [['@ parried high', '@ blocked the first cut', '@ turned the blade aside', '@ stepped back', '@ leaned away', '@ caught the sword', '@ sidestepped', '@ knocked the point down', '@ ducked', '@ gave ground slowly'], ['as # attacked', 'as # slashed at {s} arm', 'when # lunged', 'and heard steel ring on steel', 'as the blade hissed past', 'when the second blow came', 'as # pressed forward'], ['and answered with a grin', 'then set {s} feet again', 'and waited for a mistake', 'without losing {s} balance', 'and twisted free of the lock']],
-  archer: [['@ dropped to the ground', '@ dove behind a barrel', '@ swung the blade', '@ ran in a zigzag', '@ pressed against a tree', '@ slid under a cart', '@ jerked {s} head aside', '@ rolled to the side'], ['to avoid the incoming arrow', 'as three arrows flew', 'and knocked the arrow away', 'when # let the string go', 'as an arrow hummed by', 'while # reached for another arrow'], ['and heard it thud into the wood', 'and counted to three before moving', 'then sprang up again at once', 'and kept running without looking back', 'as splinters rained down']],
-  giant: [['@ dove between its legs', '@ threw {f} aside', '@ leaped over the blow', '@ rolled clear', '@ ran to the left', '@ hugged the wall', '@ jumped back', '@ slid under the great arm'], ['as the ground shook', 'when # stomped', 'as a huge fist came down', 'before # could grab {m}', 'as # swung again', 'when the whole floor cracked'], ['and dust filled the air', 'and popped up on the other side', 'with stones bouncing all around', 'and looked for a weak spot', 'while everything rattled']],
-  huge: [['@ threw {f} aside', '@ rolled clear', '@ dove for cover', '@ leaped away', '@ ran to the left', '@ jumped back', '@ pressed flat against the ground', '@ sprinted out of the way'], ['as the ground shook', 'as # came crashing down', 'before # could catch {m}', 'as # struck again', 'when everything shook', 'as # roared'], ['and came up on the other side', 'with stones bouncing all around', 'and looked for a weak spot', 'while everything rattled', 'and tightened {s} grip on the blade']],
-  flyer: [['@ covered {s} head', '@ ducked low', '@ waved the blade', '@ crouched down', '@ spun around', '@ dropped to one knee', '@ backed into a corner'], ['as # swooped', 'when # dove at {m}', 'as wings beat the air', 'to keep # away', 'as # circled overhead'], ['and listened for the next pass', 'and stayed as small as possible', 'while the air whistled', 'and never took {s} eyes off it']],
-  blot: [['@ jumped over the black puddle', '@ held the light high', '@ leaned away', '@ stepped out of reach', '@ shook the ink off', '@ spoke {s} own name aloud', '@ backed away'], ['as # stretched toward {m}', 'when # splashed forward', 'as cold ink dripped down', 'before # could touch {m}', 'as the grey crept closer'], ['and the darkness hissed', 'and refused to forget', 'while the quill glowed brighter', 'and felt warm again']],
-  run: [['@ sprinted down the path', '@ jumped a fallen branch', '@ skidded around the corner', '@ ran faster', '@ leaped across the gap', '@ grabbed a rope and swung', '@ ducked under a beam', '@ slid down the slope', '@ bounded up the steps', '@ dodged between the rocks', '@ squeezed through the gap', '@ vaulted over the wall'], ['without looking back', 'with lungs burning', 'as # crashed behind {m}', 'while Pip held on tight', 'and kept {s} balance', 'two steps at a time', 'as loose stones rolled away'], ['and spotted the way out ahead', 'and gained a few more steps', 'while the footsteps behind grew louder', 'and did not slow down', 'as Pip yelled directions']],
-};
-export function phrase(kind, foe, seen = [], chapter = 99, limit = 150, rnd = Math.random) {
-  // Nobody is mentioned before the hero has met them.
-  const met = t => !(chapter < 5 && /Bram/.test(t)) && !(chapter < 3 && /Pip/.test(t));
-  const pick = a => a[Math.floor(rnd() * a.length)];
-  const sets = P[kind] || P.strike;
-  for (let i = 0; i < 12; i++) {
-    const a = pick(sets[0]);
-    if (seen.includes(a) && i < 11) continue;
-    seen.push(a); if (seen.length > 5) seen.shift();
-    let [b, c] = [pick(sets[1].filter(met)), pick(sets[2].filter(met))];
-    const name = foe ? theName(foe) : 'it', say = (...p) => p.join(' ').replaceAll('#', name) + '.';
-    return say(a, b, c).length <= limit ? say(a, b, c) : say(a, b);
+// ── More lines, for when a scene has used up its own ─────────────
+// Chapters where Pip or Bram is somewhere else.
+export const ALONE = new Set([54, 55, 56, 81, 95, 96]);
+export const NO_BRAM = new Set([...ALONE, 39, 41, 44, 78, 98, 99]);
+
+/* kind: 'atk', 'def', 'run' or 'pursue'. Lines not used lately come first,
+   and lines near `target` characters, so slower typists get shorter ones. */
+export function extraLine(kind, foe, { name, seen = [], chapter = 99, target = 60, rnd = Math.random } = {}) {
+  const pip = chapter >= 3 && !ALONE.has(chapter), bram = chapter >= 5 && !NO_BRAM.has(chapter);
+  const sets = kind === 'atk' ? [[...(SPECIAL[foe] || []), ...SETS.strike, ...(pip ? SETS.pip : []), ...(bram ? SETS.bram : [])]]
+    : kind === 'def' ? [DEFEND[foe] || [], SETS.defend] : [SETS[kind]];
+  const unused = list => list.filter(t => !seen.includes(t));
+  let fresh = sets.map(unused).find(l => l.length);
+  if (!fresh) { // everything has had a turn, so start again with the oldest
+    const all = sets.flat(); fresh = seen.filter(t => all.includes(t)).slice(0, Math.ceil(all.length / 2));
+    for (const t of fresh) seen.splice(seen.indexOf(t), 1);
   }
+  const near = [...fresh].sort((a, b) => Math.abs(a.length - target) - Math.abs(b.length - target)).slice(0, Math.max(3, Math.ceil(fresh.length / 2)));
+  const t = near[Math.floor(rnd() * near.length)];
+  seen.push(t);
+  const said = t.replaceAll('#', name || theName(foe));
+  return said[0].toUpperCase() + said.slice(1);
 }
 export function theName(foe) {
   const n = FOES[foe]?.name || foe;
-  if (/^(Old Mosstooth|Baron Croak|Vorrn)/.test(n)) return n.replace(' the White', '');
+  if (/^(Old Mosstooth|Baron Croak|Biscuit|Vorrn)/.test(n)) return n.replace(' the White', '');
   if (foe === 'shadow') return 'the shadow';
   const plain = n.replace(/^The /, '');
   return 'the ' + (/^(Hush|Kraken|Iron Warden|Silver Mask|Sand Wyrm)$/.test(plain) ? plain : plain.toLowerCase());
@@ -209,9 +205,10 @@ export function parseStory(text) {
     else if ((m = line.match(/^# (.+?) => (.+)$/))) add({ t: 'lock', text: m[1], win: m[2] });
     else if ((m = line.match(/^\? (.+)$/))) add({ t: 'choice', text: m[1], options: [] });
     else if ((m = line.match(/^(\d) (.+?) => (.+)$/)) && last?.t === 'choice') { const [out, g] = cutGift(m[3]); last.options.push({ text: m[2], out, gift: g }); }
-    else if ((m = line.match(/^(\*\*?) (\w+): (.+)$/))) add({ t: 'fight', boss: m[1] === '**', foe: m[2], text: m[3], a: [], d: [] });
+    else if ((m = line.match(/^(\*\*|\*1|\*) (\w+)(?: "([^"]+)")?: (.+)$/))) add({ t: 'fight', boss: m[1] === '**', solo: m[1] === '*1', foe: m[2], name: m[3], text: m[4], a: [], d: [] });
     else if ((m = line.match(/^\+([ad]) (.+)$/)) && last?.t === 'fight') last[m[1]].push(m[2]);
-    else if ((m = line.match(/^\^ (\w+): (.+)$/))) add({ t: 'chase', foe: m[1], text: m[2] });
+    else if ((m = line.match(/^(\^>?) (\w+)(?: "([^"]+)")?: (.+)$/))) add({ t: 'chase', pursue: m[1] === '^>', foe: m[2], name: m[3], text: m[4], r: [] });
+    else if ((m = line.match(/^\+r (.+)$/)) && last?.t === 'chase') last.r.push(m[1]);
     else if ((m = line.match(/^(\w+)> (.+)$/))) add({ t: 'say', who: m[1], text: m[2] });
     else throw new Error(`Chapter ${ch.n}: cannot read "${line}"`);
   }
