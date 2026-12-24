@@ -4,5 +4,7 @@ export const PICTURES = new Set([
   'hero-1', 'hero-2', 'hero-3', 'hero-4',
   'who-pip', 'who-bram', 'who-wren', 'who-corin', 'who-scribe', 'who-biscuit', 'who-mosstooth',
   'place-millbrook', 'place-wood', 'place-heartwood', 'place-bridge',
+  'place-river', 'place-marsh', 'place-foothills',
   'foe-inkling', 'foe-wolf', 'foe-thief', 'foe-rat', 'foe-mosstooth',
+  'foe-bandit', 'foe-lurker', 'foe-croak',
 ]);
