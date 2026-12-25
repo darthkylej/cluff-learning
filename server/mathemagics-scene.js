@@ -67,7 +67,7 @@ function openAir(e) {
   let [, pic, h] = hit; if (pic === 'bridge-wood') pic = e.blocked && /\b(broken|collapsed|gone|washed|fallen|smashed|missing)\b/.test(low(e.blocked) + n) ? 'bridge-broken' : /\brope\b/.test(n) ? 'bridge-rope' : /\bstone\b/.test(n) ? 'bridge-stone' : pic;
   return { pic, h };
 }
-const WAYS = [[/\bportcullis|iron gate\b/, 'portcullis', 460], [/\b(cell door|barred door|bars)\b/, 'door-cell', 430], [/\b(iron|banded|heavy) door\b/, 'door-iron', 430], [/\b(door|gate)\b/, 'door-oak', 430], [/\b(grate|trapdoor|hatch)\b/, 'grate', 130], [/\b(loose stone|gap|hole)\b/, 'block', 170],
+const WAYS = [[/\bportcullis|iron gate\b/, 'portcullis', 460], [/\b(cell door|barred door|bars)\b/, 'door-cell', 430], [/\b(iron|banded|heavy) door\b/, 'door-iron', 430], [/\b(door|gate)\b/, 'door-oak', 430], [/\b(grate|trapdoor|hatch)\b/, 'grate', 130], [/\b(loose stone|gap|hole|crack|breach)\b/, 'block', 170],
   [/\b(stairs?|steps|stairway)\b.*\bdown\b|\bdown\b.*\b(stairs?|steps)\b|\bcellar\b/, 'stairs-down', 380], [/\b(stairs?|steps|stairway)\b/, 'stairs-up', 400], [/\b(tunnel|drain|pipe|sewer)\b/, 'tunnel', 400], [/\bladder\b/, 'ladder', 440], [/\b(warm|bright|lit)\b.*\b(doorway|arch|passage)\b/, 'arch-warm', 430], [/\b(arch|archway|doorway|passage|corridor|hall|cave|mouth|opening)\b/, 'arch-dark', 430]];
 
 /* ── Places nobody arranged by hand ─────────────────────────── */

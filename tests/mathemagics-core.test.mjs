@@ -281,3 +281,17 @@ test('said in joules, watts and seconds, it is taken at its word', () => {
   const p = R.spellOf({ form: 'push', thing: 'the crate' }, { things: [{ name: 'the crate', mass: 12, weighed: true }], exits: [] }, { items: [], gems: [] }), st = Q.stepsOf(p, { known: true, seen: [], text: 'push it with 24 joules', rand: () => 0.9 }); assert.equal(p.energy, 24); assert.equal(st[0].answer, 2);
   assert.equal(R.reachOf({ form: 'light', thing: 'a white light', reach: 'far' }, 'x', { items: [], gems: [] }, { things: [], exits: [] }, []), true);
 });
+
+test('hands can lift what hands can lift', () => {
+  const place = { things: [], exits: [{ id: 'out', name: 'the gray light at the end', blocked: 'A rusted grille of 8 kg hangs from one good hinge.' }, { id: 'wood', name: 'a dark path', blocked: 'A fallen oak trunk, about 900 kilograms, lies across the path' }, { id: 'yard', name: 'the scullery door', blocked: 'Locked.', key: 'k' }] }, two = [{ name: 'A' }, { name: 'B' }];
+  assert.equal(R.strengthOf(two), 115); assert.equal(R.strengthOf([{ name: 'A', state: 'out' }, { looks: 'child-boy' }]), 40);
+  assert.equal(R.handsOn('Lift the rusted grille together', place).x.id, 'out'); assert.equal(R.handsOn('Push the trunk aside', place).kg, 900); assert(R.slides('push the table') && !R.slides('lift the table')); assert.equal(R.handsOn('lift the iron bar', { exits: [{ id: 'd', name: 'the oak door', blocked: 'An iron bar of 6 kg rests on the far side of the door.' }] }), null); for (const t of ['Lift the grille with magic', 'look at the grille', 'pull the door open', 'push 8 kg of grille with 40 joules']) assert.equal(R.handsOn(t, place), null, t);
+  const w = { items: [], gems: [] }, s = R.spellOf({ form: 'lift', thing: 'the rusted grille', height: 1, reach: 'far' }, place, w); assert.equal(s.mass, 8); assert.equal(s.exit, 'out'); assert.equal(R.reachOf({ form: 'lift', thing: 'the rusted grille', reach: 'far' }, 'lift the grille', w, place, []), true);
+  const rd = R.reader(false); rd.feed('Boots thud on stone.\n\n<reasoning_effort>8</reasoning_effort>\n===\n{}'); assert.equal(rd.finish().story, 'Boots thud on stone.');
+});
+
+test('the map grows when the story makes a way', () => {
+  const rows = M.rowsFrom([{ id: 'den', name: 'The Den', visited: true, look: '', things: [], people: [], exits: [{ id: 'river', name: 'the light', blocked: 'A grille' }] }, { id: 'river', name: 'The River', look: '', things: [], people: [], exits: [] }]), m = M.makeMap(rows); m.own({ place: 'den', party: [] });
+  const again = m.addWay('den', { name: 'the hole Mab dug', to: 'river' }); assert.equal(again.id, 'river'); assert.equal(again.blocked, ''); assert.equal(again.name, 'the hole Mab dug'); assert.equal(m.scene('den').exits.length, 1); assert.equal(m.scene('river').exits[0].blocked, '');
+  const fresh = m.addWay('den', { name: 'a crack behind the shelf', land: 'cave', inside: true }); assert.equal(fresh.id, 'in-den-w1'); assert.equal(m.scene('den').exits.length, 2); assert.equal(m.changes().paths.length, 2); m.addWay('den', { name: 'b' }); m.addWay('den', { name: 'c' }); assert.equal(m.addWay('den', { name: 'd' }), null);
+});

@@ -86,6 +86,14 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     places: P, paths: W, nameOf,
     // Rows fetched later, when someone is brought from elsewhere or the hero moves on.
     add(more) { for (const t of more.things || []) if (!was.has(t.id)) all.set(t.id, t); for (const p of more.places || []) if (!P.has(p.id)) { P.set(p.id, { ...p }); wasPlace.set(p.id, JSON.stringify(p)); } for (const p of more.paths || []) if (!W.some(x => x.id === p.id)) { const q = { ...p }; W.push(q); wasPath.set(p.id, JSON.stringify(q)); } },
+    // A way the story has truly made or found: dug, broken through, climbed to. One record, like any other.
+    addWay(from, { name, to = '', land = null, blocked = '', inside = false }) {
+      const known = to && to !== from && (P.has(to) || W.some(x => x.id === pathId(from, to))) ? to : '', old = known && W.find(x => x.id === pathId(from, known));
+      if (old) { const me = old.a === from ? 'a' : 'b'; if (old.state !== 'open') { old[`name_${me}`] = name; old.state = blocked ? 'blocked' : 'open'; old.obstacle = blocked; old.key_id = null; } old.known = true; return wayFrom(old, from, nameOf); }
+      const mine = W.filter(x => new RegExp(`-w\\d+$`).test(x.a === from ? x.b : x.b === from ? x.a : '')).length; if (!known && mine >= 3) return null;
+      const id = known || `${inside ? 'in' : 'out'}-${from.replace(/^(out|in)-/, '')}-w${mine + 1}`, [a, b] = [from, id].sort(), w = { id: pathId(from, id), a, b, name_a: '', name_b: '', state: blocked ? 'blocked' : 'open', obstacle: blocked, key_id: null, condition: '', known: true, told: false, land, look: {} };
+      w[a === from ? 'name_a' : 'name_b'] = name; W.push(w); return wayFrom(w, from, nameOf);
+    },
     loaded: id => scenes.has(id),
     scene(id) {
       if (scenes.has(id)) return scenes.get(id);
