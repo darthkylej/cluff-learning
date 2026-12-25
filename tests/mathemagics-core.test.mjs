@@ -350,3 +350,13 @@ test('a page cannot break a gem the rules left whole', () => {
   assert.match(run(true, 7).shown, /wrong snap/);
   assert.equal(R.gemsWhole('"Gems split if pushed too hard," she warns.'), '"Gems split if pushed too hard," she warns.');
 });
+
+test('giving orders is not a spell', () => {
+  const said = 'Shout orders as if you are veck. Command the men to put the fire out and load the grain into wagons';
+  for (const [form, thing] of [['push', 'the burning oil on the walkway'], ['cool', 'the fire'], ['dark', 'the fire']]) assert.equal(R.asksMagic(said, form, thing), false);
+  assert.ok(R.asksMagic('Use magic to make his voice', 'sound', 'voice'));
+  assert.ok(R.asksMagic('Push the burning oil away from the grain', 'push', 'the burning oil'));
+  assert.ok(R.asksMagic('make the grille weigh nothing', 'lift', 'the rusted grille'));
+  assert.ok(R.asksMagic('quietly use a sine wave to put out the lantern', 'cool', 'the lantern'));
+  assert.equal(R.asksMagic('tell Tomas to load the sacks', 'lift', 'the sacks of grain'), false);
+});

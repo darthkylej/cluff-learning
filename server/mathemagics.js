@@ -71,6 +71,7 @@ First one line of JSON, the verdict. Pick one kind:
    KINDS, by what the energy does: lift raise a thing. fall catch or soften a thing coming down. push throw, slide or start a thing moving. stop take the motion out of a thing. heat, cool change how hot it is. melt, freeze ice, water or wax. light make a glow, a flash or a glare. dark drink the light of a lamp or fire. sound a bang, a voice from nowhere, a hum. hush swallow a noise. slick make a thing slide as if on ice. grip make a slipping thing hold. spring bend a bow, a latch, a bar or a branch. spark lightning, a jolt. wind a gust of air. shape carve, split off or move a piece of stone, wood or earth. Choose by what they want to happen, never force light, sound, wind or a spark into push. For light, sound, wind and spark the thing is that light, sound, wind or spark, and reach is near.
 {"kind":"hum"} the hero wishes for magic with no exactness at all, and "It only listens to a true number" is not yet among the Laws they KNOW. Once they know it, a wish with a clear target and a clear effect is a spell, even with no number in it: they will be asked for the numbers. The air hums and nothing moves, as if waiting for them to say it properly.
 {"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Out of doors, setting out for a place that is not listed but that the story has named, or that must truly lie near, is this too: "way":{"name":"the road up to the fort","place":"The Gate of the Fort","to":"","land":"fort"}. If it is under PLACES THEY KNOW, use that exact name as place. Riding, walking or leading people somewhere is always go, never free. Never for a way they only wish were there, and never out of a locked or closed place. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following. Add "stay":["ids"] for anyone told to wait here or do something else, and "bring":["the gray horse"] for a horse, cart or boat from Things here that they take along.
+Speaking, shouting orders, bluffing and acting a part are free, never a spell, even with danger close.
 {"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
 Then the story.
 - For free and hum: tell all of it.
@@ -607,7 +608,7 @@ THE PAGE: ${story}` }] });
 
     const here = place.people.concat(w.party), page = pageGate(env, uid, send, past.slice(-4).concat({ who: 'hero', text }), typed);
     R.fadeMoods(here); R.calm(w); R.passTime(w, here); S.aim = text;
-    const r = await tell(env, uid, 'turn', systemOf(L, teacherHere(L, here) ? [VERDICT, CHANGES, TEACH] : [VERDICT, CHANGES]), `${briefing(S, here, past)}\n\nTHE HERO NOW (words and actions inside the story): ${text}`, true, page.say, page), bad = await page.done(G.shownIn(r.changes)), first = await typed;
+    const r = await tell(env, uid, 'turn', systemOf(L, teacherHere(L, here) ? [VERDICT, CHANGES, TEACH] : [VERDICT, CHANGES]), `${briefing(S, here, past)}\n\nTHE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}`, true, page.say, page), bad = await page.done(G.shownIn(r.changes)), first = await typed;
     if (first && first.category !== 'ok') throw new Stopped(first); if (bad) throw new Stopped(bad);
     const v = r.verdict, kind = v.kind, entries = hero.concat([['story', r.story]]);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
@@ -627,6 +628,9 @@ THE PAGE: ${story}` }] });
       w.pending = { kind: 'reflex', what: kind === 'reflex' && v.what ? R.line(v.what, 80) : `heave the ${thing} out of the way`, risk: kg > can * 0.6 ? 'fair' : 'easy', aim: text, ...(/\b(through|out|escape|leave|past|go|get|climb)\b/i.test(text) ? { through: x.id } : { opens: x.id }) };
       w.ideas = []; const at = await settle(env, uid, S, hero.concat([['story', lead]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
+
+    if (kind === 'spell' && !R.asksMagic(text, v.form, v.thing))
+      return outcome(env, uid, S, L, 'This is no mathemagics. They are only speaking and acting by ordinary means, so tell what they say and do, all of it, and how people answer. Do not move energy and do not bring back an earlier spell.', null, entries, send);
 
     if (kind === 'reflex' || kind === 'fight') {
       w.pending = kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick', risk: R.RISK[v.risk] ? v.risk : 'fair' };
