@@ -42,7 +42,22 @@ export const FORMS = {
   stop: { flow: 'take', name: 'Stopping', eq: 'E = ½ × m × v²',    say: 'Half the weight, times the speed, times the speed again.' },
   heat: { flow: 'give', name: 'Warming',  eq: 'E = m × c × change', say: 'Weight, times how stubborn the stuff is about heat, times how many degrees.' },
   cool: { flow: 'take', name: 'Chilling', eq: 'E = m × c × change', say: 'Weight, times how stubborn the stuff is about heat, times how many degrees.' },
+  fall:   { flow: 'take', name: 'Catching',     eq: 'E = m × g × h',       say: 'A falling thing gives back what it took to raise it: weight, times 10, times how high it fell from.' },
+  melt:   { flow: 'give', name: 'Melting',      eq: 'E = m × L',           say: 'Grams, times how much each gram drinks to turn liquid.' },
+  freeze: { flow: 'take', name: 'Freezing',     eq: 'E = m × L',           say: 'Grams, times how much each gram gives up to turn solid.' },
+  light:  { flow: 'give', name: 'Making light', eq: 'E = P × t',           say: 'How bright, in watts, times how many seconds it shines. One watt of pure light is a good lantern.', own: true },
+  dark:   { flow: 'take', name: 'Darkening',    eq: 'E = P × t',           say: 'Drink the light as fast as the lamp makes it: its watts, times the seconds you want it dark.' },
+  sound:  { flow: 'give', name: 'Making sound', eq: 'E = P × t',           say: 'How loud, in watts, times how many seconds. One watt is a trumpet right at your ear.', own: true },
+  hush:   { flow: 'take', name: 'Hushing',      eq: 'E = P × t',           say: 'Swallow the sound as fast as it is made: its watts, times the seconds of silence.' },
+  slick:  { flow: 'give', name: 'Smoothing',    eq: 'F = μ × m × g\nE = F × d', say: 'Rubbing is a force: the rubbing number, times the weight, times 10. Pay for it over the whole distance and the thing slides as if on ice.' },
+  grip:   { flow: 'give', name: 'Gripping',     eq: 'F = μ × m × g\nE = F × d', say: 'The same force, the other way. What was slipping holds fast.' },
+  spring: { flow: 'give', name: 'Bending',      eq: 'E = ½ × k × x²',      say: 'Half the stiffness, times how far it bends, times how far again. Bows, latches and bars all remember their shape.' },
+  spark:  { flow: 'give', name: 'Calling a spark', eq: 'E = Q × V',        say: 'How much charge jumps, times how many volts push it. A spark leaps a hand\'s width, no more.', own: true },
+  wind:   { flow: 'give', name: 'Raising wind', eq: 'm = 1.2 × V\nE = ½ × m × v²', say: 'Air has weight, 1.2 kilograms for each cubic meter. After that it is a push like any other.', own: true },
+  shape:  { flow: 'give', name: 'Shaping',      eq: 'm = density × V\nE = m × g × h', say: 'Measure the piece you mean to move, weigh it, and lift it where you want it. The rest stays as it was.' },
 };
+// How hard a thing rubs when it slides, and what a gram drinks to melt.
+export const RUB = { ice: 0.05, iron: 0.5, metal: 0.5, steel: 0.5, stone: 0.6, wood: 0.4, cloth: 0.5, straw: 0.4, flesh: 0.6, other: 0.5 }, MELT = { ice: 334, water: 334, snow: 334, wax: 200, lead: 23 };
 const HEAT = { iron: 450, metal: 450, steel: 450, water: 4200, soup: 4200, ice: 2100, wood: 1700, straw: 1700, stone: 800, air: 1000, cloth: 1300, flesh: 3500, other: 1000 };
 const NICE = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 150, 200, 300, 400, 500, 800, 1000, 2000, 5000, 10000];
 const nice = v => NICE.reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a);
@@ -68,6 +83,7 @@ const WAVE = /\b(sine|sin|waves?|ripples?|frequency|wavelength|amplitude|hertz|p
 export const wantsWave = text => WAVE.test(text);
 export const heldBy = (here, name) => { for (const p of here) { const t = find(list(p.holds), name); if (t) return { t, p }; } return null; };
 export function reachOf(v, text, w, place, here) {
+  if (FORMS[v.form]?.own) return true;             // light, sound, sparks and wind begin in the hero's own hand
   if (find([...w.items, ...w.gems], v.thing)) return true;
   const theirs = heldBy(here, v.thing), person = !theirs && find(here, v.thing);
   if (/\b(touch(ing)?|hold(ing)?|grip(ping)?|grab(bing)?|press(ing)?|lean(ing)?)\b|\b(hands?|palms?|fist|fingers?)\s+(is |are )?(on|against|to|flat|around|over)\b/i.test(text) && !person && !theirs) return true;
@@ -87,10 +103,14 @@ export function spellOf(v, place, w, here = []) {
   const real = thing?.mass ?? (person ? 70 : kgIn(exit?.blocked)); s.mass = real > 0 ? Number(Number(real).toPrecision(2)) : nice(num(v.mass, 0.01, 10000, 1));
   // Its weight is news to the hero unless they have weighed it or can see it written on the way out.
   s.unweighed = !!thing && !thing.weighed && !list(place?.exits).some(e => kgIn(e.blocked) === thing.mass);
+  if (form === 'fall') { s.real = thing?.height > 0.5; s.height = Math.max(0.5, Math.round(num(s.real ? thing.height : v.height, 0.5, 100, 2) * 2) / 2); s.energy = s.mass * 10 * s.height; }
+  if (form === 'melt' || form === 'freeze') { const m = `${s.thing} ${v.stuff}`.toLowerCase(); s.stuff = Object.keys(MELT).find(k => m.includes(k)) || 'water'; s.L = MELT[s.stuff]; }
+  if (form === 'slick' || form === 'grip') { const m = `${s.thing} ${v.stuff}`.toLowerCase(); s.mu = RUB[Object.keys(RUB).find(k => m.includes(k)) || 'other']; }
+  if (FORMS[form].own) { s.own = true; s.unweighed = false; s.id = undefined; }
   if (form === 'lift') { s.height = Math.max(0.5, Math.round(num(v.height, 0.1, 100, 1) * 2) / 2); s.energy = s.mass * 10 * s.height; }
   if (form === 'push' || form === 'stop') { s.real = form === 'stop' && thing?.speed > 0; s.speed = int(form === 'stop' ? thing?.speed || v.speed : v.speed, 1, 100, 4); s.energy = 0.5 * s.mass * s.speed ** 2; }
   if (form === 'heat' || form === 'cool') { s.stuff = HEAT[v.stuff] ? v.stuff : 'other'; s.c = HEAT[s.stuff]; s.change = Math.max(1, int(v.change, 1, 500, 10)); s.energy = s.mass * s.c * s.change; }
-  s.stuff ||= line(v.stuff, 20); s.energy = tidy(s.energy);
+  s.stuff ||= line(v.stuff, 20); s.energy = tidy(s.energy || 0);
   return s;
 }
 
