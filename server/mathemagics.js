@@ -66,7 +66,8 @@ First one line of JSON, the verdict. Pick one kind:
 {"kind":"reflex","what":"slip the keys off his belt","risk":"easy|fair|hard|desperate","through":""} a quick physical risk with something to lose if it fails: sneaking past someone, snatching, climbing, dodging, forcing a door.
    For reflex, fight and spell: through is the id of the way out they are trying to get past and go through right now, or empty.
 {"kind":"fight","foe":{"name":"the kennel wolf","art":"rat|wolf|bat|spider|bandit|thief|golem|serpent|lurker","toughness":1}} the hero attacks someone who can fight back, or is attacked. Toughness 1 to 5, a guard is 3.
-{"kind":"spell","form":"lift|push|stop|heat|cool","thing":"the iron bar","mass":6,"height":0.5,"speed":0,"stuff":"iron|water|wood|stone|air|cloth|flesh|other","change":0,"reach":"near|far","from":"","to":"","through":""} the hero tries mathemagics with some exactness: a number, an amount, weighing, measuring or working it out. If they name a weight, a height, a speed or an energy for the thing they move, it is a spell and never a reflex, also when they lay a hand on it. mass in kg, height in meters, speed in meters a second, change in degrees. reach is near if the hero is touching or holding it, or could simply step up and lay a hand on it. It is far if it is across a gap, too high, moving away, or a person who is not letting the hero close. If the hero throws or shoots something they hold, the thing is what they hold, and that is near. from and to are where the hero said the energy comes from and goes to, empty if they didn't say.
+{"kind":"spell","form":"one of the KINDS below","thing":"the iron bar","mass":6,"height":0.5,"speed":0,"stuff":"iron|water|wood|stone|air|cloth|flesh|other","change":0,"reach":"near|far","from":"","to":"","through":""} the hero tries mathemagics with some exactness: a number, an amount, weighing, measuring or working it out. If they name a weight, a height, a speed or an energy for the thing they move, it is a spell and never a reflex, also when they lay a hand on it. mass in kg, height in meters, speed in meters a second, change in degrees. reach is near if the hero is touching or holding it, or could simply step up and lay a hand on it. It is far if it is across a gap, too high, moving away, or a person who is not letting the hero close. If the hero throws or shoots something they hold, the thing is what they hold, and that is near. from and to are where the hero said the energy comes from and goes to, empty if they didn't say.
+   KINDS, by what the energy does: lift raise a thing. fall catch or soften a thing coming down. push throw, slide or start a thing moving. stop take the motion out of a thing. heat, cool change how hot it is. melt, freeze ice, water or wax. light make a glow, a flash or a glare. dark drink the light of a lamp or fire. sound a bang, a voice from nowhere, a hum. hush swallow a noise. slick make a thing slide as if on ice. grip make a slipping thing hold. spring bend a bow, a latch, a bar or a branch. spark lightning, a jolt. wind a gust of air. shape carve, split off or move a piece of stone, wood or earth. Choose by what they want to happen, never force light, sound, wind or a spark into push. For light, sound, wind and spark the thing is that light, sound, wind or spark, and reach is near.
 {"kind":"hum"} the hero wishes for magic with no exactness at all. The air hums and nothing moves, as if waiting for them to say it properly.
 {"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following.
 {"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
@@ -90,6 +91,18 @@ const CHANGES = `After the full story write a line with only === and then one JS
 - here: always say it, [] if nobody. Someone calling from above, below, another room or through a wall is not here. If someone from ELSEWHERE has truly come to stand beside the hero, put their id here.
 - joins: true when someone starts to go with the hero from now on: they said they would come, climbed down after them, were set free and walk beside them. Without it they stay behind at the next door. leaves: when someone goes away, and by which exit.
 - ideas: always three different short things the hero could try next, 3 to 8 words, each starting with a verb. One bold, one clever, one kind. Never mention joules or equations.`;
+// How big an effect is, so a spell does as much as its energy can and no more.
+const SCALE = {
+  push: 'Judge what it does by the energy: 5 joules stings, 45 hits like an arrow, 200 breaks bones.',
+  lift: 'It goes up exactly that far, and what stands on it or under it matters.', fall: 'It comes down as softly as a leaf.', stop: 'It simply has no motion left.',
+  heat: 'Judge by the degrees: 10 is warm, 40 hurts to hold, 200 chars wood, 300 lights straw.', cool: 'Judge by the degrees: 10 is chill, 20 numbs a hand, water below nothing freezes.',
+  melt: 'Only that many grams turn to liquid: a film, a drop, a skin of it. Show what so small a change can do in the right place.', freeze: 'Only that many grams turn to ice: a film, a skin, a plug. Show what so small a change can do in the right place.',
+  light: 'Judge by the watts: 1 is a good lantern, 5 fills a room, 20 is like noon in a cell, 40 and more blinds everyone looking in the dark for a while. It lasts exactly that long and then it is gone.', dark: 'The lamp still burns but its light goes nowhere for exactly that long. Then it is back.',
+  sound: 'Judge by the watts: half a watt is a shout, 1 is a trumpet at the ear, 5 shakes dust from the beams and brings people running.', hush: 'For exactly that long nothing here makes any sound at all. Then it does again.',
+  slick: 'For exactly that distance it has no grip, so a finger can move it and it cannot stop itself. The grip it lost has to go somewhere: unless the hero said where, it goes to the hero\'s own hands or feet, which stick fast for a moment.', grip: 'For exactly that distance it holds as if nailed down. The slipperiness it lost has to go somewhere: unless the hero said where, it goes to the hero\'s own hands or feet, which slide for a moment.',
+  spring: 'It bends exactly that far and wants to spring back. Show what that lets loose.', spark: 'A spark leaps a hand\'s width with a crack and a white flash. 5 joules makes a man yelp and drop what he holds, 20 knocks him off his feet, 45 may stop him getting up. Metal and water carry it on.',
+  wind: 'Judge by the speed: 2 m/s puts out candles, 5 slams doors and throws grit, 10 staggers a man.', shape: 'Exactly that piece moves, clean at the edges, and nothing else. Whatever leaned on it now does not.',
+};
 const TEACH = `- taught: a teacher is here. If they have just clearly explained one of these on this page, name it, one at a time: ${Object.keys(R.LAWS).filter(k => k !== 'burst').join(', ')}, ${Object.keys(R.FORMS).join(', ')}. Example: "taught":["touch"].`;
 const LOOK = `The hero stops and takes a proper look around. No time passes, nothing happens, and whatever the last pages were in the middle of is on hold. Write 50 to 90 words, to "you", in the present tense, as a page of the story. Start with what you see, for example: "You stand still and let the room come to you."
 - A list of the ways out is printed under your words, and the reader already sees who is here. Do not go through either of them.
@@ -358,7 +371,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     const here = place.people.concat(w.party);
     return { hero: w.hero, health: R.healthNow(w), strain: Math.round(w.strain), coins: w.coins, items: w.items, gems: w.gems.map(g => w.laws.includes('gem') ? g : { name: g.name }), deaths: w.deaths, dead: w.dead,
       book: w.book.map(f => R.FORMS[f] ? { name: R.FORMS[f].name, eq: R.FORMS[f].eq, say: R.FORMS[f].say } : (L.hidden || []).find(h => h.form === f)?.page).filter(Boolean),
-      laws: w.laws.map(l => R.LAWS[l]), math: w.math.map(m => Q.TOOLS[m]).filter(Boolean), goal: w.goal, promises: w.promises,
+      laws: w.laws.map(l => R.LAWS[l]), blank: Object.keys(R.FORMS).filter(f => !w.book.includes(f)).length, back: !!w.back && !w.dead, math: w.math.map(m => Q.TOOLS[m]).filter(Boolean), goal: w.goal, promises: w.promises,
       place: { id: place.id, name: place.name, art: place.art, scene: P.arrange(place, w, L.scenes), things: place.things.map(t => t.name), exits: place.exits.map(e => ({ id: e.id, name: e.name, to: M.leadsTo(map, w, e), blocked: M.shutText(w, e), been: w.been.includes(e.id) })) },
       admin: map.admin, people: here.filter(p => p.state !== 'dead').map(p => ({ name: p.name, state: p.state || 'ok', with: p.with, ...(map.admin ? { values: p.values, mood: p.mood, feel: p.feel, mem: p.mem, holds: (p.holds || []).map(x => x.name) } : {}) })), ideas: (w.ideas || []).slice(0, 3).concat(w.tries && w.party.some(R.awake) ? `Ask ${w.party.find(R.awake).name} which way to go` : []), challenge: challengeView(w) };
   }
@@ -378,6 +391,28 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
       if (after) await after();
     })());
     return new Response(readable, { headers: { ...corsHeaders(request), 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store' } });
+  }
+
+  // The world just before a turn, in case the storyteller misreads it. Kept inside the database, so nothing has to travel.
+  const snapshot = (env, uid) => query(env, `UPDATE mathemage_worlds w SET undo = jsonb_build_object('state', w.state, 'log', (SELECT COALESCE(max(id),0) FROM mathemage_log WHERE user_id=$1),
+      'things', (SELECT COALESCE(jsonb_agg(to_jsonb(t)),'[]'::jsonb) FROM mathemage_things t WHERE t.user_id=$1), 'paths', (SELECT COALESCE(jsonb_agg(to_jsonb(p)),'[]'::jsonb) FROM mathemage_paths p WHERE p.user_id=$1),
+      'places', (SELECT COALESCE(jsonb_agg(to_jsonb(p)),'[]'::jsonb) FROM mathemage_places p WHERE p.user_id=$1)) WHERE w.user_id=$1`, [uid]);
+  // "That's not what I meant": the last turn never happened. Once the math has begun, what happened has happened.
+  async function takeBack(request, env, uid) {
+    const r = (await rows(env, `WITH u AS (UPDATE mathemage_worlds SET busy_until = NOW() + INTERVAL '20 seconds' WHERE user_id=$1 AND (busy_until IS NULL OR busy_until < NOW()) AND undo IS NOT NULL AND state->>'back'='true' RETURNING undo->'log' AS log) SELECT log, (SELECT text FROM mathemage_log WHERE user_id=$1 AND who='hero' AND NOT void AND id > (SELECT (log)::bigint FROM u) ORDER BY id LIMIT 1) AS said, (SELECT count(*)::int FROM mathemage_log WHERE user_id=$1 AND who='hero' AND NOT void AND id > (SELECT (log)::bigint FROM u)) AS turns FROM u`, [uid]))[0];
+    if (!r) return err(request, 'There is nothing to take back.', 409);
+    // Places invented meanwhile stay, unvisited. Things that were not there before go, unless they belong to such a place.
+    await query(env, `WITH u AS (SELECT undo FROM mathemage_worlds WHERE user_id=$1),
+      t AS (SELECT * FROM jsonb_populate_recordset(NULL::mathemage_things, (SELECT undo->'things' FROM u))), p AS (SELECT * FROM jsonb_populate_recordset(NULL::mathemage_paths, (SELECT undo->'paths' FROM u))), q AS (SELECT * FROM jsonb_populate_recordset(NULL::mathemage_places, (SELECT undo->'places' FROM u))),
+      a AS (UPDATE mathemage_things x SET kind=t.kind, name=t.name, place_id=t.place_id, holder=t.holder, condition=t.condition, weight=t.weight, body=t.body, gone=t.gone, updated_at=now() FROM t WHERE x.user_id=$1 AND x.id=t.id RETURNING x.id),
+      b AS (DELETE FROM mathemage_things x WHERE x.user_id=$1 AND NOT EXISTS (SELECT 1 FROM t WHERE t.id=x.id) AND (x.holder IS NOT NULL OR EXISTS (SELECT 1 FROM q WHERE q.id=x.place_id)) RETURNING x.id),
+      c AS (UPDATE mathemage_paths x SET name_a=p.name_a, name_b=p.name_b, state=p.state, obstacle=p.obstacle, key_id=p.key_id, condition=p.condition, known=p.known, told=p.told, land=p.land, look=p.look FROM p WHERE x.user_id=$1 AND x.id=p.id RETURNING x.id),
+      d AS (UPDATE mathemage_places x SET name=q.name, visited=q.visited, body=q.body FROM q WHERE x.user_id=$1 AND x.id=q.id RETURNING x.id),
+      e AS (UPDATE mathemage_places x SET visited=false WHERE x.user_id=$1 AND x.visited AND NOT EXISTS (SELECT 1 FROM q WHERE q.id=x.id) RETURNING x.id),
+      f AS (UPDATE mathemage_log x SET void=true WHERE x.user_id=$1 AND x.id > (SELECT (undo->>'log')::bigint FROM u) RETURNING x.id)
+      UPDATE mathemage_worlds SET state = jsonb_set(undo->'state','{back}','false'::jsonb), undo=NULL, busy_until=NULL, updated_at=NOW() WHERE user_id=$1`, [uid]);
+    const L = await lore(env), w = upToDate((await rows(env, `SELECT state FROM mathemage_worlds WHERE user_id=$1`, [uid]))[0].state, L), map = await loadMap(env, uid, w.place), S = { w, map, place: map.own(w) };
+    return json(request, { w: view(S, L), pages: await recent(env, uid, 30), said: r.said || '', turns: r.turns });
   }
 
   async function begin(env, uid) {        // one turn at a time
@@ -497,7 +532,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     const { w, place } = S, L = await lore(env);
     if (w.dead || w.pending) { await free(env, uid); send({ t: 'world', w: view(S, L), news: [] }); return; }
     const chosen = place.exits.find(e => e.id === exit); if (chosen) text = /^back /.test(chosen.name) ? `Go ${chosen.name}` : `Go to ${chosen.name}`;
-    const hero = [['hero', text]];
+    const hero = [['hero', text]]; await snapshot(env, uid); w.back = true;
     // A way out chosen from the panel needs no guessing.
     if (chosen) { const all = place.people.concat(w.party); R.fadeMoods(all); R.calm(w); R.passTime(w, all); S.aim = text; return goTo(env, uid, S, L, chosen, hero, send); }
 
@@ -530,10 +565,10 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     if (kind === 'reflex' || kind === 'fight') {
       w.pending = kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick', risk: R.RISK[v.risk] ? v.risk : 'fair' };
     } else if (kind === 'spell') {
-      const spell = R.spellOf(v, place, w, here), touch = spell && R.reachOf(v, text, w, place, here), wave = spell && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
+      const spell = R.spellOf(v, place, w, here), touch = spell && R.reachOf(v, text, w, place, here), wave = spell && !spell.own && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
       if (spell && (touch || wave)) {
-        const steps = Q.stepsOf(spell, { known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
-        w.pending = { kind: 'spell', stage: 'sum', what: `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps, at: 0, tries: 0, quality: 'true', wave };
+        const room = Math.max(45, ...w.gems.map(g => spell.flow === 'take' || spell.from ? R.gemRoom(g) : g.held)), steps = Q.stepsOf(spell, { limit: room, known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
+        w.pending = { kind: 'spell', stage: 'sum', what: spell.own ? R.FORMS[spell.form].name : `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps, at: 0, tries: 0, quality: 'true', wave };
       }
       else if (spell) {
         w.missed++; w.tries++; const known = w.laws.includes('touch');
@@ -564,7 +599,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   /* ── A challenge comes back from the browser ────────────────── */
   const solve = (request, env, ctx, uid, b) => streamed(request, env, ctx, uid, async send => {
     const S = await begin(env, uid); if (!S) { send({ t: 'err', m: 'The last page is still being written.' }); return; }
-    const { w, place } = S, L = await lore(env), p = w.pending; S.aim = p?.aim; S.did = p?.kind;
+    const { w, place } = S, L = await lore(env), p = w.pending; S.aim = p?.aim; S.did = p?.kind; w.back = false;
     if (!p) { await free(env, uid); send({ t: 'world', w: view(S, L), news: [] }); return; }
     const show = async news => { await save(env, uid, S); send({ t: 'world', w: view(S, L), news }); };
 
@@ -605,12 +640,12 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
       w.health = Math.max(5, w.health - 20);
       return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. The gem burst. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean));
     }
-    const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null;
+    const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null; if (out.worked) send({ t: 'fx', f: p.spell.form });
     if (out.died || R.isDead(w)) return die(env, uid, S, [], p.death || `You were right about the number. ${p.spell.energy.toLocaleString('en-US')} joules went through your heart${before ? `, on top of the ${Math.round(before)} it was still carrying` : ''}. A heart can bear ${R.HEART_LIMIT}. You never felt the floor.`, send, L, out.news);
     // A thing that stood in the way, or the way itself, has been moved.
     if (p.wave) { const n = R.learn(w, 'wave'); if (n) out.news.push(n); }
-    if (/lift|push/.test(p.spell.form)) for (const x of place.exits.filter(e => e.blocked && !e.key && (e.id === p.spell.exit || R.inTheWay(e, p.spell.thing)))) if (x.id !== p.through) out.news.push(R.openWay(w, x));
-    return done(`The mathemagics worked: ${p.what.toLowerCase()}${p.spell.height ? `, ${p.spell.height} m up` : ''}${p.spell.form === 'push' ? `, to ${p.spell.speed} m/s` : ''}${p.spell.change ? `, by ${p.spell.change} degrees` : ''}. ${out.notes.join(' ')} Judge what it does by the energy: 5 joules stings, 45 hits like an arrow, 200 breaks bones. Aim it where the hero aimed it. Show it plainly and physically, then what it leads to, wanted or not.${out.learned ? ' It is the first time the hero has done this on purpose.' : ''}${p.wave ? ' It crossed the air as a wave.' : ''}`, 'won', (out.learned ? [`New page in your spellbook: ${R.FORMS[out.learned].name}`] : []).concat(out.news));
+    if (/^(lift|push|slick|shape|melt)$/.test(p.spell.form)) for (const x of place.exits.filter(e => e.blocked && !e.key && (e.id === p.spell.exit || R.inTheWay(e, p.spell.thing)))) if (x.id !== p.through) out.news.push(R.openWay(w, x));
+    return done(`The mathemagics worked: ${p.what.toLowerCase()}, ${Q.inWords(p.spell) || 'exactly as asked'}. ${out.notes.join(' ')} ${SCALE[p.spell.form] || SCALE.push}${p.spell.recoil ? ` The push also shoves the hero back at ${p.spell.recoil} m/s: ${p.spell.recoil < 0.3 ? 'a rock on the heels' : 'a stagger'}.` : ''} Aim it where the hero aimed it. Show it plainly and physically, then what it leads to, wanted or not.${out.learned ? ' It is the first time the hero has done this on purpose.' : ''}${p.wave ? ' It crossed the air as a wave.' : ''}`, 'won', (out.learned ? [`New page in your spellbook: ${R.FORMS[out.learned].name}`] : []).concat(out.news));
   });
 
   /* ── After a death ──────────────────────────────────────────── */
@@ -702,6 +737,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     if (path === '/mathemagics/turn' && method === 'POST') { const text = R.line(body.text, TEXT_MAX); return text ? turn(request, env, ctx, uid, text, R.line(body.exit, 60)) : err(request, 'Say or do something first.'); }
     if (path === '/mathemagics/look' && method === 'POST') return look(request, env, ctx, uid);
     if (path === '/mathemagics/solve' && method === 'POST') return solve(request, env, ctx, uid, body);
+    if (path === '/mathemagics/undo' && method === 'POST') return takeBack(request, env, uid);
     if (path === '/mathemagics/retry' && method === 'POST') return retry(request, env, uid, body.how);
     if (path === '/mathemagics/readers' && method === 'GET') return readers(request, env);
     if (path === '/mathemagics/read' && method === 'GET') return readAll(request, env);

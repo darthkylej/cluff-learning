@@ -482,6 +482,13 @@ An adventure the player lives inside. They type anything; the story follows.
   works one out for the rest. `poseOf` reads the page and the change in feelings to choose
   a pose from `POSES`. No two people get the same first name (`checkPlace`).
   A test makes sure every picture the code can ask for exists.
+- **Kinds of mathemagics** are in `FORMS` (core), and their questions in `mathemagics-sums.js`:
+  lifting, catching, pushing, stopping, warming, chilling, melting, freezing, light,
+  darkness, sound, silence, smoothing, gripping, bending, sparks, wind and shaping. Any one
+  part of an equation can be the unknown. Joules, watts, seconds and the like that the hero
+  names are kept. `SCALE` tells the storyteller how big an effect that is.
+- **"That's not what I meant"** takes back the last turn (`undo`, migration 020). It is
+  gone once the math of a challenge has begun, so a bad result cannot be taken back.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and
   the code prints every known way from the paths table under it.
 - **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a
