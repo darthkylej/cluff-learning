@@ -16,7 +16,13 @@ const num = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n
 const int = (v, lo, hi, dflt) => Math.round(num(v, lo, hi, dflt));
 export const line = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const list = v => Array.isArray(v) ? v : [];
-const same = (a, b) => { const x = line(a, 80).toLowerCase(), y = line(b, 80).toLowerCase(); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+const bare = s => line(s, 80).toLowerCase().replace(/^(?:(?:a|an|the|his|her|their|my|your|some|that|this|one)\s+)+/, '');
+const inside = (x, y) => new RegExp(`(^|\\W)${y.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\W|$)`).test(x);
+export const same = (a, b) => { const x = bare(a), y = bare(b); return !!x && !!y && (x === y || inside(x, y) || inside(y, x)); };
+// The best match in a list: the same name, then the same kind of thing ("the
+// portcullis" is the iron portcullis, not its winch), then any likeness.
+const kindOf = s => bare(s).split(/ (?:on|in|at|under|by|of|with|across|behind|to|from|as|fixed|full)\b/)[0].split(' ').at(-1);
+export function find(arr, name) { const y = bare(name); if (!y) return null; return arr.find(t => bare(t.name) === y) || arr.find(t => same(t.name, name) && kindOf(t.name) === kindOf(name)) || arr.find(t => same(t.name, name)) || null; }
 export const slug = s => line(s, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 /* ── Health ─────────────────────────────────────────────────── */
@@ -40,11 +46,36 @@ const NICE = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 
 const nice = v => NICE.reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a);
 const tidy = n => Math.round(n * 1000) / 1000;
 
-export function spellOf(v, place) {
+// The laws of mathemagics. The game keeps every one of them from the start, but
+// says so only after the player has worked it out or a teacher has explained it.
+export const LAWS = {
+  exact:  { name: 'Be exact', say: 'It only listens to a true number.' },
+  touch:  { name: 'Energy needs a path', say: 'You must touch the thing, or hold something that touches it.' },
+  heart:  { name: 'What a heart can bear', say: `Under ${FELT} joules you feel nothing. ${FELT} costs a quarter of your health, ${HEART_LIMIT} costs half. More than ${HEART_LIMIT} stops your heart.` },
+  adds:   { name: 'It adds up', say: 'Your heart still carries the last spell until you have rested.' },
+  home:   { name: 'Say where it goes', say: 'Energy always goes somewhere. If you do not say where, it chooses, and it chooses badly.' },
+  gem:    { name: 'Gems', say: 'A gem carries energy so your heart does not have to. Each holds only so much, and it can give only what is inside it.' },
+  burst:  { name: 'A gem can burst', say: 'Push too much through a gem and it breaks. What was inside leaps to the most fragile thing nearby.' },
+  wobble: { name: 'Nearly right', say: 'A number that is almost true works, but badly.' },
+};
+export function learn(w, id) { if (!LAWS[id] || w.laws.includes(id)) return null; w.laws.push(id); return `You have worked something out: ${LAWS[id].name}`; }
+
+// Can the hero put a hand on it? They may step up to anything that stays still.
+export function reachOf(v, text, w, place, here) {
+  if (find([...w.items, ...w.gems], v.thing)) return true;
+  if (/\b(touch|touching|hold|holding|grip|palm|palms|hand|hands|fist|press|grab|lean)\b/i.test(text) && !find(here, v.thing)) return true;
+  const person = find(here, v.thing); if (person) return person.with || !['ok', undefined].includes(person.state) || v.reach === 'near';
+  const t = find(place.things, v.thing); if (t) return (t.height || 0) <= 2.5 && !(t.speed > 0 && v.reach === 'far');
+  if (find(place.exits, v.thing)) return true;
+  return v.reach !== 'far';
+}
+const kgIn = t => { const m = /([\d.,]+)\s*kg/i.exec(t || ''); return m ? Number(m[1].replace(',', '')) : null; };
+
+export function spellOf(v, place, w, here = []) {
   const form = FORMS[v.form] ? v.form : null; if (!form) return null;
-  const thing = list(place?.things).find(t => same(t.name, v.thing));
-  const s = { form, thing: line(thing?.name || v.thing, 60) || 'it', touch: v.touch === true, from: line(v.from, 60), to: line(v.to, 60) };
-  s.mass = nice(num(thing?.mass ?? v.mass, 0.01, 10000, 1));
+  const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing), person = !thing && find(here, v.thing), exit = !thing && !person && find(list(place?.exits), v.thing);
+  const s = { form, thing: line(thing?.name || person?.name || v.thing, 60) || 'it', from: line(v.from, 60), to: line(v.to, 60) };
+  s.mass = nice(num(thing?.mass ?? (person ? 70 : kgIn(exit?.blocked) ?? v.mass), 0.01, 10000, 1));
   if (form === 'lift') { s.height = Math.max(0.5, Math.round(num(v.height, 0.1, 100, 1) * 2) / 2); s.energy = s.mass * 10 * s.height; }
   if (form === 'push' || form === 'stop') { s.speed = int(form === 'stop' ? thing?.speed || v.speed : v.speed, 1, 100, 4); s.energy = 0.5 * s.mass * s.speed ** 2; }
   if (form === 'heat' || form === 'cool') { s.stuff = HEAT[v.stuff] ? v.stuff : 'other'; s.c = HEAT[s.stuff]; s.change = Math.max(1, int(v.change, 1, 500, 10)); s.energy = s.mass * s.c * s.change; }
@@ -84,29 +115,39 @@ export function route(w, s) {
   return { flow, src, dst, unsaid, through, gem };
 }
 
-// Says what the energy would do, so the kid can weigh it before casting.
+// Before casting. Numbers only for the laws the player knows; a feeling for the rest.
 export function weigh(w, s) {
-  const r = route(w, s);
-  return { energy: s.energy, via: r.gem ? 'gem' : 'heart', gem: r.gem ? { name: r.gem.name, cap: r.gem.cap, held: r.gem.held } : null,
-    heart: { limit: HEART_LIMIT, used: Math.round(w.strain) }, gems: w.gems.map(g => ({ name: g.name, cap: g.cap, held: g.held })) };
+  const r = route(w, s), total = w.strain + s.energy, gems = w.laws.includes('gem');
+  return { energy: s.energy, via: r.gem ? 'gem' : 'heart',
+    gem: r.gem ? { name: r.gem.name, ...(gems ? { cap: r.gem.cap, held: r.gem.held } : {}) } : null,
+    heart: w.laws.includes('heart') ? { limit: HEART_LIMIT, used: Math.round(w.strain) } : null,
+    feel: r.gem ? `${r.gem.name} grows warm against your skin.` : total < FELT ? 'It feels light. You could do this all day.' : total <= HEART_LIMIT ? 'It is heavy, right behind your ribs.'
+      : total <= 300 ? 'Everything in you pulls back from it.' : 'It is like looking up at a falling mountain.',
+    gems: w.gems.map(g => ({ name: g.name })) };
 }
 
 export function cast(w, s, quality, place) {
-  const r = route(w, s), f = FORMS[s.form], known = w.book.includes(s.form), out = { worked: true, died: false, notes: [] };
+  const r = route(w, s), f = FORMS[s.form], known = w.book.includes(s.form), out = { worked: true, died: false, notes: [], news: [] }, before = w.strain;
+  const law = id => { const n = learn(w, id); if (n) out.news.push(n); };
   if (r.gem) {
+    law('gem');
     if (!r.through) r.gem.held = tidy(r.gem.held + (r.flow === 'take' ? s.energy : -s.energy));
     out.notes.push(`${s.energy} joules ran through ${r.gem.name}. It now holds ${r.gem.held} of ${r.gem.cap}.`);
   } else {
     w.strain = tidy(w.strain + s.energy);
     if (w.strain > HEART_LIMIT) {
-      out.died = true; out.worked = false;
+      out.died = true; out.worked = false; law('heart'); if (before > 0) law('adds');
       out.notes.push(`${s.energy} joules went through the heart, which can bear ${HEART_LIMIT}. It stopped.`);
       return out;
     }
     out.notes.push(w.strain < FELT ? `${s.energy} joules went through the heart. Not even felt.`
       : w.strain < 40 ? `${s.energy} joules went through the heart. It stutters and the room tilts.`
       : `${s.energy} joules went through the heart. Knees buckle, vision goes dark at the edges, almost knocked out.`);
+    if (w.strain >= FELT) { law('heart'); if (before > 0) law('adds'); }
   }
+  if (w.missed) law('touch');            // it failed at a distance, and now it has worked by touch
+  if (r.unsaid) law('home');
+  if (quality === 'close') law('wobble');
   if (r.src) out.notes.push(`The energy was drawn out of ${r.src}, which lost exactly that much.`);
   if (r.dst) out.notes.push(`The energy went into ${r.dst}, which now has exactly that much more.`);
   if (r.unsaid && !r.gem) out.notes.push('Nobody said where the energy should go, so the heart kept it.');
@@ -155,6 +196,7 @@ export function alike(a, b) { const x = words(a), y = words(b); if (!x.size || !
 const addLine = (arr, text, cap) => arr.filter(o => !alike(o, text)).concat(text).slice(-cap);
 const numbered = (v, letter) => new Set(list(v).map(x => parseInt(String(x).replace(new RegExp(`^${letter}`, 'i'), ''), 10) - 1));
 
+const CARRY = 15;                     // kilograms, the heaviest thing a hero can pocket or shoulder
 const OUT_PAGES = 6;                  // how long someone stays knocked out
 export function passTime(w, people) {  // once for every hero turn
   for (const p of people) if (p.state === 'out' && --p.wakes <= 0) p.state = 'ok';
@@ -164,14 +206,20 @@ export const awake = p => (p.state || 'ok') === 'ok';
 export function fadeMoods(people) { for (const p of people) for (const k of MOOD) p.mood[k] += Math.sign((p.rest?.[k] ?? 2) - p.mood[k]); }
 
 /* w: the world. place: where the hero is. here: the people present.
-   outcome: 'won' when a challenge was just passed, else null. */
-export function applyChanges(w, place, here, raw, outcome) {
+   outcome: 'won' when a challenge was just passed, 'lost' when failed, else null.
+   teacher: true when someone who may explain the laws is here and awake. */
+export function applyChanges(w, place, here, raw, outcome, teacher = false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
-  const who = id => here.find(p => p.id === id || same(p.name, id));
+  const who = id => here.find(p => p.id === id) || find(here, id);
+  // Someone new steps in and is remembered as a person from then on.
+  for (const a of list(c.arrive).slice(0, 2)) {
+    if (!a?.name || who(a.id) || who(a.name) || !a.core || here.length >= 7) continue;
+    const p = newPerson({ ...a, mem: [] }, `x${Date.now().toString(36)}${here.length}`); place.people.push(p); here.push(p);
+  }
   for (const ch of list(c.people).slice(0, 6)) {
     const p = who(ch?.id); if (!p || p.state === 'dead') continue;
-    // Someone falls only after a fight, a risk or a spell, or when already helpless.
-    if ((ch.state === 'dead' || ch.state === 'out') && (outcome === 'won' || p.state === 'out')) {
+    // Death needs a cause: a fight, risk or spell that worked, or someone already helpless.
+    if (ch.state === 'out' || (ch.state === 'dead' && (outcome === 'won' || p.state === 'out'))) {
       if (ch.state === 'dead') { p.state = 'dead'; p.with = false; news.push(`${p.name} is dead.`); continue; }
       if (p.state !== 'out') { p.state = 'out'; p.wakes = OUT_PAGES; news.push(`${p.name} is out cold.`); }
     } else if (ch.state === 'ok') p.state = 'ok';
@@ -179,40 +227,54 @@ export function applyChanges(w, place, here, raw, outcome) {
     for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
     for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
     const m = line(ch.remember, 140); if (m) p.mem = addLine(p.mem, m, 8);
-    if (ch.joins === true && !p.with && awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 4)) { p.with = true; news.push(`${p.name} is with you now.`); }
-    if (p.with && (ch.leaves === true || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
+    if (ch.joins === true && !p.with && awake(p) && p.feel.trust > -3) { p.with = true; news.push(`${p.name} is with you now.`); }
+    if (p.with && ((ch.leaves && awake(p)) || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
+    if (ch.leaves && !p.with && awake(p)) p.gone = line(ch.leaves === true ? '' : ch.leaves, 60) || 'away';
   }
+  let paid = false;
   for (const t of list(c.take).slice(0, 4)) {
-    const at = place.things.findIndex(x => same(x.name, t?.name)), giver = who(t?.from);
-    if (at < 0 && !giver) continue;
-    const src = at >= 0 ? place.things.splice(at, 1)[0] : { name: line(t.name, 40), mass: num(t.mass, 0.01, 40, 0.5) };
-    if (src.mass > 40) { place.things.push(src); continue; }
-    if (src.joules) { w.gems.push({ name: src.name, cap: src.joules, held: 0 }); news.push(`You have ${src.name}. It can hold ${src.joules} joules.`); }
-    else { w.items.push({ name: src.name, mass: src.mass, ...(src.weapon ? { weapon: src.weapon } : {}) }); news.push(`You have ${src.name}.`); }
+    const src = find(place.things, t?.name), giver = who(t?.from);
+    if (src ? src.mass > CARRY : !giver) continue;
+    if (!src && (find(w.items, t.name) || find(place.exits, t.name) || find(here, t.name))) continue;
+    const got = src || { name: line(t.name, 40), mass: num(t.mass, 0.01, CARRY, 0.5) };
+    if (src) place.things.splice(place.things.indexOf(src), 1);
+    if (got.coins) { w.coins += got.coins; paid = true; news.push(`+${got.coins} coins`); }
+    else if (got.joules) { w.gems.push({ name: got.name, cap: got.joules, held: 0 }); news.push(w.laws.includes('gem') ? `You have ${got.name}. It can hold ${got.joules} joules.` : `You have ${got.name}.`); }
+    else { w.items.push({ name: got.name.replace(/ (on|in|at|under|by) the .*$/, ''), mass: got.mass, ...(got.weapon ? { weapon: got.weapon } : {}) }); news.push(`You have ${w.items.at(-1).name}.`); }
   }
   for (const n of list(c.lose).slice(0, 4)) { const i = w.items.findIndex(x => same(x.name, n)); if (i >= 0) news.push(`You no longer have ${w.items.splice(i, 1)[0].name}.`); }
-  const coins = int(c.coins, -500, 15, 0); if (coins) { const was = w.coins; w.coins = Math.max(0, w.coins + coins); if (w.coins !== was) news.push(w.coins > was ? `+${w.coins - was} coins` : `−${was - w.coins} coins`); }
+  const coins = int(c.coins, -500, 15, 0); if (coins && !(paid && coins > 0)) { const was = w.coins; w.coins = Math.max(0, w.coins + coins); if (w.coins !== was) news.push(w.coins > was ? `+${w.coins - was} coins` : `−${was - w.coins} coins`); }
   // The AI can bruise, never kill.
   const hurt = int(c.hurt, 0, 10, 0); if (hurt) w.health = Math.max(5, w.health - hurt);
   for (const id of list(c.open).slice(0, 3)) {
-    const x = place.exits.find(e => e.id === id || same(e.name, id)); if (!x?.blocked) continue;
+    const x = place.exits.find(e => e.id === id) || find(place.exits, id); if (!x?.blocked) continue;
     const helper = here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7));
-    if (outcome === 'won' || helper) { x.blocked = ''; news.push(`The way is open: ${x.name}.`); }
+    if (outcome === 'won' || helper) { x.blocked = ''; delete x.see; w.tries = 0; news.push(`The way is open: ${x.name}.`); }
   }
   // Things remember what happened to them. One new thing a page may come to light.
   let fresh = 0;
   for (const t of list(c.things).slice(0, 5)) {
     const name = line(t?.name, 50), now = line(t?.now, 120); if (!name || !now) continue;
-    const at = place.things.find(x => same(x.name, name));
+    // Never a second copy of a door, a person or something in the hero's pack.
+    if (find(here, name) || find(w.items, name)) continue;
+    const at = find(place.things, name) || find(place.exits, name);
     if (at) at.now = now;
-    else if (!fresh++ && place.things.length < 14) place.things.push({ name, mass: num(t.mass, 0.001, 40, 0.5), height: 0, speed: 0, fragile: 3, now });
+    else if (Number(t.mass) > 0 && place.things.length < 14 && !fresh++) place.things.push({ name, mass: num(t.mass, 0.001, 500, 1), height: 0, speed: 0, fragile: 3, now });
   }
-  for (const n of list(c.gone).slice(0, 3)) { const i = place.things.findIndex(x => same(x.name, n) && !x.joules); if (i >= 0) place.things.splice(i, 1); }
+  for (const n of list(c.gone).slice(0, 3)) { const i = place.things.indexOf(find(place.things.filter(x => !x.joules), n)); if (i >= 0) place.things.splice(i, 1); }
   // Numbers refer to the lists as they were shown, so drop first, then add.
   const untrue = numbered(c.untrue, 'F'), closed = numbered(c.closed, 'Q');
   w.facts = w.facts.filter((_, i) => !untrue.has(i)); w.threads = w.threads.filter((_, i) => !closed.has(i));
   for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t) w.facts = addLine(w.facts, t, 24); }
   const th = line(c.thread, 160); if (th) w.threads = addLine(w.threads, th, 5);
+  // What the hero is after, and what they have promised.
+  const kept = numbered(c.kept, 'P'); w.promises = w.promises.filter((_, i) => !kept.has(i));
+  const vow = line(c.promise, 90); if (vow) w.promises = addLine(w.promises, vow, 5);
+  const goal = line(c.goal, 90); if (goal) w.goal = goal;
+  if (teacher) for (const id of list(c.taught).slice(0, 2)) {
+    if (FORMS[id] && !w.book.includes(id)) { w.book.push(id); news.push(`New page in your spellbook: ${FORMS[id].name}`); }
+    else if (LAWS[id] && !w.laws.includes(id)) { w.laws.push(id); news.push(`New rule in your spellbook: ${LAWS[id].name}`); }
+  }
   // A danger on its way. It has now been told if its time was up.
   if (w.clock && (w.clock.left <= 0 || c.averted === true)) w.clock = null;
   else if (!w.clock && c.coming?.what) w.clock = { what: line(c.coming.what, 120), left: int(c.coming.in, 2, 6, 3) };
@@ -274,15 +336,22 @@ export const LEAD = new Set(['reflex', 'fight', 'spell', 'go']);
 const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
 const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
+// Sentences where the author steps out from behind the story.
+const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b/i;
+const END = /[.!?…]+["”’'*)]*(?=\s|$)/g;
+function ownWords(text) {
+  let out = '', from = 0; const cuts = [...text.matchAll(END)].map(m => m.index + m[0].length); if (cuts.at(-1) !== text.length) cuts.push(text.length);
+  for (const to of cuts) { const part = text.slice(from, to), m = AUTHOR.exec(part), quotes = m ? (text.slice(0, from + m.index).match(/["“”]/g) || []).length : 0; if (!m || quotes % 2) out += part; from = to; }
+  return out;
+}
 function tidyStory(text, all) {
-  const ls = text.split('\n'); let last = all ? null : ls.pop();
-  if (last !== null && /^\s*([>\-*_HP].{0,6})?$/.test(last)) last = null;      // could still turn out to be one
-  else if (last !== null && STRAY.test(last)) last = null;
-  const kept = ls.filter(l => !STRAY.test(l)); return kept.join('\n') + (last === null ? '' : (ls.length ? '\n' : '') + last);
+  const ls = text.split('\n');
+  if (!all) { const last = ls.pop(); let end = 0; for (const m of last.matchAll(/[.!?…]+["”’'*)]*(?=\s)/g)) end = m.index + m[0].length; ls.push(last.slice(0, end)); }   // the sentence still being written waits
+  return ls.filter(l => !STRAY.test(l)).map(ownWords).join('\n').replace(/\n+$/, all ? '$&' : '');
 }
 // The first sentences only, so the result cannot be given away before it is decided.
-function opening(text, all) {
-  let n = 0; for (const m of text.matchAll(/[.!?…]+["”’']?(?=\s|$)/g)) { if (!all && m.index + m[0].length === text.length) break; if (++n === LEAD_SENTENCES) return { text: text.slice(0, m.index + m[0].length), full: true }; }
+function opening(text) {
+  let n = 0; for (const m of text.matchAll(END)) if (++n === LEAD_SENTENCES) { const t = text.slice(0, m.index + m[0].length); return { text: t + ((t.match(/"/g) || []).length % 2 ? '"' : ''), full: true }; }
   return { text, full: false };
 }
 
@@ -307,14 +376,14 @@ export function reader(wantVerdict = true) {
       if (done) story = story.slice(0, cut);
       else if (!all) { const nl = story.lastIndexOf('\n'); if (nl >= 0 && /^[\s=]*$/.test(story.slice(nl))) story = story.slice(0, nl); }
       story = tidyStory(clean(story), all || done).replace(/^\s+/, '');
-      if (LEAD.has(verdict?.kind)) { const o = opening(story, all || done); story = o.text; full = o.full; }
+      if (LEAD.has(verdict?.kind)) { const o = opening(story); story = o.text; full = o.full; }
       const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
     },
     finish() {
       if (start < 0) start = buf.includes('{') ? buf.length : 0;      // half a verdict is not a story
       const rest = self.take(true), whole = buf.slice(start), cut = whole.search(/===/);
       let story = tidyStory(clean(cut >= 0 ? whole.slice(0, cut) : whole), true).trim();
-      if (LEAD.has(verdict?.kind)) story = opening(story, true).text;
+      if (LEAD.has(verdict?.kind)) story = opening(story).text;
       return { rest, verdict: verdict || { kind: 'free' }, story, changes: cut >= 0 ? parse(whole.slice(cut)) || {} : {} };
     },
   };

@@ -246,7 +246,7 @@ screen and waits for you to approve it.
 | PATCH | `/spanish/profile` | learner-owned preferences |
 | GET | `/spanish/reports/:studentId` | parent only, same family |
 | PATCH | `/spanish/settings/:studentId` | parent only, same family |
-| GET / POST | `/mathemagics`, `/mathemagics/start`, `/turn`, `/solve`, `/retry` | **admin only for now**. `turn` and `solve` answer in a stream of JSON lines |
+| GET / POST | `/mathemagics`, `/mathemagics/start`, `/turn`, `/look`, `/solve`, `/retry` | **admin only for now**. `turn` and `solve` answer in a stream of JSON lines |
 | POST | `/activity/beat` | `{tool, work?}` — time-on-task heartbeat; `work` is seconds of real work |
 | GET | `/goals` | everyone's goals, streaks, trail and vote |
 | POST | `/essays/assignments/:id/essay/submit` | draft in, revision notes out |
@@ -451,12 +451,23 @@ An adventure the player lives inside. They type anything; the story follows.
 - **The world keeps up with itself.** Things carry a `now`, facts and questions are
   numbered so they can be dropped, people can be `out` or `dead`, and `clock` counts
   down to an announced danger.
+- **What you see** is built from the saved map, never by the AI, so it is always
+  true: the aim, the ways out and what blocks them, who is here, promises made. A
+  way chosen there skips the verdict call. **Look around** is free and passes no time.
+- **One map, no copies.** People who arrive are moved from where they were (`bring`),
+  followers are in `party`, and `find` stops a door, person or packed thing from
+  being listed twice. Weights come from the map, not the AI.
+- **The laws of mathemagics are discovered** (`LAWS`). The code always keeps them, but
+  says them only once the player has met them or a teacher in `lore.teachers` has
+  explained them. Until then there is only a hint.
+- **Never stuck for long.** After two failures in one place (`tries`), the next page
+  must point to another way.
 - **PG.** People can be knocked out or killed. No gore, and the storyteller never
   refuses or lectures; the world answers instead.
 - **Money**: spending stops at `MONTHLY_CAP`. Every call is a row in `mathemage_usage`.
 - **This repository is public, so the story and its secrets are not in it.** They
   are rows in `mathemage_lore` (`world`, `places`, `start`, `hidden`, `teachers`,
-  `later`). Never copy them here.
+  `later`, `goals`). Never copy them here.
 - **Before opening it to learners**: add a separate safety check on what goes in
   and out, a page where parents read the log, hide the "Behind the page" numbers
   (`view` sends them), and let learners through in `route`.
