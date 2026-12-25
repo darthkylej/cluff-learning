@@ -494,6 +494,8 @@ An adventure the player lives inside. They type anything; the story follows.
 - **Tests against the real AI**: put cases in `mathemage_trials`, make a user
   `safety-trial@cluff.invalid`, and set `crons` in `wrangler.toml` until they are
   done. Then empty it and delete that user, or it shows on the parent page. The cases do not belong in this repository.
+- **Beta readers**: a `tool_access` row with `enabled = true` lets one person in while the
+  module is admin only. Only an admin can add it. They never see character numbers or the parent page.
 - **To open it to learners**: let them through in `route` (character numbers already go
   only to admins in `view`), let parents of the same family use the three parent routes,
   which are admin only now, and change `tools.audience`.

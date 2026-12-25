@@ -680,7 +680,8 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     if (!path.startsWith('/mathemagics')) return null;
     const session = await getSession(request, env);
     if (!session) return err(request, 'Unauthorized', 401);
-    if (!session.is_admin) return err(request, 'This book is still locked.', 403);
+    // Admins, and readers an admin has invited by name. The parent pages are for admins only.
+    if (!session.is_admin && (/^\/mathemagics\/(readers|read|seen)$/.test(path) || !(await rows(env, `SELECT 1 FROM tool_access WHERE user_id=$1 AND tool_slug='mathemagics' AND enabled`, [session.user_id])).length)) return err(request, 'This book is still locked.', 403);
     const uid = session.user_id, body = method === 'POST' ? await request.json().catch(() => ({})) : {};
     if (path === '/mathemagics' && method === 'GET') return open(request, env, uid);
     if (path === '/mathemagics/start' && method === 'POST') return start(request, env, uid, body);

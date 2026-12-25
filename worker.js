@@ -797,12 +797,12 @@ async function handleListTools(request, env) {
     const r = await query(env,
       `SELECT t.slug, t.name, t.tagline, t.description, t.glyph, t.accent, t.status, t.url,
               COALESCE(to_jsonb(t) ->> 'audience', 'all') AS audience,
-              COALESCE(ta.enabled, true) AS enabled
+              COALESCE(ta.enabled, true) AS enabled, ta.enabled IS TRUE AS invited
          FROM tools t
          LEFT JOIN tool_access ta ON ta.tool_slug = t.slug AND ta.user_id = $1
         ORDER BY t.sort_order, t.name`,
       [session.user_id]);
-    const tools = (r.rows || []).filter(t => t.audience === 'admin' ? session.is_admin : t.audience !== 'parents' || isParent);
+    const tools = (r.rows || []).filter(t => t.audience === 'admin' ? session.is_admin || t.invited : t.audience !== 'parents' || isParent);
     if (!tools.some(t => t.slug === 'advanced-coding-helper')) {
       const access = await query(env, `SELECT enabled FROM tool_access WHERE user_id = $1 AND tool_slug = 'advanced-coding-helper'`, [session.user_id]);
       tools.push({slug:'advanced-coding-helper',name:'Advanced Coding Helper',tagline:'AI software engineering assistant',description:'Chat about programming, databases, debugging, APIs, and building applications.',glyph:'⌘',accent:'cyan',status:'online',url:'https://darthkylej.github.io/cluff-learning/advanced-coding-helper.html',audience:'all',enabled:access.rows?.[0]?.enabled !== false});
@@ -823,6 +823,10 @@ async function handleSetToolAccess(request, env, slug) {
 
     const sameFamily = await getMembership(env, target.rows[0].id);
     if (sameFamily?.id !== family.id) return err(request, 'That person is not in your family.', 403);
+
+    // A module only admins can see is opened to someone by an admin, not by any parent.
+    const tool = await query(env, `SELECT to_jsonb(t) ->> 'audience' AS audience FROM tools t WHERE slug = $1`, [slug]);
+    if (tool.rows?.[0]?.audience === 'admin' && !session.is_admin) return err(request, 'Only an admin can open that one.', 403);
 
     await query(env,
       `INSERT INTO tool_access (user_id, tool_slug, enabled, updated_by)
