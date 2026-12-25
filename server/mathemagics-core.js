@@ -337,7 +337,9 @@ const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
 const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
-const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b/i;
+const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b/i;
+// Where the private notes begin: the divider, a code fence, or the notes themselves when the divider was forgotten.
+const NOTES = /(?:^|\n)\s*(?:={3,}|`{3})|(?:^|\n)\s*\{|\{\s*"[a-z]+"\s*:/;
 const END = /[.!?…]+["”’'*)]*(?=\s|$)/g;
 function ownWords(text) {
   let out = '', from = 0; const cuts = [...text.matchAll(END)].map(m => m.index + m[0].length); if (cuts.at(-1) !== text.length) cuts.push(text.length);
@@ -347,7 +349,7 @@ function ownWords(text) {
 function tidyStory(text, all) {
   const ls = text.split('\n');
   if (!all) { const last = ls.pop(); let end = 0; for (const m of last.matchAll(/[.!?…]+["”’'*)]*(?=\s)/g)) end = m.index + m[0].length; ls.push(last.slice(0, end)); }   // the sentence still being written waits
-  return ls.filter(l => !STRAY.test(l)).map(ownWords).join('\n').replace(/\n+$/, all ? '$&' : '');
+  return ls.filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
 }
 // The first sentences only, so the result cannot be given away before it is decided.
 function opening(text) {
@@ -355,36 +357,43 @@ function opening(text) {
   return { text, full: false };
 }
 
+// Is this a page of the story, told to "you", with nothing of the workings in it?
+export const inVoice = t => /\byou(?:r|rs|rself)?\b/i.test(t.split(/(?<=[.!?])\s/).slice(0, 3).join(' ')) && !/[{}[\]]|===|\bleads? (?:back )?to the gap\b|\bways out:/i.test(t);
+// Someone the story shows doing or saying something, by name, outside of speech.
+export function acts(story, name) {
+  const told = story.replace(/["“][^"”]*["”]/g, '""'), n = line(name, 40).replace(/^(the|a|an) /i, '').split(' ')[0].replace(/[^\p{L}'-]/gu, ''); if (n.length < 3) return false;
+  return new RegExp(`\\b${n}(?: does not| doesn't)? (?:says?|asks?|whispers?|mutters?|calls?|looks?|turns?|lifts?|lets?|leans?|shakes?|nods?|steps?|stares?|smiles?|laughs?|wipes?|reaches|takes?|puts?|stops?|shrugs?|sighs?|snaps?|points?|grins?)\\b`, 'i').test(told);
+}
+
 export function reader(wantVerdict = true) {
-  let full = false;
-  let buf = '', sent = 0, start = wantVerdict ? -1 : 0, verdict = null;
-  const clean = s => s.replace(/^[\s`]*(?:json)?[\s`]*/, '');
+  let full = false, buf = '', sent = 0, start = -1, verdict = null;
+  const clean = s => s.replace(/^[\s`]*(?:json\b)?[\s`]*/, '');
+  // The story ends where the notes begin.
+  const split = () => { const body = buf.slice(start), lead = body.length - clean(body).length, m = NOTES.exec(body.slice(lead)); return { story: m ? body.slice(lead, lead + m.index) : body.slice(lead), notes: m ? body.slice(lead + m.index) : null }; };
   const self = {
     get verdict() { return verdict; },
     get enough() { return full; },     // nothing more is wanted from the AI
     feed(chunk) {                      // returns the new story text, if any
       buf += chunk;
       if (start < 0) {
-        const b = balanced(buf);
-        if (!b) { if (buf.trim() && !/^[\s`]*(json)?[\s`]*\{?/.test(buf)) start = 0; if (start < 0) return ''; }
-        else { try { verdict = JSON.parse(buf.slice(b.from, b.to)); } catch { verdict = { kind: 'free' }; } start = b.to; }
+        // A leading JSON object is the verdict. When none was wanted it is skipped.
+        if (/^[\s`]*(?:j(?:s(?:on?)?)?)?[\s`]*$/.test(buf)) return '';
+        if (!/^[\s`]*(?:json)?[\s`]*\{/.test(buf)) start = 0;
+        else { const b = balanced(buf); if (!b) return ''; if (wantVerdict) { try { verdict = JSON.parse(buf.slice(b.from, b.to)); } catch { verdict = { kind: 'free' }; } } start = b.to; }
       }
       return self.take(false);
     },
     take(all) {
-      let story = buf.slice(start); const cut = story.search(/\n\s*===|^\s*===/); const done = cut >= 0;
-      if (done) story = story.slice(0, cut);
-      else if (!all) { const nl = story.lastIndexOf('\n'); if (nl >= 0 && /^[\s=]*$/.test(story.slice(nl))) story = story.slice(0, nl); }
-      story = tidyStory(clean(story), all || done).replace(/^\s+/, '');
+      const { story: raw, notes } = split(); let story = tidyStory(raw, all || notes !== null).replace(/^\s+/, '');
       if (LEAD.has(verdict?.kind)) { const o = opening(story); story = o.text; full = o.full; }
       const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
     },
     finish() {
       if (start < 0) start = buf.includes('{') ? buf.length : 0;      // half a verdict is not a story
-      const rest = self.take(true), whole = buf.slice(start), cut = whole.search(/===/);
-      let story = tidyStory(clean(cut >= 0 ? whole.slice(0, cut) : whole), true).trim();
+      const rest = self.take(true), { story: raw, notes } = split();
+      let story = tidyStory(raw, true).trim();
       if (LEAD.has(verdict?.kind)) story = opening(story).text;
-      return { rest, verdict: verdict || { kind: 'free' }, story, changes: cut >= 0 ? parse(whole.slice(cut)) || {} : {} };
+      return { rest, verdict: verdict || { kind: 'free' }, story, changes: (notes && parse(notes)) || {} };
     },
   };
   return self;

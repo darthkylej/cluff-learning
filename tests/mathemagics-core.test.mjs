@@ -112,3 +112,19 @@ test('the author stays behind the page, but people in it may say no', () => {
     assert.equal(run('{"kind":"spell"}\nYou lift the coil. "You can walk away. Or you can join us."\n', n).shown, 'You lift the coil. "You can walk away."');
   }
 });
+test('private notes never reach the page, with or without the divider, and are still read', () => {
+  const story = 'Marga sets down the cup. "Now," she says. "You tell me why I shouldn\'t scream for them."', notes = '{"people":[{"id":"marga","feel":{"trust":1},"remember":"He told the truth. All of it."}],"ideas":["Offer coins"]}';
+  for (const verdict of [true, false]) for (const gap of ['\n\n===\n', '\n===', '\n\n', '\n', ' ', '\n```json\n', '\n\n======\n\n']) for (let n = 1; n < 25; n += 3) {
+    const full = (verdict ? '{"kind":"free"}\n' : '') + story + gap + notes, r = R.reader(verdict); let shown = ''; for (let i = 0; i < full.length; i += n) shown += r.feed(full.slice(i, i + n)); const o = r.finish(); shown += o.rest;
+    assert.equal(shown.trim(), story, JSON.stringify([verdict, gap, n])); assert.equal(o.story, story); assert.equal(o.changes.people[0].feel.trust, 1);
+  }
+  const extra = R.reader(false); extra.feed('{"kind":"free"}\nThe bar lifts.\n===\n{"coins":2}'); const o = extra.finish(); assert.equal(o.story, 'The bar lifts.'); assert.equal(o.changes.coins, 2);
+});
+test('planning and echoed instructions are not story', () => {
+  const r = R.reader(false); r.feed('The page below shows the heat going into the iron. You smell bread near [marga] Marga.\n\nWrite what they take in.'); assert.equal(r.finish().story, 'You smell bread near Marga.');
+  assert.equal(R.inVoice('There are four ways out: the cell, which is open and leads back to the gap behind the loose stone. Hobb is knocked out.'), false); assert.equal(R.inVoice('You stand still. The doorway glows, and bread is baking somewhere past it.'), true);
+});
+test('someone who speaks on the page is on the page', () => {
+  const t = 'Marga does not look up from her loaves. "Hobb is a fool," she says. Behind you, somebody shouts for the captain.';
+  assert.equal(R.acts(t, 'Marga Oat'), true); assert.equal(R.acts(t, 'Hobb Tarrant'), false); assert.equal(R.acts(t, 'the guard captain'), false);
+});
