@@ -49,3 +49,29 @@ test('the reader hides the workings, however the reply is cut up', () => {
   for (let size = 1; size < 12; size++) { const r = R.reader(); let s = ''; for (let i = 0; i < full.length; i += size) s += r.feed(full.slice(i, i + size)); const o = r.finish(); s += o.rest; assert.equal(s.trim(), 'One.\n\nTwo = two.'); assert.equal(o.changes.coins, 3); assert.equal(o.verdict.kind, 'free'); }
   const half = R.reader(); half.feed('{"kind":"fr'); assert.equal(half.finish().story, '');
 });
+test('the result cannot slip out before the math, and stray lines never reach the page', () => {
+  const run = (full, size) => { const r = R.reader(); let s = ''; for (let i = 0; i < full.length; i += size) { s += r.feed(full.slice(i, i + size)); if (r.enough) break; } const o = r.finish(); return { shown: (s + (r.enough ? '' : o.rest)).trim(), story: o.story }; };
+  for (let n = 1; n < 15; n++) {
+    const a = run('{"kind":"reflex","what":"x"}\nYou set your shoulder to the oak. "Stop!" The door crashes down and Hobb falls.\n===\n{}', n);
+    assert.equal(a.shown, 'You set your shoulder to the oak. "Stop!"'); assert.equal(a.story, a.shown);
+    const b = run('{"kind":"free"}\nThe rivet moves.\n\n> Press the loose rivet again\n\n*Quiet*, he says.\n\n---\n===\n{}', n);
+    assert.equal(b.shown.replace(/\n+/g, '|'), 'The rivet moves.|*Quiet*, he says.'); assert.doesNotMatch(b.story, /Press|---/);
+  }
+});
+test('the world keeps up with itself: things change, old truths go, questions close', () => {
+  const w = world({ facts: ['The rivet is loose in its socket', 'Hobb has a daughter called Tilly'], threads: ['Will the rivet come free', 'What happened to the cart'] }), p = place(), hobb = R.newPerson({ name: 'Hobb', core: 'c', mem: ['Heard the prisoner counting numbers'] }, 'hobb');
+  R.applyChanges(w, p, [hobb], { things: [{ name: 'iron bar', now: 'bent on the floor' }, { name: 'a rivet', now: 'on the straw', mass: 0.02 }, { name: 'a cannon', now: 'loaded' }], gone: ['glass jar'], untrue: ['F1'], closed: ['Q1'], facts: ['The rivet fell out'], people: [{ id: 'hobb', remember: 'Heard the prisoner counting numbers again' }] }, 'won');
+  assert.equal(p.things.find(t => t.name === 'an iron bar').now, 'bent on the floor'); assert(p.things.some(t => t.name === 'a rivet')); assert(!p.things.some(t => t.name === 'a cannon')); assert(!p.things.some(t => t.name === 'a glass jar'));
+  assert.deepEqual(w.facts, ['Hobb has a daughter called Tilly', 'The rivet fell out']); assert.deepEqual(w.threads, ['What happened to the cart']); assert.deepEqual(hobb.mem, ['Heard the prisoner counting numbers again']);
+});
+test('people can be knocked out or killed, but only by something that happened', () => {
+  const mk = () => R.newPerson({ name: 'Hobb', core: 'c', feel: { trust: 9 } }, 'hobb'), hit = (h, state, o, w = world(), p = place()) => (R.applyChanges(w, p, [h], { open: ['x'], people: [{ id: 'hobb', state }] }, o), p);
+  const a = mk(); hit(a, 'dead', null); assert.equal(a.state, 'ok');
+  const b = mk(); hit(b, 'out', 'won'); assert.equal(b.state, 'out'); for (let i = 0; i < 6; i++) R.passTime(world(), [b]); assert.equal(b.state, 'ok');
+  const c = mk(); hit(c, 'dead', 'won'); const p = hit(c, 'ok', null); assert.equal(c.state, 'dead'); assert.equal(p.exits[0].blocked, 'locked');
+});
+test('a danger on its way arrives', () => {
+  const w = world(), p = place(); R.applyChanges(w, p, [], { coming: { what: 'the captain', in: 2 } }, null); assert.equal(w.clock.left, 2);
+  R.applyChanges(w, p, [], { coming: { what: 'a dragon', in: 5 } }, null); assert.equal(w.clock.what, 'the captain');
+  R.passTime(w, []); R.passTime(w, []); assert.equal(w.clock.left, 0); R.applyChanges(w, p, [], {}, null); assert.equal(w.clock, null);
+});
