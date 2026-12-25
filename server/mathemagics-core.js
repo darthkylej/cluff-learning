@@ -120,28 +120,46 @@ export function spellOf(v, place, w, here = []) {
 export const gemRoom = g => g.cap - g.held;
 const fragile = place => list(place?.things).slice().sort((a, b) => (b.fragile || 0) - (a.fragile || 0))[0]?.name || 'the nearest breakable thing';
 
-// Where the energy would run: a gem if one can do it, else the heart.
+/* Which of the hero's own gems the words mean: "the red gem", "my gems", "the green gem
+   and the red one". Empty when they mean something else, such as a fire or a river. */
+const ANY_GEM = /^(?:(?:all|both|every|each|two|three|four|five|six|the|my|of|own|energy|stored|power|heat|in|inside|from|out|bit|scrap|drop|and)\s+)*(?:gems?|gemstones?|jewels?|stones)(?:\s+(?:i|you|we|they)\s+\w+|\s+in (?:my|his|her|their|the) (?:pocket|hand|pouch|pack)s?)?$/;
+export function gemsMeant(w, words) {
+  let t = line(words, 120).toLowerCase(); const hit = [];
+  for (const g of list(w.gems).slice().sort((a, b) => bare(b.name).length - bare(a.name).length)) { const n = bare(g.name); if (n && inside(t, n)) { hit.push(g); t = t.replace(n, ' '); } }
+  return hit.length ? w.gems.filter(g => hit.includes(g)) : ANY_GEM.test(t.trim()) ? w.gems.slice() : [];
+}
+export const wantsAll = text => /\b(all|everything|every (?:bit|scrap|drop|last)|entire|whole)\b/i.test(text || '');
+export const heldIn = gems => tidy(gems.reduce((n, g) => n + g.held, 0));
+
+// Where the energy would run: gems if they can do it, else the heart.
 export function route(w, s) {
-  const flow = FORMS[s.form]?.flow || 'give';
-  const named = x => x && !/^(me|my|myself|self|heart|my heart|gem|my gem|none|unknown|unsaid)$/i.test(x);
+  const flow = FORMS[s.form]?.flow || 'give', mine = gemsMeant(w, flow === 'give' ? s.from : s.to);
+  const named = x => x && !mine.length && !/^(me|my|myself|self|heart|my heart|gem|my gem|none|unknown|unsaid)$/i.test(x);
   const src = flow === 'give' && named(s.from) ? s.from : '';
   const dst = flow === 'take' && named(s.to) ? s.to : '';
   const unsaid = flow === 'take' && !line(s.to, 60).replace(/^(none|unknown|unsaid)$/i, '');
-  const through = !!src || !!dst || unsaid;
-  const fits = g => through || flow === 'take' ? gemRoom(g) >= s.energy : g.held >= s.energy;
-  const gem = w.gems.filter(fits).sort((a, b) => a.cap - b.cap)[0] || null;
-  return { flow, src, dst, unsaid, through, gem };
+  const through = !!src || !!dst || unsaid, room = through || flow === 'take', can = g => room ? gemRoom(g) : g.held;
+  const one = l => l.filter(g => can(g) >= s.energy).sort((a, b) => a.cap - b.cap)[0], sum = l => tidy(l.reduce((n, g) => n + can(g), 0));
+  // One gem if one will do, the ones they named first. Otherwise several share it, except when energy only passes through.
+  const pick = l => { const g = one(l); if (g) return [g]; return !through && l.length > 1 && sum(l) >= s.energy ? l : null; }, gems = (mine.length && pick(mine)) || pick(list(w.gems)) || [];
+  let left = s.energy; const shares = gems.map(gem => { const n = tidy(Math.min(left, can(gem))); left = tidy(left - n); return { gem, n }; }).filter(x => x.n > 0);
+  return { flow, src, dst, unsaid, through, gem: gems[0] || null, shares };
 }
+// Only a gem that has to take energy in can be forced past what it can bear. One that gives simply runs dry.
+export function forced(w, s) { const r = route(w, s); if (r.gem || !w.gems.length || (r.flow === 'give' && !r.through)) return null; const mine = gemsMeant(w, r.flow === 'give' ? s.from : s.to); return (mine.length ? mine : w.gems).slice().sort((a, b) => gemRoom(b) - gemRoom(a))[0]; }
+// The most the hero could move this way without their heart.
+export function capacity(w, s) { const r = route(w, { ...s, energy: 0 }), mine = gemsMeant(w, r.flow === 'give' ? s.from : s.to), l = mine.length ? mine : w.gems; return r.through ? Math.max(0, ...l.map(gemRoom)) : l.reduce((n, g) => n + (r.flow === 'take' ? gemRoom(g) : g.held), 0); }
 
 // Before casting. Numbers only for the laws the player knows; a feeling for the rest.
+const together = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
 export function weigh(w, s) {
-  const r = route(w, s), total = w.strain + s.energy, gems = w.laws.includes('gem');
+  const r = route(w, s), total = w.strain + s.energy, gems = w.laws.includes('gem'), used = r.shares.map(x => x.gem), names = together(used.map(g => g.name)), f = forced(w, s);
   return { energy: s.energy, via: r.gem ? 'gem' : 'heart',
-    gem: r.gem ? { name: r.gem.name, ...(gems ? { cap: r.gem.cap, held: r.gem.held } : {}) } : null,
+    gem: r.gem ? { name: names, many: used.length > 1, ...(gems ? { cap: tidy(used.reduce((n, g) => n + g.cap, 0)), held: heldIn(used) } : {}) } : null,
     heart: w.laws.includes('heart') ? { limit: HEART_LIMIT, used: Math.round(w.strain) } : null,
-    feel: r.gem ? `${r.gem.name} grows warm against your skin.` : total < FELT ? 'It feels light. You could do this all day.' : total <= HEART_LIMIT ? 'It is heavy, right behind your ribs.'
+    feel: r.gem ? `${names} ${used.length > 1 ? 'grow' : 'grows'} warm against your skin.` : total < FELT ? 'It feels light. You could do this all day.' : total <= HEART_LIMIT ? 'It is heavy, right behind your ribs.'
       : total <= 300 ? 'Everything in you pulls back from it.' : 'It is like looking up at a falling mountain.',
-    gems: w.gems.map(g => ({ name: g.name })) };
+    force: f ? { name: f.name, ...(gems ? { room: tidy(gemRoom(f)) } : {}) } : null };
 }
 
 export function cast(w, s, quality, place) {
@@ -149,8 +167,10 @@ export function cast(w, s, quality, place) {
   const law = id => { const n = learn(w, id); if (n) out.news.push(n); };
   if (r.gem) {
     law('gem');
-    if (!r.through) r.gem.held = tidy(r.gem.held + (r.flow === 'take' ? s.energy : -s.energy));
-    out.notes.push(`${s.energy} joules ran through ${r.gem.name}. It now holds ${r.gem.held} of ${r.gem.cap}.`);
+    for (const { gem, n } of r.shares) {
+      if (!r.through) gem.held = tidy(gem.held + (r.flow === 'take' ? n : -n));
+      out.notes.push(`${n} joules ${r.through ? 'ran through' : r.flow === 'take' ? 'went into' : 'came out of'} ${gem.name}. It now holds ${gem.held} of ${gem.cap}.`);
+    }
   } else {
     w.strain = tidy(w.strain + s.energy);
     if (w.strain > HEART_LIMIT) {
@@ -415,6 +435,8 @@ const parse = (text) => { const b = balanced(text); if (!b) return null; try { r
 export const LEAD = new Set(['reflex', 'fight', 'spell', 'go']);
 const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
+// The storyteller thinking aloud about its orders instead of telling the story.
+const ALOUD = /\bthe verdict (?:below|above|is|follows|says)\b|\bfacts as given\b|\bthe wording says\b|\b(?:the|this|my) (?:JSON|prompt|briefing|instructions?)\b|\bas (?:the )?storyteller\b|\b(?:I|let me) (?:need|have|will|should|must)(?: to)? (?:write|tell|follow|continue|output)\b/i, HELD = 240;
 const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
 const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
@@ -429,6 +451,8 @@ function ownWords(text) {
 function tidyStory(text, all) {
   const ls = text.split('\n');
   if (!all) { const last = ls.pop(); let end = 0; for (const m of last.matchAll(/[.!?…]+["”’'*)]*(?=\s)/g)) end = m.index + m[0].length; ls.push(last.slice(0, end)); }   // the sentence still being written waits
+  // The first paragraph is read before any of it is shown.
+  const first = ls.findIndex(l => l.trim()); if (!all && first >= 0 && !ls.slice(first + 1).length && ls[first].length < HELD) return ''; if (first >= 0 && ALOUD.test(ls[first])) ls[first] = '';
   return ls.filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, '').replace(/<\/?[a-z][\w-]*[^<>\n]{0,60}>(?:[^<>\n]{0,40}<\/[a-z][\w-]*>)?/gi, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
 }
 // The first sentences only, so the result cannot be given away before it is decided.
@@ -458,7 +482,7 @@ export function strangers(story, seen, known) {
   return out.slice(0, 4);
 }
 // The hero means to be somewhere else, so it is worth asking where the page left them.
-export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
+export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 
 /* Which way did they mean? Going on never means going back where they just came from,
    unless they say so. exits: from the map. picked: what the storyteller chose. */

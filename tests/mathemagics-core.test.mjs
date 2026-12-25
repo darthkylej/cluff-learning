@@ -320,3 +320,25 @@ test('setting out is told from talking', () => {
   for (const t of ['Lead the riders along the road towards the fort', 'walk around the oak', 'We ride at once']) assert(R.setsOut(t), t); for (const t of ['Ask her name', 'Inspect the gems']) assert(!R.setsOut(t), t);
 });
 test('a fort, a field and a camp can be drawn', () => { for (const art of ['fort', 'field', 'camp']) { const s = P.arrange({ id: `out-${art}`, name: art, art, look: '', things: [], people: [], exits: [] }, world({ sky: 'night', hero: { who: 'boy' } })); assert(s.ground); } });
+
+/* ── Gems give what is in them, 2026-12-25 ──────────────────── */
+const three = () => world({ gems: [{ name: 'a green gem', cap: 100, held: 90 }, { name: 'a pale green gem', cap: 100, held: 80 }, { name: 'a red gem', cap: 200, held: 200 }], laws: ['gem', 'heart'] });
+test('a gem named as the source gives its own energy and never bursts', () => {
+  const w = three(), s = { form: 'push', thing: 'oil', energy: 45, from: 'the green gem, the pale green gem and the red gem', to: 'the oil' };
+  assert.equal(R.gemsMeant(w, s.from).length, 3); assert.deepEqual(R.gemsMeant(w, 'the pale green gem').map(g => g.name), ['a pale green gem']); assert.equal(R.gemsMeant(w, 'all the energy in the gems').length, 3); assert.equal(R.gemsMeant(w, 'my gems').length, 3);
+  for (const t of ['the fire', '', 'the river', 'the gem in the statue', 'the stone wall']) assert.equal(R.gemsMeant(w, t).length, 0, t);
+  const v = R.weigh(w, s); assert.equal(v.via, 'gem'); assert.equal(v.force, null); R.cast(w, s, 'true', place()); assert.equal(R.heldIn(w.gems), 325); assert.equal(w.strain, 0);
+});
+test('several gems share what one cannot give, and the red one is used when it is named', () => {
+  const w = three(), s = { form: 'push', thing: 'oil', energy: 370, from: 'the gems' }, v = R.weigh(w, s); assert.equal(v.gem.many, true); assert.equal(v.gem.held, 370); R.cast(w, s, 'true', place()); assert.deepEqual(w.gems.map(g => g.held), [0, 0, 0]);
+  const x = three(); R.cast(x, { form: 'push', thing: 'oil', energy: 50, from: 'the red gem' }, 'true', place()); assert.deepEqual(x.gems.map(g => g.held), [90, 80, 150]);
+  const y = three(); R.cast(y, { form: 'stop', thing: 'cart', energy: 15, to: 'the pale green gem' }, 'true', place()); assert.equal(y.gems[1].held, 95);
+  assert.equal(R.forced(w, { form: 'push', energy: 30, from: '' }), null);      // empty gems run dry, they do not burst
+});
+test('only a gem with no room can be forced, and the one offered is the one that breaks', () => {
+  const w = three(), s = { form: 'cool', thing: 'fire', energy: 60, to: 'the river' }; assert.equal(R.forced(w, s).name, 'a pale green gem'); assert.deepEqual(R.weigh(w, s).force, { name: 'a pale green gem', room: 20 });
+});
+test('the storyteller thinking aloud never reaches the page', () => {
+  const r = R.reader(false), page = 'The gems are not red. You are holding two, and the wording says three. The verdict below follows the facts as given.\n\nThe oil slides back. You breathe.\n===\n{}'; let shown = ''; for (let i = 0; i < page.length; i += 7) shown += r.feed(page.slice(i, i + 7)); const f = r.finish();
+  assert.equal((shown + f.rest).trim(), 'The oil slides back. You breathe.'); assert.equal(f.story, 'The oil slides back. You breathe.');
+});
