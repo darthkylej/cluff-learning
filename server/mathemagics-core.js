@@ -117,6 +117,24 @@ export function spellOf(v, place, w, here = []) {
   return s;
 }
 
+/* Did the words ask for mathemagics at all? Giving orders or bluffing is not a spell,
+   and a spell is never cast on something the words do not point to. */
+const CRAFT = /\b(?:mathemagics?|magic(?:ally)?|spell|joules?|energy|sine|waves?|gems?)\b|\d/i;
+const ORDERS = /^\s*(?:i\s+)?(?:(?:quietly|loudly|then)\s+)?(?:shout|command|order|tell|ask|say|yell|bluff|claim|whisper|call (?:out|to))\b/i;
+const DOES = {
+  lift: /lift|rais|float|weigh|hoist|levitat/i, fall: /catch|soften|slow|cushion|fall/i, push: /push|throw|hurl|shov|slid|knock|fling|send|mov|launch|toss|shoot|roll|drive|force/i, stop: /stop|halt|still|freeze/i,
+  heat: /heat|warm|burn|boil|ignite|light/i, cool: /cool|chill|cold|douse|snuff|put .{0,30}out|quench/i, melt: /melt|thaw/i, freeze: /freez|frost|ice/i,
+  light: /light|glow|flash|shine|glare|bright|blind/i, dark: /dark|dim|snuff|put .{0,30}out|drink/i, sound: /sound|voice|shout|noise|bang|hum|speak|call|yell|echo/i, hush: /hush|silen|quiet|muffle/i,
+  slick: /slick|slip|grease|friction/i, grip: /grip|stick|hold|friction/i, spring: /bend|spring|latch|bow|flex|snap/i, spark: /spark|lightning|shock|jolt|zap/i,
+  wind: /wind|gust|blow|air|breeze/i, shape: /carv|shap|cut|split|break|crack|hollow|dig/i,
+};
+export function asksMagic(text, form, thing) {
+  const t = String(text || '');
+  if (CRAFT.test(t) || /\b(?:again|once more|same thing)\b/i.test(t)) return true;
+  if (ORDERS.test(t)) return form === 'sound' && /voice|sound/i.test(t);
+  return !!DOES[form]?.test(t) || String(thing || '').toLowerCase().split(/[^a-z]+/).some(w => w.length > 2 && !['the', 'and', 'with'].includes(w) && new RegExp(`\\b${w}`, 'i').test(t));
+}
+
 export const gemRoom = g => g.cap - g.held;
 const fragile = place => list(place?.things).slice().sort((a, b) => (b.fragile || 0) - (a.fragile || 0))[0]?.name || 'the nearest breakable thing';
 
