@@ -507,7 +507,14 @@ export function unrepeat(said) {
 }
 export const withoutRepeats = (said, story) => { const u = unrepeat(said); return (u.feed(story) + u.rest()) || story; };
 
-export function reader(wantVerdict = true) {
+// Only the game breaks a gem. A page that says one broke, when the rules did not, loses that sentence.
+const BROKE = /\b(?:snap(?:s|ped)?|crack(?:s|ed)?|shatter(?:s|ed)?|burst(?:s|ing)?|splits?|splinter(?:s|ed)?|break(?:s|ing)?|broken?|explod(?:es?|ed)|crumbl(?:es?|ed)|fractur(?:es?|ed))\b/i;
+const SAID = /["“”]|\b(?:if|can|could|would|might|may|will|not|never|his|her|their)\b/i;
+export function gemsWhole(text) {
+  return text.replace(/[^.!?…\n]+(?:[.!?…]+["”’'*)]*)?/g, s => /\bgems?\b/i.test(s) && BROKE.test(s) && !SAID.test(s) ? '' : s).replace(/[ \t]{2,}/g, ' ').replace(/\n[ \t]+/g, '\n');
+}
+
+export function reader(wantVerdict = true, gemMayBreak = false) {
   let full = false, buf = '', sent = 0, start = -1, verdict = null;
   const clean = s => s.replace(/^[\s`]*(?:json\b)?[\s`]*/, '');
   // The story ends where the notes begin.
@@ -527,13 +534,17 @@ export function reader(wantVerdict = true) {
     },
     take(all) {
       const { story: raw, notes } = split(); let story = tidyStory(raw, all || notes !== null).replace(/^\s+/, '');
+      if (!gemMayBreak) {      // a sentence is judged whole, so it is shown whole
+        if (!all && notes === null) { let end = story.lastIndexOf('\n') + 1; for (const m of story.matchAll(END)) if (m.index + m[0].length < story.length) end = Math.max(end, m.index + m[0].length); story = story.slice(0, end); }
+        story = gemsWhole(story);
+      }
       if (LEAD.has(verdict?.kind)) { const o = opening(story); story = o.text; full = o.full; }
       const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
     },
     finish() {
       if (start < 0) start = buf.includes('{') ? buf.length : 0;      // half a verdict is not a story
       const rest = self.take(true), { story: raw, notes } = split();
-      let story = tidyStory(raw, true).trim();
+      let story = tidyStory(raw, true).trim(); if (!gemMayBreak) story = gemsWhole(story).trim();
       if (LEAD.has(verdict?.kind)) story = opening(story).text;
       return { rest, verdict: verdict || { kind: 'free' }, story, changes: (notes && parse(notes)) || {} };
     },

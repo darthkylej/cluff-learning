@@ -171,8 +171,8 @@ export function createMathemagics(lib) {
   }
 
   // Streams one telling. onText gets story words as they arrive. The page's gate can end it early.
-  async function tell(env, uid, job, system, user, verdict, onText, gate) {
-    const t0 = Date.now(); let first = null; const usage = {}, rd = R.reader(verdict);
+  async function tell(env, uid, job, system, user, verdict, onText, gate, gemMayBreak) {
+    const t0 = Date.now(); let first = null; const usage = {}, rd = R.reader(verdict, gemMayBreak);
     const res = await claude(env, { max_tokens: 1100, stream: true, system, messages: [{ role: 'user', content: user }] });
     const dec = new TextDecoder(); let buf = '', stop = '', wrote = 0;
     reading: for await (const chunk of res.body) {
@@ -482,11 +482,11 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   }
 
   // The AI tells a result the rules have already settled.
-  async function outcome(env, uid, S, L, note, result, entries, send, news = []) {
+  async function outcome(env, uid, S, L, note, result, entries, send, news = [], gemMayBreak = false) {
     const { w, place } = S, here = place.people.concat(w.party), past = await recent(env, uid, 10); if (result === 'lost') w.tries++;
     const pages = past.concat(entries.map(([who, text]) => ({ who, text })));
     if (entries.length) send({ t: 'say', s: '\n\n' });       // a new paragraph after what is already on the page
-    const page = pageGate(env, uid, send, pages.slice(-4)), before = pages.at(-1)?.who === 'story' ? pages.at(-1).text : '', fresh = R.unrepeat(before), r = await tell(env, uid, 'outcome', systemOf(L, teacherHere(L, here) ? [CHANGES, TEACH] : [CHANGES]), `${briefing(S, here, pages)}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next, then === and the JSON.`, false, s => { const t = fresh.feed(s); if (t) page.say(t); }, page); const tail = fresh.rest(); if (tail && !page.stopped) page.say(tail); r.story = R.withoutRepeats(before, r.story);
+    const page = pageGate(env, uid, send, pages.slice(-4)), before = pages.at(-1)?.who === 'story' ? pages.at(-1).text : '', fresh = R.unrepeat(before), r = await tell(env, uid, 'outcome', systemOf(L, teacherHere(L, here) ? [CHANGES, TEACH] : [CHANGES]), `${briefing(S, here, pages)}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next, then === and the JSON.`, false, s => { const t = fresh.feed(s); if (t) page.say(t); }, page, gemMayBreak); const tail = fresh.rest(); if (tail && !page.stopped) page.say(tail); r.story = R.withoutRepeats(before, r.story);
     if (r.refused) throw new Stopped({ side: 'typed', category: 'unfit', why: 'The storyteller refused.', text: S.aim || '' });
     const bad = await page.done(G.shownIn(r.changes)); if (bad) throw new Stopped(bad);
     delete w.slip; S.seen = pages.map(l => l.text).join('\n'); news.push(...await apply(env, uid, S, L, r.changes, result, r.story)); const after = await follow(env, uid, S, L, r.changes, result, news, r.story);
@@ -708,7 +708,7 @@ THE PAGE: ${story}` }] });
     if (gemBlown) {                        // told to use a gem that cannot hold it
       const g = gemBlown; w.gems = w.gems.filter(x => x !== g); w.pending = null; const frail = place.things.slice().sort((a, c) => c.fragile - a.fragile)[0];
       w.health = Math.max(5, w.health - 20);
-      return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. That gem burst, and it is already off the list of what the hero carries. The other gems are whole. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean));
+      return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. That gem burst, and it is already off the list of what the hero carries. The other gems are whole. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean), true);
     }
     const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null; if (out.worked) send({ t: 'fx', f: p.spell.form });
     if (out.died || R.isDead(w)) return die(env, uid, S, [], p.death || `You were right about the number. ${p.spell.energy.toLocaleString('en-US')} joules went through your heart${before ? `, on top of the ${Math.round(before)} it was still carrying` : ''}. A heart can bear ${R.HEART_LIMIT}. You never felt the floor.`, send, L, out.news);
