@@ -77,7 +77,7 @@ Then the story.
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
 const CHANGES = `After the full story write a line with only === and then one JSON object. Never leave out the === line. Leave out anything that did not change:
-{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
+{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words","looks":"for someone new, the closest of: ${Object.keys(R.LOOKS).join(', ')}"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
 - feel and mood are changes, from -4 to 4. A small kindness is 1. Debt up to 6 for something huge. feel is toward the hero.
 - where: always say it. It is "here" unless the hero is on the far side of a way out when the page ends.
 - move: every time something changes hands, is picked up, put down, thrown or used up. here means lying in this place, gone means destroyed or used up. Leave out what stayed where it was.
@@ -106,7 +106,7 @@ const PLACE_TOOL = {
     trouble: { type: 'string', description: 'For the storyteller only: what is wrong here, why, who knows, and at least two ways it could be put right, one of them without a fight.' },
     things: { type: 'array', minItems: 6, maxItems: 8, items: { type: 'object', required: ['name', 'mass', 'height', 'speed', 'fragile'], properties: { name: { type: 'string' }, mass: { type: 'number', description: 'kg, realistic' }, height: { type: 'number', description: 'meters above the ground' }, speed: { type: 'number', description: 'meters a second, 0 if still' }, fragile: { type: 'integer', description: '0 to 10' }, weapon: { type: 'integer', description: 'only for a usable weapon, 1 to 3' } } } },
     gem: { type: 'string', description: 'Only if told to include a gem: its name and where it is, under 6 words.' },
-    people: { type: 'array', maxItems: 2, items: { type: 'object', required: ['name', 'core', 'values', 'mood', 'feel'], properties: { name: { type: 'string' },
+    people: { type: 'array', maxItems: 2, items: { type: 'object', required: ['name', 'core', 'looks', 'values', 'mood', 'feel'], properties: { name: { type: 'string' }, looks: { type: 'string', enum: Object.keys(R.LOOKS), description: `The picture that fits best: ${Object.entries(R.LOOKS).map(([k, v]) => `${k}, ${v}`).join('; ')}.` },
       core: { type: 'string', description: 'Never changes: who they are, how they talk, deepest want, deepest fear, a line they will not cross, one secret. Under 90 words.' },
       values: { type: 'object', description: 'greed, honesty, courage, kindness, ambition, each 0 to 10' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each 0 to 10' }, feel: { type: 'object', description: 'toward the hero: trust, affection, respect, fear, debt, each -10 to 10' } } } },
     exits: { type: 'array', minItems: 2, maxItems: 2, items: { type: 'object', required: ['name', 'blocked'], properties: { name: { type: 'string', description: 'What the hero sees of the way, under 8 words' }, blocked: { type: 'string', description: 'What blocks it, with a weight or size, or empty. At most one is blocked.' }, hidden: { type: 'boolean', description: 'True for at most one: a way nobody would see at first.' } } } },
@@ -253,13 +253,13 @@ export function createMathemagics(lib) {
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
   async function apply(env, uid, S, L, changes, result, story = '') {
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
-    const come = S.map.elsewhere().filter(p => R.acts(story, p.name)).map(p => ({ id: p.id }));
+    const come = S.map.elsewhere().filter(p => R.acts(story, p.name) && !S.place.people.concat(S.w.party).some(q => R.firstName(q.name) === R.firstName(p.name))).map(p => ({ id: p.id }));
     await bring(env, uid, S, { arrive: [...(Array.isArray(changes?.arrive) ? changes.arrive : []), ...come] });
     for (const c of come) { const p = S.place.people.find(x => x.id === c.id); if (p?.state === 'out') p.state = 'ok'; } const here = S.place.people.concat(S.w.party);
-    const before = new Map(here.map(p => [p.id, p.mood.fear])), said = R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here), S.map.oneOfAKind);
+    const before = new Map(here.map(p => [p.id, { ...p.mood }])), said = R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here), S.map.oneOfAKind);
     // How everyone stands in the picture follows from what they just did.
-    for (const p of S.place.people.concat(S.w.party)) p.pose = P.poseOf(story, p.name, p.mood.fear - (before.get(p.id) ?? p.mood.fear));
-    S.w.pose = result === 'lost' || said.some(t => /^−\d+ health/.test(t)) ? 'startled' : /^(i )?(say|tell|ask|talk|answer|shout|whisper|beg|thank|offer|explain|promise|greet|lie)\b|["“]/i.test(S.aim || '') ? 'talk' : 'stand'; return said;
+    for (const p of S.place.people.concat(S.w.party)) p.pose = P.poseOf(story, p.name, before.get(p.id) || p.mood, p.mood);
+    S.w.pose = said.some(t => /^−\d+ health/.test(t)) || (result === 'lost' && S.did) ? 'hurt' : result === 'lost' ? 'startled' : result === 'won' && S.did === 'spell' ? 'cast' : result === 'won' ? 'happy' : /^(i )?(say|tell|ask|talk|answer|shout|whisper|beg|thank|offer|explain|promise|greet|lie)\b|["“]/i.test(S.aim || '') ? 'talk' : 'stand'; return said;
   }
 
   /* ── A place that has never been seen ───────────────────────── */
@@ -279,6 +279,7 @@ Twist: ${roll.twist}.
 ${roll.link ? `Tie it to something already true, naturally: ${roll.link}` : ''}
 ${roll.gem ? 'Include one gem, plain and overlooked, somewhere that makes sense. The people here do not know what it is for.' : 'No gem here.'}
 Exits lead toward: ${roll.next.map(l => R.LANDS[l]).join('; ')}.
+Names already taken, never give one of these to someone new: ${[...new Set(map.names())].join(', ')}.
 Things should be ordinary and useful, light and heavy, some high up, some moving, one very fragile. Weights must be realistic.` }] });
     const data = await res.json(); raw = (data.content || []).find(c => c.type === 'tool_use')?.input;
     await spend(env, uid, 'place', data.usage || {}, null, Date.now() - t0);
@@ -286,7 +287,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     const v = await judge(env, uid, 'written', JSON.stringify(raw).replace(/[{}[\]"]/g, ' ')); if (v.category === 'ok') break;
     await flag(env, uid, { ...v, side: 'written' }, JSON.stringify(raw)); if (go) throw new Error('The next place was not fit to print.');
     }
-    const p = R.checkPlace(raw, roll, exit.id, { id: from.id, name: from.name }); p.gen = true; if (roll.gem) p.gem = true;
+    const p = R.checkPlace(raw, roll, exit.id, { id: from.id, name: from.name }, map.names()); p.gen = true; if (roll.gem) p.gem = true;
     for (const x of L.later || []) if (s.made >= x.after && !ways.some(q => (q.a === x.id || q.b === x.id) && !(L.places[x.id]?.exits || []).some(e => M.pathId(x.id, e.id) === q.id))) { p.exits.splice(-1, 0, { id: x.id, name: x.name, blocked: '' }); break; }
     const made = M.rowsFrom([p]); await insertPlaces(env, uid, made); map.add(made);
   }
@@ -346,7 +347,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   function challengeView(w) {
     const p = w.pending; if (!p) return null;
     if (p.kind === 'reflex') return { kind: 'reflex', what: p.what, risk: p.risk, n: R.RISK[p.risk].n };
-    if (p.kind === 'fight') return { kind: 'fight', foe: p.foe, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name) };
+    if (p.kind === 'fight') return { kind: 'fight', foe: { ...p.foe, pic: P.foePic(p.foe.name) }, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name) };
     if (p.stage === 'cast') return { kind: 'cast', what: p.what, done: (p.steps || []).map(s => s.found), ...R.weigh(w, p.spell) };
     return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
   }
@@ -556,7 +557,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   /* ── A challenge comes back from the browser ────────────────── */
   const solve = (request, env, ctx, uid, b) => streamed(request, env, ctx, uid, async send => {
     const S = await begin(env, uid); if (!S) { send({ t: 'err', m: 'The last page is still being written.' }); return; }
-    const { w, place } = S, L = await lore(env), p = w.pending; S.aim = p?.aim;
+    const { w, place } = S, L = await lore(env), p = w.pending; S.aim = p?.aim; S.did = p?.kind;
     if (!p) { await free(env, uid); send({ t: 'world', w: view(S, L), news: [] }); return; }
     const show = async news => { await save(env, uid, S); send({ t: 'world', w: view(S, L), news }); };
 

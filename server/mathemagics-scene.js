@@ -10,6 +10,7 @@
    it stands, h is how tall it is. The wall meets the floor at 820.
    Rooms arranged by hand are the `scenes` row of mathemage_lore.
 ============================================================ */
+import { isWoman, LOOKS } from './mathemagics-core.js';
 const WALL = 822;
 const seed = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const roll = t => { let n = seed(t) || 1; return () => (n = (Math.imul(n, 48271) >>> 0) % 2147483647) / 2147483647; };
@@ -18,13 +19,20 @@ const low = s => String(s || '').toLowerCase();
 /* ── Which piece is it? The first line that fits ────────────── */
 // [ words, piece, height, where: floor | small | wall | none ]
 const THINGS = [
+  [/\b(roast|roasted) \w+|\bjoint of meat\b/, 'roast', 66, 'small'], [/\b(mug|tankard|ale cup)\b/, 'mug', 52, 'small'], [/\b(soup|stew|porridge|broth)$|\bbowl of (soup|stew|porridge|broth)\b/, 'soup-bowl', 56, 'small'], [/\bcheese\b/, 'cheese', 60, 'small'], [/\b(pie|tart|pasty)$/, 'pie', 52, 'small'], [/\b(apples?|bowl of fruit)$/, 'apples', 74, 'small'], [/\b(carrots|turnips|radishes)$/, 'carrots', 84, 'small'], [/\bloaf( of [\w -]*bread)?$/, 'bread', 56, 'small'],
+  [/\bfruit (stall|stand)\b/, 'stall-fruit', 390, 'back'], [/\b(cloth|weaver'?s|silk) (stall|stand)\b/, 'stall-cloth', 390, 'back'], [/\bfish (stall|stand)\b/, 'stall-fish', 390, 'back'], [/\b(stall|booth)$/, 'stall-empty', 390, 'back'], [/\b(carpets|rugs|rolls of cloth|bolts of cloth)$/, 'rugs', 235, 'floor'], [/\bcages?$/, 'cages', 250, 'floor'], [/\b(crates?|boxes) of (vegetables|cabbages?|onions|potatoes|turnips)\b|\bvegetables$/, 'vegetables', 235, 'floor'], [/\b(abacus|counting frame)\b/, 'abacus', 96, 'small'],
+  [/\b(round|wooden) shield\b/, 'shield-round', 140, 'floor'], [/\bshield$/, 'shield-steel', 155, 'floor'], [/\b(leather (armor|jerkin|vest)|armor)$/, 'leather-armor', 160, 'floor'], [/\bchain ?mail\b|\bmail shirt\b|\bhauberk\b/, 'mail', 160, 'floor'], [/\b(helmet|helm)$/, 'helmet', 82, 'small'], [/\bboots$/, 'boots', 86, 'small'], [/\b(gloves|gauntlets)$/, 'gloves', 56, 'small'], [/\b(cloak|cape)$/, 'cloak', 200, 'floor'],
+  [/\banvil\b/, 'anvil', 175, 'floor'], [/\b(forge|furnace|kiln)$/, 'forge-fire', 460, 'back'], [/\bbellows\b/, 'bellows', 195, 'floor'], [/\bgrindstone\b/, 'grindstone', 235, 'floor'], [/\btrough$/, 'trough', 145, 'floor'], [/\b(mine|ore) ?cart\b/, 'mine-cart', 235, 'floor'], [/\bpick ?axe\b|\bpick$/, 'pickaxe', 120, 'small'], [/\b(hammer|tongs|smith'?s tools)$/, 'smith-tools', 105, 'small'],
+  [/\b(desk|writing table)$/, 'desk', 235, 'floor'], [/\btelescope\b|\bspyglass on a stand\b/, 'telescope', 255, 'floor'], [/\bglobe\b/, 'globe', 190, 'floor'], [/\b(shelf|rack|row) of (bottles|potions|vials)\b/, 'potion-shelf', 240, 'wall'], [/\b(open|great|huge) book\b|\blectern\b|\bbook ?stand\b/, 'book-stand', 230, 'floor'], [/\bbubbling (pot|cauldron)\b|\bcauldron$/, 'cauldron', 205, 'floor'], [/\bhourglass\b/, 'hourglass', 100, 'small'], [/\b(balance|brass|weighing|merchant'?s)? ?scales?$/, 'scales', 115, 'small'],
+  [/\bcracked (\w+ )?(gem|jewel|crystal|stone)\b/, 'gem-cracked', 46, 'small'], [/\b(red|glowing|crimson) (\w+ )?(gem|jewel|crystal)\b|\bruby\b/, 'gem-red', 52, 'small'], [/\bgreen (\w+ )?(gem|jewel|crystal)\b|\bemerald\b/, 'gem-green', 46, 'small'], [/\b(gem|jewel|sapphire)\b/, 'gem-blue', 44, 'small'], [/\b(pile|heap|hoard) of (gold|treasure|coins)\b/, 'gold-pile', 120, 'floor'], [/\b(gold|golden|silver) (cup|goblet)\b|\bchalice\b/, 'gold-cup', 72, 'small'], [/(?<!key )\b(gold|silver|jeweled|signet|wedding|finger|brass) ring$/, 'ring', 36, 'small'], [/\b(map|chart)$/, 'map', 48, 'small'],
+  [/\b(knife|dagger)$/, 'knife', 82, 'small'], [/\bshort sword\b/, 'short-sword', 135, 'small'], [/\b(sword|blade)$/, 'long-sword', 150, 'small'], [/\b(long|short|hunting )?bow$/, 'bow', 160, 'small'], [/\b(quiver|arrows)\b/, 'quiver', 130, 'small'], [/\bstaff$/, 'staff', 200, 'small'], [/(?<!pick)\b(axe|hatchet)$/, 'axe', 120, 'small'], [/\b(spear|pike|halberd)$/, 'spear', 215, 'small'],
   // Animals. They breathe.
   [/\b(squirrel)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'squirrel', 62, 'floor'], [/\b(rats?|mouse)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rat', 44, 'floor'], [/\b(cat|kitten|tomcat)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cat', 88, 'floor'], [/\b(crow|raven|rook|jackdaw)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'crow', 80, 'floor'], [/\b(rabbit|hare)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rabbit', 74, 'floor'], [/\b(hedgehog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'hedgehog', 48, 'floor'], [/\b(chicken|hen|rooster)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'chicken', 84, 'floor'], [/\b(horse|mare|pony|stallion|nag)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'horse', 470, 'floor'], [/\b(deer|stag|doe|hart)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'deer', 430, 'floor'], [/\b(hound|wolfhound|dog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'wolfhound', 265, 'floor'], [/\b(cow|ox|bull)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cow', 350, 'floor'], [/\b(donkey|mule|ass)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'donkey', 345, 'floor'], [/\b(bear)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'bear', 340, 'floor'], [/\b(honey)?bees?( swarm)?$|\bswarm of bees\b/, 'bees', 185, 'air'],
   [/\b(shop|gate|inn|hanging|swinging|tavern)[ -]sign\b|\bsignboard\b/, 'shop-sign', 290, 'floor'], [/\b(signpost|sign ?post|crossroads sign|sign)\b/, 'signpost', 280, 'floor'],
   [/\b(door|gate|portcullis|grille|grate|trapdoor|bar across)\b/, null],            // drawn as ways out
   [/\bkey ?ring|ring of keys|keys\b/, 'key-ring', 52, 'small'], [/\bkey\b/, 'key', 46, 'small'], [/\b(winch|windlass)\b/, 'winch', 240, 'floor'],
   [/\b(coins?|money|gold pieces)\b/, 'coins', 44, 'small'], [/\brope\b/, 'rope', 62, 'small'], [/\b(letter|note|envelope|scroll)\b/, 'letter', 40, 'small'], [/\bspoon\b/, 'spoon', 48, 'small'], [/\bnail\b/, 'nail', 40, 'small'],
-  [/\b(tin cup|cup|mug|tankard)\b/, 'tin-cup', 44, 'small'], [/\b(flour|bread|dough|kitchen) table\b/, 'flour-table', 225, 'floor'], [/\bcard table\b/, 'card-table', 210, 'floor'], [/\btable\b/, 'round-table', 215, 'floor'], [/\brocking ?chair\b/, 'rocking-chair', 225, 'floor'], [/\b(chair|armchair)$/, 'chair', 225, 'floor'], [/\b(wardrobe|cupboard|armoire|dresser)$/, 'wardrobe', 430, 'back'], [/\b(book ?case|book ?shelf|shelf of books)\b/, 'bookcase', 430, 'back'], [/\bcounter$/, 'counter', 205, 'floor'], [/\bstool\b/, 'stool', 135, 'floor'], [/\bbench$/, 'plain-bench', 110, 'floor'], [/\bbench\b/, 'bench', 125, 'floor'],
+  [/\b(tin cup|cup|goblet)\b/, 'tin-cup', 44, 'small'], [/\b(flour|bread|dough|kitchen) table\b/, 'flour-table', 225, 'floor'], [/\bcard table\b/, 'card-table', 210, 'floor'], [/\btable\b/, 'round-table', 215, 'floor'], [/\brocking ?chair\b/, 'rocking-chair', 225, 'floor'], [/\b(chair|armchair)$/, 'chair', 225, 'floor'], [/\b(wardrobe|cupboard|armoire|dresser)$/, 'wardrobe', 430, 'back'], [/\b(book ?case|book ?shelf|shelf of books)\b/, 'bookcase', 430, 'back'], [/\bcounter$/, 'counter', 205, 'floor'], [/\bstool\b/, 'stool', 135, 'floor'], [/\bbench$/, 'plain-bench', 110, 'floor'], [/\bbench\b/, 'bench', 125, 'floor'],
   [/\b(straw (bed|mattress)|pallet|cot|heap of (damp )?straw|pile of straw)\b/, 'straw-bed', 150, 'floor'], [/\bbed$/, 'bed', 280, 'back'], [/\bchains?\b/, 'chains', 190, 'wall'], [/\b(weapon|sword|empty)? ?rack\b/, 'rack', 230, 'floor'], [/\bsoup cart\b/, 'soup-cart', 235, 'floor'],
   [/\b(hearth|fireplace)\b/, 'hearth', 500, 'back'], [/\b(copper|hanging)( \w+)? (pots?|pans?)\b/, 'copper-pots', 185, 'wall'], [/\b(loaf|loaves|bread)\b/, 'loaves', 78, 'small'], [/\b(sack|bag)\b/, 'flour-sack', 135, 'floor'],
   [/\b(shelf|shelves)\b|\bjars\b/, 'jar-shelf', 230, 'wall'], [/\b(butcher|chopping) ?block\b/, 'butcher-block', 160, 'floor'], [/\b(milk pail|pail of milk|churn)\b/, 'milk-pail', 105, 'floor'], [/\b(bucket|pail)\b/, 'bucket', 100, 'floor'],
@@ -42,7 +50,8 @@ const THINGS = [
   [/\b(standing stone|menhir)\b/, 'standing-stone', 260, 'floor'], [/\b(boulder|rock)$/, 'boulder', 200, 'floor'], [/\b(pebbles|river stones)\b/, 'pebbles', 62, 'small'], [/\bflat (stone|rock)\b/, 'flat-stone', 70, 'floor'], [/\b(rocks|stones|rubble)$/, 'rock-pile', 115, 'floor'],
 ];
 const BEASTS = new Set(['squirrel', 'rat', 'cat', 'crow', 'rabbit', 'hedgehog', 'chicken', 'horse', 'deer', 'wolfhound', 'cow', 'donkey', 'bear', 'bees']);
-const LAMP = { torch: [0.18, 300], hearth: [0.72, 420], brazier: [0.25, 280], campfire: [0.45, 280], candle: [0.2, 150], 'oil-lamp': [0.2, 130], lantern: [0.6, 210], 'lantern-hanging': [0.75, 260] };
+const FLAT = new Set(['knife', 'short-sword', 'long-sword', 'bow', 'staff', 'axe', 'spear', 'smith-tools', 'pickaxe']);      // lying down, not standing on their points
+const LAMP = { 'forge-fire': [0.8, 380], torch: [0.18, 300], hearth: [0.72, 420], brazier: [0.25, 280], campfire: [0.45, 280], candle: [0.2, 150], 'oil-lamp': [0.2, 130], lantern: [0.6, 210], 'lantern-hanging': [0.75, 260] };
 const OUT = /\b(out|doused|unlit|dead|snuffed|cold|empty|broken)\b/, GONE = /\b(smashed|shattered|destroyed|in pieces|burned up|burnt up|in splinters|fled|flew off|flown|ran off|bolted|scurried off|dead)\b/, SHOVED = /\b(shoved|pushed|slid|dragged|moved|aside|sideways|knocked|toppled|tipped|kicked|rolled|swung)\b/;
 export function pieceOf(t) {
   const n = low(t.name), hit = THINGS.find(([w]) => w.test(n)); if (!hit || !hit[1] || GONE.test(low(t.now))) return null;
@@ -62,18 +71,19 @@ const WAYS = [[/\bportcullis|iron gate\b/, 'portcullis', 460], [/\b(cell door|ba
   [/\b(stairs?|steps|stairway)\b.*\bdown\b|\bdown\b.*\b(stairs?|steps)\b|\bcellar\b/, 'stairs-down', 380], [/\b(stairs?|steps|stairway)\b/, 'stairs-up', 400], [/\b(tunnel|drain|pipe|sewer)\b/, 'tunnel', 400], [/\bladder\b/, 'ladder', 440], [/\b(warm|bright|lit)\b.*\b(doorway|arch|passage)\b/, 'arch-warm', 430], [/\b(arch|archway|doorway|passage|corridor|hall|cave|mouth|opening)\b/, 'arch-dark', 430]];
 
 /* ── Places nobody arranged by hand ─────────────────────────── */
-const PAINTED = { bridge: 'bridge', city: 'city', rooftops: 'rooftops', temple: 'temple' }, INSIDE = { forge: 'forge', crystal: 'crystal', cell: null };
+const PAINTED = { bridge: 'bridge', rooftops: 'rooftops', temple: 'temple' }, INSIDE = { crystal: 'crystal', cell: null };
 // Rooms: wall pieces first, then what stands on the floor. [piece, height, where, how likely]
 const ROOMS = {
   cottage: { back: [['hearth', 400], ['wardrobe', 420, 0.6], ['bookcase', 400, 0.35], ['bed', 285, 0.8]], wall: [['window-cottage', 215], ['window-cottage', 215, 0.6], ['jar-shelf', 215, 0.5]], floor: [['round-table', 210], ['chair', 225, 0.8], ['rocking-chair', 225, 0.6]] },
   tavern:  { back: [['hearth', 440]], wall: [['window-shuttered', 215], ['jar-shelf', 225], ['window-shuttered', 215, 0.6]], floor: [['counter', 215], ['round-table', 215], ['chair', 225], ['barrel', 165], ['round-table', 215, 0.6], ['plain-bench', 110, 0.6]] },
-  shop:    { back: [['wardrobe', 420, 0.5], ['bookcase', 410, 0.4]], wall: [['jar-shelf', 235], ['window-cottage', 225], ['jar-shelf', 235, 0.8]], floor: [['counter', 215], ['barrel', 160, 0.7], ['crate', 130, 0.7], ['basket', 100, 0.6]] },
-  tower:   { back: [['bookcase', 430], ['bookcase', 430, 0.5]], wall: [['window-round', 225], ['arrow-slit', 260, 0.7], ['torch', 185]], floor: [['round-table', 215], ['chair', 225], ['chest', 130, 0.6]], cold: true },
-  hall:    { back: [], wall: [['window-arched', 330], ['window-arched', 330], ['window-arched', 330, 0.7], ['torch', 185]], floor: [['plain-bench', 110], ['plain-bench', 110, 0.5], ['brazier', 200]] },
+  shop:    { back: [['wardrobe', 420, 0.5], ['bookcase', 410, 0.4]], wall: [['jar-shelf', 235], ['window-cottage', 225], ['jar-shelf', 235, 0.8]], floor: [['counter', 215], ['barrel', 160, 0.7], ['vegetables', 215, 0.6], ['crate', 130, 0.6], ['rugs', 200, 0.5], ['basket', 100, 0.5]] },
+  tower:   { back: [['bookcase', 430], ['bookcase', 430, 0.5]], wall: [['window-round', 225], ['potion-shelf', 235, 0.7], ['arrow-slit', 260, 0.7], ['torch', 185]], floor: [['desk', 240], ['book-stand', 235, 0.7], ['telescope', 260, 0.7], ['globe', 190, 0.6], ['chair', 225, 0.6], ['chest', 130, 0.5]], cold: true },
+  forge:   { room: 'tower', back: [['forge-fire', 470]], wall: [['window-shuttered', 215], ['shield-round', 150, 0.7]], floor: [['anvil', 175], ['bellows', 200], ['grindstone', 235, 0.8], ['trough', 150, 0.8], ['barrel', 160, 0.5]], tint: '#cbb6a6' },
+  hall:    { back: [], wall: [['window-arched', 330], ['window-arched', 330], ['window-arched', 330, 0.7], ['torch', 185], ['shield-steel', 160], ['shield-round', 150, 0.7]], floor: [['plain-bench', 110], ['plain-bench', 110, 0.5], ['brazier', 200]] },
   cave:    { back: [], wall: [], floor: [['boulder', 210], ['sharp-rocks', 190], ['rock-pile', 115], ['mushrooms', 105, 0.7], ['boulder-mossy', 180, 0.6]], rock: true },
-  mine:    { back: [], wall: [['torch', 185], ['torch', 185]], floor: [['rock-pile', 115], ['crate', 125], ['keg', 125, 0.6], ['sharp-rocks', 180, 0.6], ['bucket', 100, 0.6]], rock: true },
+  mine:    { back: [], wall: [['torch', 185], ['torch', 185]], floor: [['mine-cart', 235, 0.8], ['rock-pile', 115], ['crate', 125], ['keg', 125, 0.6], ['sharp-rocks', 180, 0.6], ['bucket', 100, 0.6]], rock: true },
 };
-const INDOOR = { day: '#f4eadb', evening: '#dcb394', night: '#a99cae', storm: '#b9b6c0' }, SLIM = { chair: 0.6, 'rocking-chair': 0.8, bookcase: 0.75, wardrobe: 0.78, hearth: 0.92, 'window-arched': 0.72, 'arrow-slit': 0.5, torch: 0.5, 'plain-bench': 2, counter: 1.45, barrel: 0.8 };
+const INDOOR = { day: '#f4eadb', evening: '#dcb394', night: '#a99cae', storm: '#b9b6c0' }, SLIM = { chair: 0.6, 'rocking-chair': 0.8, bookcase: 0.75, wardrobe: 0.78, hearth: 0.92, 'window-arched': 0.72, 'arrow-slit': 0.5, torch: 0.5, 'plain-bench': 2, counter: 1.45, desk: 1.1, 'forge-fire': 0.8, trough: 1.6, bellows: 1.25, anvil: 1.15, barrel: 0.8 };
 function furnish(place, taken) {
   const r = roll(place.id + place.name), R = ROOMS[place.art], there = new Set(place.things.map(t => pieceOf(t)?.pic).filter(Boolean)), out = [], floor = [];
   const spot = (xs, w, busy) => xs.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(v => v[1]).find(x => !clash(x, w, busy));
@@ -91,14 +101,15 @@ const NAMED = [[/\b(church|chapel|steeple|bell tower)\b/, 'chapel'], [/\b(inn|ta
 const LAND = {
   wood:      { ground: 'ground-forest', back: ['far-forest'], low: ['hill', 'hills'], trees: [GREEN, 7], feet: ['bush', 'ferns', 'mushrooms', 'log-mossy', 'stump', 'berry-bush', 'flowers'], edge: ['branch-left', 'branch-right', 'bushes'], fall: 0.2 },
   heartwood: { ground: 'ground-forest', back: ['far-forest'], low: ['hill-rocky'], trees: [SICK, 7], feet: ['thorns', 'mushrooms', 'stump', 'log', 'sharp-rocks', 'thorns'], props: [['ruin-columns', 'ruin-arch', 'ruin-wall', 'ruin-statue', 'altar'], 1, 0.4], edge: ['vines-left', 'vines-right'], gloom: '#a9b39a' },
-  village:   { ground: 'ground-road', back: ['far-forest', 'hills'], low: ['hill', 'hills'], houses: 4, trees: [['oak', 'apple-tree', 'birch', 'young-tree'], 3], feet: ['flowers', 'bush', 'flowers', 'berry-bush'], props: [['well', 'hay-cart', 'fence', 'stone-wall', 'signpost', 'wheelbarrow', 'coop', 'scarecrow', 'hedge'], 2], edge: ['branch-right'], sight: 'far-windmill', fall: 0.15 },
+  village:   { ground: 'ground-road', back: ['far-forest', 'hills'], low: ['hill', 'hills'], houses: 4, trees: [['oak', 'apple-tree', 'birch', 'young-tree'], 3], feet: ['flowers', 'bush', 'flowers', 'berry-bush'], props: [['well', 'hay-cart', 'fence', 'stone-wall', 'signpost', 'wheelbarrow', 'coop', 'scarecrow', 'hedge', 'stall-fruit', 'vegetables'], 2], edge: ['branch-right'], sight: 'far-windmill', fall: 0.15 },
+  city:      { ground: 'ground-cobble', back: ['hills'], low: ['hills'], houses: 4, kinds: ['town-house', 'tall-house', 'inn', 'bakery', 'smithy', 'store', 'town-house', 'cottage-stone'], props: [['stall-fruit', 'stall-cloth', 'stall-fish', 'well', 'vegetables', 'rugs', 'cages', 'shop-sign', 'signpost'], 3], sight: ['far-castle', 'far-tower'] },
   road:      { ground: 'ground-road', tall: 1, low: ['hill', 'hills', 'mountain-green'], trees: [['oak', 'birch', 'pine', 'young-tree'], 3], feet: ['tall-grass', 'rock-pile', 'bush', 'flowers', 'standing-stone'], props: [['signpost', 'milestone', 'fence', 'stone-wall', 'hedge', 'wagon'], 1], edge: ['grass-left', 'grass-right'], sight: ['far-castle', 'far-city', 'far-tower', 'far-village'] },
   river:     { ground: 'ground-grass', water: ['river', 'river', 'lake'], tall: 2, low: ['mountain-green', 'hills', 'far-forest'], near: ['reeds', 'cattails', 'boulder-mossy', 'driftwood', 'ferns', 'rowboat'], edge: ['branch-left', 'grass-right'] },
   marsh:     { ground: 'ground-marsh', back: ['far-forest'], low: ['hill'], trees: [['willow', 'willow', 'dead-tree', 'twisted-tree'], 4], feet: ['reeds', 'cattails', 'marsh-stump', 'lily-pads', 'reeds', 'cattails'], edge: ['vines-left', 'grass-right'], gloom: '#d3dfc9' },
   foothills: { ground: 'ground-rock', tall: 3, low: ['ridge', 'hill-rocky', 'mountain-green'], trees: [['pine', 'pine-short', 'pine'], 3], feet: ['boulder', 'sharp-rocks', 'rock-pile', 'standing-stone', 'tall-grass'], props: [['ruin-columns', 'ruin-arch', 'ruin-wall', 'ruin-stairs'], 1, 0.35], edge: ['bushes'] },
   shore:     { ground: 'ground-sand', water: ['sea'], trees: [['palm'], 1], near: ['driftwood', 'seaweed', 'rock-pile', 'pebbles', 'boulder', 'rowboat'], sail: true, edge: ['grass-left'] },
 };
-const HOUSES = ['cottage-thatched', 'cottage-stone', 'cottage-crooked', 'hut', 'tall-house', 'inn', 'bakery', 'smithy', 'store', 'town-house', 'barn'], TALL = { inn: 430, bakery: 420, smithy: 390, store: 430, 'town-house': 560, chapel: 550, barn: 430, windmill: 520, watermill: 430, well: 270, 'hay-cart': 240, coop: 250, wagon: 290, wheelbarrow: 125, signpost: 265, milestone: 125, scarecrow: 275, fence: 130, 'stone-wall': 135, hedge: 145,
+const HOUSES = ['cottage-thatched', 'cottage-stone', 'cottage-crooked', 'hut', 'tall-house', 'inn', 'bakery', 'smithy', 'store', 'town-house', 'barn'], TALL = { 'stall-fruit': 330, 'stall-cloth': 330, 'stall-fish': 330, vegetables: 200, rugs: 190, cages: 210, 'shop-sign': 280, inn: 430, bakery: 420, smithy: 390, store: 430, 'town-house': 560, chapel: 550, barn: 430, windmill: 520, watermill: 430, well: 270, 'hay-cart': 240, coop: 250, wagon: 290, wheelbarrow: 125, signpost: 265, milestone: 125, scarecrow: 275, fence: 130, 'stone-wall': 135, hedge: 145,
   'ruin-columns': 330, 'ruin-arch': 390, 'ruin-wall': 290, 'ruin-statue': 150, altar: 175, 'ruin-stairs': 270, rowboat: 125, sailboat: 260, 'far-forest': 200, 'far-castle': 330, 'far-city': 260, 'far-tower': 330, 'far-village': 190, 'far-windmill': 300, oak: 600, willow: 570, birch: 600, pine: 620, 'pine-short': 440, 'young-tree': 420, 'apple-tree': 480, 'twisted-tree': 560, palm: 560, 'red-tree': 560, 'gold-tree': 560,
   'cottage-thatched': 390, 'cottage-stone': 400, 'cottage-crooked': 410, hut: 350, 'tall-house': 520, bush: 150, 'berry-bush': 160, ferns: 140, mushrooms: 105, log: 120, 'log-mossy': 115, stump: 125, flowers: 120, thorns: 170, 'sharp-rocks': 190, 'rock-pile': 110, 'standing-stone': 260, 'tall-grass': 150, reeds: 175, cattails: 190, 'marsh-stump': 200, 'lily-pads': 70, boulder: 210, 'boulder-mossy': 180, driftwood: 130, seaweed: 90, pebbles: 60 };
 function landscape(place) {
@@ -110,7 +121,7 @@ function landscape(place) {
   // Standing on the ground: trees and houses first, small things at their feet.
   const spots = []; if (L.houses) { 
     const words = low([place.name, place.look, ...place.exits.filter(e => !/^back to /i.test(e.name)).map(e => e.name)].join(' . ')), named = NAMED.filter(([re]) => re.test(words)).map(([, pic]) => pic), mix = a => a.map(v => [r(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
-    const kinds = mix(named.slice(0, L.houses).concat(mix(HOUSES.filter(h => !named.includes(h)))).slice(0, L.houses)); kinds.forEach((pic, i) => spots.push({ pic, x: n(190 + i * 500 + r() * 70), y: n(862 + r() * 14), ...(pic === 'barn' ? {} : { home: true }) })); }
+    const kinds = mix(named.slice(0, L.houses).concat(mix((L.kinds || HOUSES).filter(h => !named.includes(h)))).slice(0, L.houses)); kinds.forEach((pic, i) => spots.push({ pic, x: n(190 + i * 500 + r() * 70), y: n(862 + r() * 14), ...(pic === 'barn' ? {} : { home: true }) })); }
   if (L.trees) for (let i = 0, [kinds, many] = L.trees; i < many; i++) { let p = pick(kinds); if (autumn && r() < 0.7) p = pick(['red-tree', 'gold-tree']); spots.push({ pic: p, x: n(L.houses ? 440 + i * 500 + r() * 60 : 60 + (i + r() * 0.7) * 1840 / many), y: n(846 + r() * (L.houses ? 12 : 26)) }); }
   if (L.props) { const [kinds, many, odds = 1] = L.props, left = kinds.filter(k => !there.has(k)), gaps = [440, 940, 1440]; for (let i = 0; i < many && left.length; i++) { const pic = left.splice(Math.floor(r() * left.length), 1)[0], x = gaps.splice(Math.floor(r() * gaps.length), 1)[0]; if (r() < odds) spots.push({ pic, x: n(x + r() * 80 - 40), y: n(884 + r() * 10) }); } }
   if (L.sail && r() < 0.6 && !there.has('sailboat')) far.push({ pic: 'sailboat', x: n(1150 + r() * 600), y: 834, h: 240, haze: 0.14 });
@@ -119,6 +130,32 @@ function landscape(place) {
   if (L.near) for (let i = 0; i < 4; i++) { const p = pick(L.near); if (there.has(p) || (p === 'rowboat' && far.some(f => f.pic === p))) continue; far.push({ pic: p, x: n(100 + i * 520 + r() * 300), y: n(922 + r() * 14), h: n(tallOf(p, 120) * 0.9), front: true }); }
   return { far, water: L.water ? pick(L.water) : null, ground: L.ground, ...(L.gloom ? { gloom: L.gloom } : {}) };
 }
+
+/* ── People ─────────────────────────────────────────────────── */
+const BASE = ['stand', 'talk', 'startled'];
+const POSES = { boy: [...BASE, 'happy', 'angry', 'hurt', 'cast', 'fight', 'down'], girl: [...BASE, 'happy', 'angry', 'hurt', 'cast', 'fight', 'down'], thief: [...BASE, 'happy', 'angry', 'hurt', 'sneak', 'fight', 'down'], nightguard: [...BASE, 'happy', 'angry', 'sad', 'asleep', 'block', 'down'], cook: [...BASE, 'happy', 'angry', 'sad', 'knead', 'fight', 'down'], keeper: [...BASE, 'happy', 'angry', 'sad', 'bees', 'cast', 'down'], captain: ['stand', 'talk', 'sword'] };
+// No picture of that? The nearest thing they can do.
+const NEXT = { fight: ['sword', 'block', 'cast', 'angry', 'startled'], startled: ['sword'], angry: ['sword', 'talk'], sad: ['hurt', 'startled'], hurt: ['sad', 'startled'], happy: ['talk'], cast: ['talk'], block: ['angry', 'sword'], sneak: ['startled'], asleep: ['stand'], knead: ['stand'], bees: ['stand'] };
+export const picFor = (who, pose = 'stand') => { const can = POSES[who]; return can ? `${who}-${[pose, ...(NEXT[pose] || [])].find(p => can.includes(p)) || 'stand'}` : who; };
+const TALLNESS = { boy: 375, girl: 375, cook: 390, nightguard: 415, captain: 435, thief: 415, keeper: 415, 'guard-spear': 440, 'child-boy': 330, 'child-girl': 320, trickster: 345, 'old-woman': 380, 'old-man': 400, grandmother: 395, shopkeeper: 400, peddler: 430, 'rich-woman': 405, king: 435, clerk: 425, lady: 410, fairy: 270, 'dark-fairy': 330, gnome: 250, ogre: 560, troll: 480, giant: 690, blacksmith: 425, brute: 450, 'farmer-woman': 395, 'baker-woman': 390, weaver: 395, 'robber-woman': 400, 'mage-woman': 390 };
+const STRETCH = { 'thief-sneak': 0.8, 'thief-fight': 0.92, 'boy-fight': 1.07, 'girl-fight': 1.06, 'cook-fight': 1.02 }, LYING = { boy: 0.25, girl: 0.25, thief: 0.28, nightguard: 0.32, cook: 0.3, keeper: 0.28 };
+const GUARDS = ['guard-spear', 'guard-lantern', 'guard-young'];
+// What a stranger looks like: what the storyteller chose, or what their name and first words say.
+// [ words, man, woman ]
+const FACES = [[/\b(dark|wicked|sharp-toothed|night) (fairy|fae|sprite)\b/, 'dark-fairy'], [/\b(fairy|fae|sprite|pixie)\b/, 'fairy'], [/\b(gnome|dwarf)\b/, 'gnome'], [/\bogre\b/, 'ogre'], [/\btroll\b/, 'troll'], [/\bgiant(ess)?\b/, 'giant'],
+  [/\b(guard|soldier|watchman|sentry|guardsman|man-at-arms)\b/, 'guard'], [/\b(boy|girl|child|lad|lass|urchin|(about|barely) (nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen))\b/, 'child-boy', 'child-girl'],
+  [/\b(robber|bandit|outlaw|highwayman|brigand|cutthroat)\b/, 'robber', 'robber-woman'], [/\b(thug|bully|brute)\b/, 'brute', 'robber-woman'], [/\b(old|elderly|aged|ancient|sixty|seventy|eighty|white-haired|grandfather|grandmother)\b/, 'old-man', 'old-woman'], [/\b(lady|princess|queen|countess|duchess|baroness)\b/, 'clerk', 'lady'], [/\bmathemage\b/, 'wounded-man', 'mage-woman'], [/\b(bard|minstrel|singer|fiddler)\b/, 'bard', 'weaver'],
+  [/\b(smith|blacksmith|mason)\b/, 'blacksmith', 'weaver'], [/\b(fisherman|ferryman|sailor|boatman|fisher|ferry)\b/, 'fisherman', 'farmer-woman'], [/\b(reeve|clerk|steward|scribe|sheriff|notary|collector|official|priest|sexton)\b/, 'clerk', 'grandmother'], [/\b(peddler|tinker|trader|traveler|carter)\b/, 'peddler', 'farmer-woman'], [/\b(baker|innkeeper|cook|egg|market)\b/, 'shopkeeper', 'baker-woman'], [/\b(shopkeeper|merchant|grocer|storekeeper|miller)\b/, 'shopkeeper', 'rich-woman'], [/\b(weaver|seamstress|spinner|herb|healer|widow)\b/, 'old-man', 'weaver'], [/\b(farmer|shepherd|woodcutter|plowman|miner|fixes|works)\b/, 'farmer', 'farmer-woman']];
+const ANYONE = { m: ['farmer', 'shopkeeper', 'peddler', 'fisherman', 'blacksmith'], f: ['farmer-woman', 'weaver', 'baker-woman', 'old-woman'] };
+const real = (look, id) => look === 'guard' ? GUARDS[seed(id) % 3] : look;
+export function lookOf(p, shown = new Set()) {
+  const name = low(p.name), woman = isWoman(p); if (/\bcaptain\b/.test(name)) return 'captain'; if (/^(the )?(old )?king\b/.test(name)) return 'king';
+  const face = p.looks || FACES.map(([re, m, f]) => (re.test(name) || re.test(low(p.core).split(/[.!?]/)[0].slice(0, 130))) && (woman && f ? f : m)).find(Boolean), hit = face && real(face, p.id);
+  // Two strangers standing together should not be twins.
+  if (hit && !shown.has(hit)) return hit; const pool = (woman ? ANYONE.f : ANYONE.m).map(l => real(l, p.id)).filter(Boolean), start = seed(p.id + p.name) % pool.length;
+  return pool.map((_, i) => pool[(start + i) % pool.length]).find(l => !shown.has(l)) || hit || pool[start];
+}
+export function foePic(name) { const n = low(name), b = pieceOf({ name: n }); if (b && BEASTS.has(b.pic)) return b.pic; const f = FACES.slice(0, 11).find(([re]) => re.test(n)); return /\bcaptain\b/.test(n) ? 'captain-sword' : f ? real(f[1], n) || null : null; }
 
 /* ── Finding room ───────────────────────────────────────────── */
 const clash = (x, w, taken) => taken.some(t => Math.abs(t.x - x) < (t.w + w) / 2);
@@ -135,7 +172,7 @@ export function arrange(place, w, set = {}, back = false) {
   /* What the room is made of */
   const s = { id: place.id, ambient: own.ambient || (outside ? AMBIENT[sky] : '#9a93a0') };
   if (own.room) s.room = own.room; else if (own.outside) Object.assign(s, { sky: SKY[sky], ground: own.ground });
-  else if (room) { s.room = `room-${place.art}`; s.ambient = room.rock || room.cold ? '#a3a7ba' : INDOOR[w.sky] || INDOOR.day; }
+  else if (room) { s.room = `room-${room.room || place.art}`; s.ambient = room.tint || room.rock || room.cold ? room.tint || '#a3a7ba' : INDOOR[w.sky] || INDOOR.day; }
   else if (PAINTED[place.art]) { s.room = `typing/img/place-${PAINTED[place.art]}.webp`; if (sky === 'day') s.ambient = '#ffffff'; }
   else if (inside) { s.room = INSIDE[place.art] ? `typing/img/place-${INSIDE[place.art]}.webp` : 'room-dungeon'; s.ambient = '#b9b2c4'; }
   else { place.scene ??= landscape(place); const { gloom, ...land } = place.scene; Object.assign(s, { sky: SKY[sky], ...land }); if (gloom && sky === 'day') s.ambient = gloom;
@@ -178,27 +215,33 @@ export function arrange(place, w, set = {}, back = false) {
     }
     const under = t.spot.on && pieces.find(q => q.id === t.spot.on), x = under ? under.x + t.spot.dx : t.spot.x ?? 960, y = under ? under.y - under.h * 0.86 : t.spot.y ?? 960;
     if (!under) taken.push({ x, w: wide });
-    pieces.push({ id: t.id, pic: p.pic, x, y: Math.round(y), h: p.h, wall: p.where === 'wall' || p.where === 'back' || p.where === 'air' || !!def?.wall, on: !!under, z: under ? under.y + 1 : undefined, name: t.name });
+    pieces.push({ id: t.id, pic: p.pic, x, y: Math.round(y), h: p.h, wall: p.where === 'wall' || p.where === 'back' || p.where === 'air' || !!def?.wall, on: !!under, ...(FLAT.has(p.pic) ? { flat: true } : {}), z: under ? under.y + 1 : undefined, name: t.name });
     lit(p.pic, x, y, p.h, !OUT.test(low(t.now)));
   }
 
   /* People. The hero stands left of the middle and looks right. */
-  const cast = set.people || {}, tall = { boy: 375, girl: 375, cook: 390, nightguard: 415, captain: 435, thief: 415 }, stand = own.stand || [1010, 1270, 1500, 1720, 860], hero = own.hero ?? 640, people = [], used = [];
-  const figure = (id, who, pose, x, o = {}) => { const pic = /^guard-/.test(who) ? who : `${who}-${who === 'captain' && pose === 'startled' ? 'sword' : pose || 'stand'}`; people.push({ id, pic, x, y: 1036 + (seed(id) % 3) * 8, h: tall[who] || (who === 'guard-spear' ? 440 : 410), flip: x < hero + 60 && id !== 'hero' ? true : id === 'hero', ...o }); };
-  if (!own.noHero) figure('hero', w.hero?.who === 'girl' ? 'girl' : 'boy', w.pose, hero, { down: !!w.dead });
+  const cast = set.people || {}, stand = own.stand || [1010, 1270, 1500, 1720, 860], hero = own.hero ?? 640, people = [], used = [], shown = new Set();
+  const figure = (id, who, pose, x, o = {}) => { const lying = o.down && (POSES[who] || []).includes('down'), pic = picFor(who, lying ? 'down' : o.down ? 'stand' : pose), h = Math.round((TALLNESS[who] || 410) * (lying ? LYING[who] || 0.28 : STRETCH[pic] || 1)); shown.add(who); people.push({ id, pic, x, y: 1036 + (seed(id) % 3) * 8, h, flip: x < hero + 60 && id !== 'hero' ? true : id === 'hero', foe: picFor(who, 'fight'), ...o, ...(lying ? { down: false, lying: true } : {}) }); };
+  if (!own.noHero) figure('hero', w.hero?.who === 'girl' ? 'girl' : 'boy', w.pending?.kind === 'fight' ? ((w.items || []).some(i => i.weapon && /sword|blade|dagger|knife|axe/i.test(i.name)) ? 'fight' : 'angry') : w.pending?.stage === 'cast' ? 'cast' : w.pose, hero, { down: !!w.dead });
   for (const p of here) {
     if ((own.hide || []).includes(p.id) && !p.with) continue;
-    const who = cast[p.id] || (/\bcaptain\b/i.test(p.name) ? 'captain' : /\b(guard|soldier|watchman|sentry|guardsman)\b/i.test(p.name) ? ['guard-spear', 'guard-lantern', 'guard-young'][seed(p.id) % 3] : null), beast = !who && pieceOf({ name: p.name }), pet = beast && BEASTS.has(beast.pic) ? beast : null; if (!who && !pet) continue;
+    const beast = !cast[p.id] && pieceOf({ name: p.name }), pet = beast && BEASTS.has(beast.pic) ? beast : null, who = pet ? null : cast[p.id] || lookOf(p, shown);
     if (p.spot?.at !== place.id || used.includes(p.spot.x)) p.spot = { at: place.id, x: (p.with ? own.party || [hero - 170, hero + 190, hero - 330] : []).concat(stand, [380, 200]).find(x => !used.includes(x)) ?? 1400 };
-    used.push(p.spot.x); if (pet) { people.push({ id: p.id, pic: pet.pic, x: p.spot.x, y: 1036, h: pet.h, flip: p.spot.x < hero, name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' }); continue; } figure(p.id, who, p.state === 'ok' || !p.state ? p.pose : 'stand', p.spot.x, { name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' });
+    used.push(p.spot.x); if (pet) { people.push({ id: p.id, pic: pet.pic, x: p.spot.x, y: 1036, h: pet.h, flip: p.spot.x < hero, name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' }); continue; } figure(p.id, who, (!p.pose || p.pose === 'stand') && own.idle?.[p.id] || p.pose, p.spot.x, { name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' });
   }
   return { ...s, pieces, lamps: outside && sky === 'day' ? [] : lamps.slice(0, 7), people };      // a lamp does not show in daylight
 }
 
 // Something shoved stays shoved.
 export function nudge(t) { if (t.spot && !t.spot.on && !t.spot.aside && SHOVED.test(low(t.now))) t.spot = { ...t.spot, x: Math.max(120, Math.min(1800, (t.spot.x ?? 960) + (seed(t.name + t.now) % 2 ? 190 : -190))) }; else if (t.spot?.on && SHOVED.test(low(t.now))) delete t.spot; }
-// How someone holds themselves after a page: startled, talking or just standing.
-export function poseOf(story, name, fear) {
-  if (fear >= 2) return 'startled'; const n = String(name).replace(/^(the|a|an) /i, '').split(' ')[0].replace(/[^\p{L}'-]/gu, ''); if (n.length < 3) return 'stand';
+// How someone holds themselves after a page, from what they did and how their feelings moved.
+export function poseOf(story, name, was, now) {
+  const n = String(name).replace(/^(the|a|an) /i, '').split(' ')[0].replace(/[^\p{L}'-]/gu, ''); if (n.length < 3) return 'stand';
+  const says = (words, gap = 50) => new RegExp(`\\b${n}\\b[^.!?"“”]{0,${gap}}\\b(${words})\\b`, 'i').test(story), up = k => (now?.[k] || 0) - (was?.[k] || 0), most = Object.entries({ startled: up('fear'), angry: up('anger'), sad: up('sadness'), happy: up('joy') }).sort((a, b) => b[1] - a[1])[0];
+  if (says('snores?|snoring|asleep|dozes|dozing|sleeps')) return 'asleep'; if (most[1] >= 2) return most[0];
+  if (says('laughs|grins|chuckles|beams')) return 'happy'; if (says('weeps|sobs|cries|wipes (his|her) eyes')) return 'sad'; if (says('snarls|shouts|roars|glares')) return 'angry'; if (says('kneads|kneading')) return 'knead'; if (says('blocks|bars your|steps in front')) return 'block'; if (says('creeps|sneaks|slips along|tiptoes')) return 'sneak'; if (says('clutches|winces|staggers|limps')) return 'hurt';
   return new RegExp(`["”][^"“”]{0,45}\\b${n}\\b|\\b${n}\\b[^."“”]{0,70}["“]`, 'i').test(story) ? 'talk' : 'stand';
 }
+// Every picture this file can ask for, so a test can make sure each one is there.
+export const everyPiece = () => { const flat = v => [v].flat(9).filter(x => typeof x === 'string' && x); return [...new Set([...THINGS.map(t => t[1]), ...Object.values(OPENS), ...OPENAIR.map(t => t[1]), ...WAYS.map(t => t[1]), ...NAMED.map(t => t[1]), ...HOUSES, 'chest-open', 'torch-out', 'bridge-rope', 'bridge-stone', 'bridge-broken', 'sailboat', 'red-tree', 'gold-tree',
+  ...Object.values(LAND).flatMap(l => flat([l.ground, l.back, l.low, l.water, l.near, l.feet, l.sight, l.kinds, l.trees?.[0], l.props?.[0]])), ...Object.entries(ROOMS).flatMap(([k, r]) => [`room-${r.room || k}`, ...[...r.back, ...r.wall, ...r.floor].map(x => x[0])]), ...Object.entries(POSES).flatMap(([w, l]) => l.map(p => `${w}-${p}`)), ...GUARDS, ...FACES.flatMap(f => [f[1], f[2]]), ...Object.values(ANYONE).flat(), ...Object.keys(LOOKS)].filter(x => x && x !== 'guard'))]; };

@@ -478,6 +478,10 @@ An adventure the player lives inside. They type anything; the story follows.
   one) or `LAND`. `edge` pieces frame the view and hold to the sides of any screen.
   Rooms (`ROOMS`) furnish themselves once, around their doors. `landOf` in the core reads a
   door's name, so the inn door opens on an inn. Animals (`BEASTS`) breathe.
+  People: the storyteller picks a look from `LOOKS` for everyone it invents, and `lookOf`
+  works one out for the rest. `poseOf` reads the page and the change in feelings to choose
+  a pose from `POSES`. No two people get the same first name (`checkPlace`).
+  A test makes sure every picture the code can ask for exists.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and
   the code prints every known way from the paths table under it.
 - **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a
