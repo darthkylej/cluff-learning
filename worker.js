@@ -3806,11 +3806,21 @@ async function handleCodingChat(request, env) {
   });
 }
 
-const mathemagics = createMathemagics({ query, json, err, getSession, corsHeaders });
+// Tells the admins that the story game stopped something. The words themselves
+// stay on the parent page, never in the mail.
+async function alertStory(env, { name, side, category, urgent }) {
+  const what = { sexual: 'something sexual', distress: 'words that may mean the reader is in real trouble', self_harm: 'something about self-harm', cruelty: 'something cruel', personal: 'real personal information', hate: 'something hateful', danger: 'something about real dangers', trick: 'an attempt to change the storyteller\'s rules' }[category] || 'something unfit for the book';
+  await sendEmail(env, { to: await adminEmails(env), subject: urgent ? `Please check on ${name} today` : `The story game stopped something in ${name}'s book`,
+    html: MAIL_SHELL(`<p style="font-size:1.05rem;line-height:1.5">${side === 'written' ? `The storyteller wrote ${what} in ${escMail(name)}'s book. It was thrown away before it was shown in full.` : `${escMail(name)} typed ${what}. It did not go into the story.`}</p>${urgent ? '<p style="line-height:1.5">It may only be part of the story, but please read it and talk with them.</p>' : ''}<p><a style="color:#4fd1e0" href="https://darthkylej.github.io/cluff-learning/games/mathemagics-parents.html">Read it on the parent page</a></p>`) });
+}
+const escMail = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mathemagics = createMathemagics({ query, json, err, getSession, corsHeaders, alertAdmins: alertStory });
 const family = createFamily({ query, json, err, withUser, getMembership, requireParentSession, resolveTimeZone });
 
 // ── Router ─────────────────────────────────────────────────────
 export default {
+  // Only runs story safety tests that are waiting in mathemage_trials.
+  async scheduled(event, env, ctx) { ctx.waitUntil(mathemagics.trial(env).catch(e => console.error('Trial failed', e))); },
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') {
       return new Response(null, { headers: corsHeaders(request) });
