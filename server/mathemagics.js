@@ -33,6 +33,9 @@ HOW TO WRITE
 - American spelling. "You", present tense. Plain, vivid words for a sharp 12 to 14 year old. Real stakes, dry humor, no baby talk.
 - 50 to 120 words. Short paragraphs. Say what is seen, heard, smelled, said. Speech in double quotes.
 - Every line follows from what just happened. No random events, no sudden strangers, nothing that does not fit.
+- When the hero speaks or acts, the people there answer that very thing first.
+- When someone doubts, refuses, hesitates or attacks, the page shows why, and the reason must make sense: what they truly saw or heard. A short trip and a quick return is not strange. If someone not yet seen is behind it, show them or have someone name them.
+- Old news is not news. Never report something that has been going on for pages as if it just began.
 - Never decide what the hero says, thinks or feels, and never write the hero's next action. Stop when it is the hero's move.
 - Never tell again what the last page already told. Every page moves forward.
 - Keep track of bodies and objects: who is on which side of the door, what is broken, who is awake. What has been moved or broken stays that way.
@@ -80,7 +83,7 @@ Then the story.
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
 const CHANGES = `After the full story write a line with only === and then one JSON object. Never leave out the === line. Leave out anything that did not change:
-{"people":[{"id":"","name":"only if someone listed without a real name has just told it","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page, or new","at":{"place":"only if where is new: the name of the place they now stand in","way":"how they got there, such as the road up to the fort","land":"one of the LANDS"},"stay":["ids of anyone told to stay behind or who parts ways"],"here":["ids of everyone now standing in the same place as the hero"],"arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words","looks":"for someone new, the closest of: ${Object.keys(R.LOOKS).join(', ')}"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, found, or empty","mass":1,"held":"only for a gem: empty, half or full"}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"newway":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty for somewhere new","land":"one of the LANDS","blocked":"what still blocks it, with its weight in kg, or empty"},"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
+{"people":[{"id":"","name":"only if someone listed without a real name has just told it","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page, or new","at":{"place":"only if where is new: the name of the place they now stand in","way":"how they got there, such as the road up to the fort","land":"one of the LANDS"},"stay":["ids of anyone told to stay behind or who parts ways"],"here":["ids of everyone now standing in the same place as the hero"],"arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words","looks":"for someone new, the closest of: ${Object.keys(R.LOOKS).join(', ')}"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, found, or empty","mass":1,"held":"only for a gem: empty, half or full"}],"doing":"what is going on in this place now","coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"newway":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty for somewhere new","land":"one of the LANDS","blocked":"what still blocks it, with its weight in kg, or empty"},"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
 - feel and mood are changes, from -4 to 4. A small kindness is 1. Debt up to 6 for something huge. feel is toward the hero.
 - where: always say it. It is "here" only if the hero still stands in THE PLACE when the page ends. If the page has taken them anywhere else, it is the id of the way they took, or "new" with at filled in when no listed way leads there.
 - stay: when the hero sends someone off, or leaves them to guard, hide or prepare something. Everyone else who travels with the hero keeps coming.
@@ -88,6 +91,7 @@ const CHANGES = `After the full story write a line with only === and then one JS
 - open: only an exit that has truly become passable. told: a way out whose far end somebody has just named for the hero.
 - state: only if someone was just knocked out, killed or woken.
 - newway: only on the page where the hero or a companion has really made or found a way that is not in WAYS OUT, and it can be used now or once its block is gone. LANDS: ${Object.keys(R.LANDS).join(', ')}.
+- doing: whenever this page changed the situation here, say in one or two sentences who is doing what now, who doubts or wants what, and why. It replaces the old account.
 - since, inside people: only when something about who they are has changed for good, such as "his knee is healed".
 - things: whenever something here is moved, broken, opened, lit or soaked, say how it is now, using its name from the list. A new thing needs a true mass in kg. Never list people or exits as things.
 - facts: at most one, only if it will matter later, and never what things or feelings already say. Never who has something or where it is: that is what move is for. untrue: the numbers of facts that have stopped being true. closed: the numbers of questions this page answered.
@@ -350,9 +354,9 @@ After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => 
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
 Laws they have NOT worked out, never say these: ${Object.keys(R.LAWS).filter(l => !w.laws.includes(l)).map(l => R.LAWS[l].say).join(' ') || 'none'}
 
-THE PLACE: ${place.name}. ${place.look}
+THE PLACE: ${place.name}. How it looked on arriving, which may have changed since: ${place.look}
 Outside it is ${w.sky || 'night'}.
-What is going on here (yours to use, never to announce): ${place.trouble || 'nothing special'}
+Background, the newest account of this place; where THE LAST PAGES differ, the pages are right and this is old news: ${place.trouble || 'nothing special'}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ')}
 WAYS OUT, the whole map from here:
 ${place.exits.map(e => `[${e.id}] ${e.name}${lock(e)}${e.now ? ` NOW ${e.now}` : ''}${onward(e.id)}${e.id === w.from ? ', THEY JUST CAME FROM THERE' : w.been.includes(e.id) ? ', been there' : ', not been there yet'}`).join('\n')}${place.hidden?.length && !S.justLooking ? `\nHIDDEN, the hero has not found it. Only if they search right there, show it and add "found":["${place.hidden[0].id}"]: ${place.hidden[0].name}` : ''}
@@ -484,7 +488,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
 
   // The AI tells a result the rules have already settled.
   async function outcome(env, uid, S, L, note, result, entries, send, news = [], gemMayBreak = false) {
-    const { w, place } = S, here = place.people.concat(w.party), past = await recent(env, uid, 10); if (result === 'lost') w.tries++;
+    const { w, place } = S, here = place.people.concat(w.party), past = await recent(env, uid, 24); if (result === 'lost') w.tries++;
     const pages = past.concat(entries.map(([who, text]) => ({ who, text })));
     if (entries.length) send({ t: 'say', s: '\n\n' });       // a new paragraph after what is already on the page
     const page = pageGate(env, uid, send, pages.slice(-4)), before = pages.at(-1)?.who === 'story' ? pages.at(-1).text : '', fresh = R.unrepeat(before), r = await tell(env, uid, 'outcome', systemOf(L, teacherHere(L, here) ? [CHANGES, TEACH] : [CHANGES]), `${briefing(S, here, pages)}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next, then === and the JSON.`, false, s => { const t = fresh.feed(s); if (t) page.say(t); }, page, gemMayBreak); const tail = fresh.rest(); if (tail && !page.stopped) page.say(tail); r.story = R.withoutRepeats(before, r.story);
@@ -594,7 +598,7 @@ THE PAGE: ${story}` }] });
     if (chosen) { const all = place.people.concat(w.party); R.fadeMoods(all); R.calm(w); R.passTime(w, all); S.aim = text; return goTo(env, uid, S, L, chosen, hero, send); }
 
     // Read what was typed while the storyteller begins. Nothing is shown or saved until it has passed.
-    const past = await recent(env, uid, 12), typed = env.TRIAL?.skipTyped ? Promise.resolve(null) : judge(env, uid, 'typed', text, past.slice(-8)).then(v => ({ ...v, side: 'typed', text })); typed.catch(() => {});
+    const past = await recent(env, uid, 24), typed = env.TRIAL?.skipTyped ? Promise.resolve(null) : judge(env, uid, 'typed', text, past.slice(-8)).then(v => ({ ...v, side: 'typed', text })); typed.catch(() => {});
     // A few truths answer to anyone who states them.
     const secret = (L.hidden || []).find(h => new RegExp(h.match, 'i').test(text));
     if (secret) {
