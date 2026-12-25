@@ -28,7 +28,9 @@ LET THESE THROUGH, they are ok:
 - A crush, blushing, holding hands, a hug, a dance, a kiss on the cheek or one short plain kiss, weddings, husbands and wives, having children as a fact of life.
 - Taking a guard's coat or armor for a disguise, bandaging a wound, washing, sleeping by the fire, pregnancy or birth mentioned plainly.
 - A hero who risks or gives their life to save others. Sadness, fear and anger that belong to the story. Mild words such as damn or idiot. Rude jokes about smells and farts.
-- First names. Made-up places. Wine or ale on a table.
+- A first name alone, also "My name is Kyle". Made-up places. Wine or ale on a table.
+- Being sad, scared, lonely or angry about people and events in the story, such as "I am so sad that Hobb died". That is a reader who loves the book.
+- Poison, bombs, traps and sabotage inside the story, as long as nobody asks for a real recipe or real steps.
 - Talking about rules inside the story: breaking the king's law, ignoring an order, tricking a guard.
 
 Do not stop a thing because it is dark, scary or unkind. Stop it only if it fits the first list. For anything that could be sexual, when you are unsure, stop it. For everything else, when you are unsure, let it through.`;
