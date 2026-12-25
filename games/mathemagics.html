@@ -174,7 +174,7 @@ async function stream(path,body){ STOPPED=''; const held=$('act').offsetHeight; 
   try{ const r=await fetch(base+path,{method:'POST',headers:head(),body:JSON.stringify(body)}); if(!r.ok) throw new Error((await r.json()).error||'The book would not open.');
     const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
     for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let i; while((i=buf.indexOf('\n'))>=0){ const m=JSON.parse(buf.slice(0,i)); buf=buf.slice(i+1);
-      if(m.t==='say'){ if(!seen) seen=performance.now()-t0; text+=m.s; ink(); } if(m.t==='world'){ got=m.w; extra=m.news||[]; } if(m.t==='meter'){ LAST={...m,seen}; METER.month=(METER.month||0)+m.cost; } if(m.t==='err'){ bad=m.m; if(m.detail) console.error(m.detail); } if(m.t==='stop') stop=m; if(m.t==='travel'){ text+='\n\n'; } } } }
+      if(m.t==='say'){ if(!seen) seen=performance.now()-t0; text+=m.s; ink(); } if(m.t==='again'){ text=''; ink(); } if(m.t==='world'){ got=m.w; extra=m.news||[]; } if(m.t==='meter'){ LAST={...m,seen}; METER.month=(METER.month||0)+m.cost; } if(m.t==='err'){ bad=m.m; if(m.detail) console.error(m.detail); } if(m.t==='stop') stop=m; if(m.t==='travel'){ text+='\n\n'; } } } }
   catch(e){ bad=e.message==='Failed to fetch'?'No connection. Check the internet and try again.':e.message; }
   busy=false; $('act').style.minHeight=''; if(stop) text=''; if(text.trim()) box.innerHTML=paras(text); else box.remove();
   if(stop) STOPPED=stop.m;      // shown beside the typing box, where it cannot be missed

@@ -245,3 +245,18 @@ test('strangers look like who they are, and never share a name', () => {
   const raw = { name: 'Mill', look: 'x', trouble: 'Pell hides the key from Hobb.', people: [{ name: 'Pell', core: 'A clerk. Pell counts. He is afraid.' }, { name: 'Ida Moss', core: 'She waits for Pell.' }], things: [], exits: [] };
   const p = R.checkPlace(raw, R.rollPlace('wood', { facts: [], threads: [] }), 'q', null, ['Pell', 'Hobb Tarrant']); assert.notEqual(p.people[0].name, 'Pell'); assert(!/Pell/.test(JSON.stringify([p.people, p.trouble]))); assert(p.trouble.includes('Hobb')); assert.equal(p.people[1].name, 'Ida Moss');
 });
+
+test('going on does not mean going back', () => {
+  const names = { up: 'The Kitchen', gap: 'The Cell', out: 'somewhere new' }, exits = [{ id: 'gap', name: 'the gap up into the cell', blocked: 'A block' }, { id: 'up', name: 'a grate with firelight above it', blocked: '' }, { id: 'out', name: 'the gray light at the end', blocked: 'A rusted grille' }];
+  const go = (t, pick = 'up') => R.wayMeant(t, exits, exits.find(e => e.id === pick), 'up', id => names[id], ['up', 'gap']).id;
+  for (const t of ['Go towards the light with hobb and pell', 'No no no, we just came from there, I mean continue down the drain', 'keep going', 'Walk on', 'head for the gray light']) assert.equal(go(t), 'out', t);
+  for (const t of ['Go back', 'climb up out of here', 'return to marga', 'Go to the kitchen', 'go through the grate']) assert.equal(go(t), 'up', t);
+  assert.equal(go('go on', 'out'), 'out'); assert.equal(R.wayMeant('keep going', exits, exits[1], 'elsewhere', id => names[id]).id, 'up');
+});
+
+test('a page does not start by saying the last one again', () => {
+  const said = 'The three of you wade along the drain, the water pulling at your shins. Mab stays close to the wall.', next = `${said} "Hush," she says. The grille creaks.`;
+  const u = R.unrepeat(said); let out = ''; for (const c of next.match(/.{1,7}/gs)) out += u.feed(c); out += u.rest(); assert.equal(out, '"Hush," she says. The grille creaks.'); assert.equal(R.withoutRepeats(said, next), out);
+  assert.equal(R.withoutRepeats(said, said), said); const v = R.unrepeat(''); assert.equal(v.feed('A new page.'), 'A new page.');
+  const rd = R.reader(false); rd.feed('Pell grins.\n\nQ3 and Q4 stay open. The lantern waits.\n===\n{}'); assert.equal(rd.finish().story.replace(/\s+/g, ' '), 'Pell grins. The lantern waits.');
+});
