@@ -6,14 +6,14 @@
 body{background:radial-gradient(ellipse at 50% -10%,#28304d,var(--night) 62%);color:#e9e4d6;font:17px/1.5 var(--plain)}
 button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--candle);outline-offset:2px}
-.wrap{max-width:900px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 16px 18px}
+.wrap{max-width:900px;margin:0 auto;height:100vh;height:100dvh;min-height:600px;display:flex;flex-direction:column;padding:10px 16px 18px}
 .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px;min-height:40px}.top .sp{flex:1}
 .tb{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#e9e4d6;border-radius:9px;padding:6px 12px;font-weight:600;font-size:.9rem;white-space:nowrap}.tb:hover{background:rgba(255,255,255,.14)}
 .life{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums}.life .bar{width:120px;height:11px;border-radius:6px;background:#2b1a1c;overflow:hidden;border:1px solid rgba(255,255,255,.18)}.life i{display:block;height:100%;background:linear-gradient(#e0604f,#a8322b);transition:width .5s}
 
 /* the picture */
-#stage{position:relative;height:clamp(150px,31vh,300px);border-radius:14px 14px 0 0;overflow:hidden;background:#10131f;flex:none;transition:height .35s}
-body.fight #stage{height:clamp(170px,36vh,380px)}body.fight #here{display:none}body.fight #pages{min-height:64px}
+#stage{position:relative;height:clamp(150px,31vh,300px);border-radius:14px 14px 0 0;overflow:hidden;background:#10131f;flex:none;}
+body.fight #here{display:none}
 #pic{position:absolute;inset:-4%;animation:drift 38s ease-in-out infinite alternate}#pic canvas,#pic img{width:100%;height:100%;object-fit:cover;object-position:50% 78%;display:block}#pic canvas{object-position:50% 13%}
 @keyframes drift{from{transform:scale(1.02) translate(-1%,0)}to{transform:scale(1.07) translate(1%,-1%)}}
 #glow{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,82%) var(--gy,40%),rgba(255,170,70,.34),transparent 42%);mix-blend-mode:screen;animation:flick 3.1s infinite}@keyframes flick{0%,100%{opacity:.8}11%{opacity:.62}19%{opacity:.92}37%{opacity:.7}52%{opacity:1}71%{opacity:.74}83%{opacity:.95}}
@@ -27,15 +27,15 @@ body.struck #stage{animation:struck .35s}@keyframes struck{25%{transform:transla
 body.hum #stage::after{content:'';position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 26px,rgba(63,182,168,.28) 27px 29px);animation:ring 2.6s linear infinite;pointer-events:none}@keyframes ring{from{background-size:100% 100%;opacity:.3}50%{opacity:.9}to{background-size:128% 128%;opacity:.3}}
 
 /* the page */
-#book{flex:1;display:flex;flex-direction:column;min-height:300px;color:var(--ink);border-radius:0 0 14px 14px;background:linear-gradient(90deg,var(--edge),var(--page) 3.5%,var(--page) 96.5%,var(--edge));box-shadow:0 22px 50px rgba(0,0,0,.5)}
-#pages{flex:1 1 0;min-height:190px;overflow-y:auto;padding:20px clamp(18px,6vw,64px) 8px;font:1.13rem/1.62 var(--serif);scrollbar-color:#b89d6c transparent}
+#book{flex:1 1 0;display:flex;flex-direction:column;min-height:0;color:var(--ink);border-radius:0 0 14px 14px;background:linear-gradient(90deg,var(--edge),var(--page) 3.5%,var(--page) 96.5%,var(--edge));box-shadow:0 22px 50px rgba(0,0,0,.5)}
+#pages{flex:1 1 0;min-height:60px;overflow-y:auto;overflow-anchor:none;padding:20px clamp(18px,6vw,64px) 0;font:1.13rem/1.62 var(--serif);scrollbar-color:#b89d6c transparent}
 #pages p{margin:0 auto .72em;max-width:610px}#pages .title{text-align:center;max-width:none;margin:.6em 0 1.5em}#pages .title b{display:block;font-size:1.65rem;line-height:1.2;text-wrap:balance}#pages .title span{color:var(--faded);font-style:italic}
 #pages .me{color:#7a2f16;font-style:italic;padding-left:1.1em;padding-right:0;text-indent:-1.1em}#pages .me::before{content:'❧ ';font-style:normal}
 #pages .news{font:600 .9rem/1.4 var(--plain);color:#3f5a35;margin:.1em auto .9em}#pages .news.bad{color:var(--blood)}#pages .old{opacity:.72}
-#pages .quill{display:inline-block;width:1.1em;height:1em;vertical-align:-.12em;background:linear-gradient(var(--faded),var(--faded)) 0 88%/100% 2px no-repeat;position:relative}#pages .quill::after{content:'';position:absolute;left:0;bottom:3px;width:3px;height:13px;background:var(--ink);transform:rotate(24deg);transform-origin:50% 100%;animation:scrib .7s ease-in-out infinite alternate}@keyframes scrib{to{left:calc(100% - 3px)}}
-#pages section.now{min-height:calc(var(--ph,300px) - 12px)}#more{align-self:flex-end;margin:-40px 14px 6px 0;position:relative;z-index:2;background:#6e2a14;color:#fff3da;border:0;border-radius:99px;padding:5px 18px;font-weight:700;font-size:.9rem;box-shadow:0 3px 10px rgba(60,30,10,.35)}
+.quill{display:inline-block;width:1.1em;height:1em;vertical-align:-.12em;background:linear-gradient(var(--faded),var(--faded)) 0 88%/100% 2px no-repeat;position:relative}.quill::after{content:'';position:absolute;left:0;bottom:3px;width:3px;height:13px;background:var(--ink,#2a1d14);transform:rotate(24deg);transform-origin:50% 100%;animation:scrib .7s ease-in-out infinite alternate}@keyframes scrib{to{left:calc(100% - 3px)}}
+#more{align-self:flex-end;margin:-40px 14px 6px 0;position:relative;z-index:2;background:#6e2a14;color:#fff3da;border:0;border-radius:99px;padding:5px 18px;font-weight:700;font-size:.9rem;box-shadow:0 3px 10px rgba(60,30,10,.35)}
 #act{padding:10px clamp(18px,6vw,64px) 18px;border-top:1px solid rgba(109,85,64,.28)}
-#ideas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#ideas button{background:transparent;border:1px solid #a98a58;color:#5a3c22;border-radius:99px;padding:5px 14px;font:italic 1rem/1.3 var(--serif);text-align:left}#ideas button:hover{background:#e3d0a3}
+.writing{margin:0;color:var(--faded);font:italic 1.05rem var(--serif)}#pages::after{content:'';display:block;height:55vh}#ideas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#ideas button{background:transparent;border:1px solid #a98a58;color:#5a3c22;border-radius:99px;padding:5px 14px;font:italic 1rem/1.3 var(--serif);text-align:left}#ideas button:hover{background:#e3d0a3}
 #say{display:flex;gap:9px}#say textarea{flex:1;min-width:0;resize:none;height:50px;font:1.08rem/1.35 var(--serif);color:var(--ink);background:#fbf4e0;border:2px solid #b99b66;border-radius:10px;padding:11px 14px}#say textarea::placeholder{color:#7d6647}#say textarea:focus,.sum input:focus{outline:none;border-color:#6e2a14;box-shadow:0 0 0 3px rgba(110,42,20,.18)}
 .go{background:#6e2a14;color:#fff3da;border:0;border-radius:10px;padding:11px 22px;font-weight:700}.go:hover{background:#87371c}.go:disabled{opacity:.45;cursor:default}.soft{background:transparent;color:#5a3c22;border:2px solid #a98a58;border-radius:10px;padding:9px 18px;font-weight:700}.soft:hover{background:#e3d0a3}
 
@@ -65,7 +65,7 @@ dialog h2{font:700 1.4rem/1.2 var(--serif);margin:6px 0 16px;padding-right:110px
 </style></head><body><div class="wrap">
 <div class="top"><button class="tb" id="back">← Bridge</button><span class="sp"></span><span id="hud" hidden style="display:contents"><span class="life" title="Health"><span id="hp">100</span><span class="bar"><i id="hpb"></i></span></span><button class="tb" id="bPack">Pack</button><button class="tb" id="bBook">Spellbook</button><button class="tb" id="bBehind">Behind the page</button></span></div>
 <section id="cover" hidden><form id="begin"><h1>The Forbidden Art of Mathemagics</h1><p>Say anything. Try anything.<br>Be quick with your numbers.</p><label for="nm">What is your name, prisoner?</label><input type="text" id="nm" maxlength="16" autocomplete="off" spellcheck="false" required><div class="who"><label><input type="radio" name="who" value="girl" checked> A girl</label><label><input type="radio" name="who" value="boy"> A boy</label></div><button class="go" id="bgo">Open the book</button><p class="oops" id="berr" hidden></p><small>The storyteller is a computer. It makes up your story as you go, and a parent can read every page.</small></form></section>
-<section id="play" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+<section id="play" hidden style="display:flex;flex-direction:column;flex:1 1 0;min-height:0">
 <div id="stage"><div id="pic"></div><div id="glow"></div><canvas id="air"></canvas><div id="shade"></div><div id="here"><b id="pname"></b><span id="pwho"></span></div><div id="foe" hidden></div><div id="foebar" hidden></div></div>
 <div id="book"><div id="pages" aria-live="polite" tabindex="0"></div><button id="more" type="button" hidden>More below ▾</button><div id="act"></div></div></section>
 <p id="locked" hidden style="margin:20vh auto;text-align:center;max-width:26em"></p>
@@ -81,12 +81,12 @@ $('back').onclick=()=>{ location.href='../index.html'; };
 
 /* ── The page ─────────────────────────────────────────────── */
 const paras=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')}</p>`).join('');
-// Each hero turn is its own section. The newest one is at least as tall as the
-// page, so it can sit at the top and stay there while the story fills in below.
+// The page never scrolls by itself. New text is added below and the reader
+// decides when to go there. The empty space at the end of #pages keeps the
+// browser from shifting the text when the box underneath changes size.
 let turnBox=null;
-function newTurn(){ turnBox?.classList.remove('now'); turnBox=document.createElement('section'); turnBox.className='now'; $('pages').append(turnBox); return turnBox; }
-const into=()=>turnBox||newTurn(), LASTLINE=58;          // how much of the page before stays in view
-function toTurn(keep=0,smooth=true){ const P=$('pages'); P.style.setProperty('--ph',P.clientHeight+'px'); P.scrollTo({top:turnBox.previousElementSibling?turnBox.offsetTop-P.offsetTop-10-keep:0,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'auto'}); setTimeout(more,smooth?450:0); }
+function newTurn(){ turnBox=document.createElement('section'); $('pages').append(turnBox); return turnBox; }
+const into=()=>turnBox||newTurn();
 function more(){ const P=$('pages'), last=turnBox?.lastElementChild, b=$('more'); b.hidden=!last||last.getBoundingClientRect().bottom<P.getBoundingClientRect().bottom+6; }
 function addPage(l,old){ if(l.who==='hero') newTurn(); const d=document.createElement('div'); if(old) d.className='old';
   if(l.who==='hero') d.innerHTML=`<p class="me">${esc(l.text)}</p>`;
@@ -95,7 +95,7 @@ function addPage(l,old){ if(l.who==='hero') newTurn(); const d=document.createEl
 const news=n=>{ if(!n?.length) return; const p=document.createElement('p'); p.className='news'+(n.every(x=>/^−|burst|left you|is dead/.test(x))?' bad':''); p.textContent=n.join('   ·   '); into().append(p); };
 
 $('more').onclick=()=>{ const P=$('pages'); P.scrollBy({top:P.clientHeight*.8,behavior:'smooth'}); }; $('pages').addEventListener('scroll',more,{passive:true});
-new ResizeObserver(()=>{ $('pages').style.setProperty('--ph',$('pages').clientHeight+'px'); more(); }).observe($('pages'));
+new ResizeObserver(()=>{ more(); }).observe($('pages'));
 
 /* ── The picture ──────────────────────────────────────────── */
 const ART={village:'millbrook'}; let art='';
@@ -122,7 +122,7 @@ function motes(){ kind=art==='forge'?'ember':/wood|marsh|river|temple/.test(art)
 /* ── Showing the world ────────────────────────────────────── */
 function show(){ $('hud').hidden=false; $('hp').textContent=W.health; $('hpb').style.width=W.health+'%'; paint(); drawAct(); }
 function drawAct(){ const a=$('act'); document.body.classList.remove('fight','hum'); $('foe').hidden=$('foebar').hidden=true;
-  if(busy){ a.innerHTML=''; return; }
+  if(busy){ a.innerHTML='<p class="writing"><span class="quill"></span> The story is being written below</p>'; return; }
   if(W.dead) return deadBox();
   if(W.challenge) return { reflex:reflexBox, fight:fightBox, sum:sumBox, cast:castBox }[W.challenge.kind](W.challenge);
   a.innerHTML=`<div id="ideas">${(W.ideas||[]).map(i=>`<button type="button">${esc(i)}</button>`).join('')}</div><form id="say"><textarea id="txt" maxlength="600" rows="1" aria-label="What do you do or say?" placeholder="Do or say anything"></textarea><button class="go">Do it</button></form>`;
@@ -130,17 +130,17 @@ function drawAct(){ const a=$('act'); document.body.classList.remove('fight','hu
   $('ideas').onclick=e=>{ const b=e.target.closest('button'); if(b){ x.value=b.textContent; x.focus(); } }; if(matchMedia('(pointer:fine)').matches) x.focus({preventScroll:true}); }
 
 /* ── Talking to the storyteller ───────────────────────────── */
-async function stream(path,body){ busy=true; drawAct(); const solving=path.endsWith('/solve'), box=document.createElement('div'); box.innerHTML='<p><span class="quill"></span></p>'; into().append(box); if(!solving) toTurn(); let text='', bad=null, got=null, extra=[], care=false; const t0=performance.now(); let seen=0;
+async function stream(path,body){ const held=$('act').offsetHeight; busy=true; drawAct(); const box=document.createElement('div'); box.innerHTML='<p><span class="quill"></span></p>'; into().append(box); $('act').style.minHeight=held+'px'; let text='', bad=null, got=null, extra=[], care=false; const t0=performance.now(); let seen=0;
   const ink=()=>{ box.innerHTML=paras(text).replace(/<\/p>$/,' <span class="quill"></span></p>')||'<p><span class="quill"></span></p>'; more(); };
   try{ const r=await fetch(base+path,{method:'POST',headers:head(),body:JSON.stringify(body)}); if(!r.ok) throw new Error((await r.json()).error||'The book would not open.');
     const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
     for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let i; while((i=buf.indexOf('\n'))>=0){ const m=JSON.parse(buf.slice(0,i)); buf=buf.slice(i+1);
-      if(m.t==='say'){ if(!seen){ seen=performance.now()-t0; if(solving){ newTurn().append(box); toTurn(LASTLINE); } } text+=m.s; ink(); } if(m.t==='world'){ got=m.w; extra=m.news||[]; } if(m.t==='meter'){ LAST={...m,seen}; METER.month=(METER.month||0)+m.cost; } if(m.t==='err'){ bad=m.m; if(m.detail) console.error(m.detail); } if(m.t==='care') care=true; if(m.t==='travel'){ text+='\n\n'; } } } }
+      if(m.t==='say'){ if(!seen) seen=performance.now()-t0; text+=m.s; ink(); } if(m.t==='world'){ got=m.w; extra=m.news||[]; } if(m.t==='meter'){ LAST={...m,seen}; METER.month=(METER.month||0)+m.cost; } if(m.t==='err'){ bad=m.m; if(m.detail) console.error(m.detail); } if(m.t==='care') care=true; if(m.t==='travel'){ text+='\n\n'; } } } }
   catch(e){ bad=e.message==='Failed to fetch'?'No connection. Check the internet and try again.':e.message; }
-  busy=false; if(text.trim()) box.innerHTML=paras(text); else box.remove();
+  busy=false; $('act').style.minHeight=''; if(text.trim()) box.innerHTML=paras(text); else box.remove();
   if(care){ const p=document.createElement('p'); p.innerHTML='<b>The storyteller puts down the pen for a moment.</b> That sounds like something for a real person, not a book. Please go and talk to Mom or Dad about it. The story will wait right here.'; into().append(p); }
   if(bad){ const p=document.createElement('p'); p.className='oops'; p.textContent=bad; into().append(p); }
-  if(got){ const died=got.dead&&!W.dead; W=got; if(died){ newTurn(); addPage({who:'story',text:got.dead.why}); toTurn(LASTLINE); } } news(extra); show(); more(); return !bad; }
+  if(got){ const died=got.dead&&!W.dead; W=got; if(died) addPage({who:'story',text:got.dead.why}); } news(extra); show(); more(); return !bad; }
 async function turn(t){ if(busy) return; const mine=addPage({who:'hero',text:t}); const ok=await stream('/mathemagics/turn',{text:t}); if(!ok){ mine.remove(); const x=$('txt'); if(x) x.value=t; } }
 const solve=b=>{ FactBrain.flush(); return stream('/mathemagics/solve',b); };
 
@@ -178,7 +178,7 @@ function sumBox(c,msg){ document.body.classList.add('hum'); $('act').innerHTML=`
 function jar(name,cap,used,e){ const u=Math.min(100,used/cap*100), x=Math.min(100-u,e/cap*100), over=used+e>cap; return `<div class="jar">${esc(name)}: bears ${big(cap)}, already carrying ${big(used)}<div class="t"><span class="u" style="width:${u}%"></span><span class="e ${over?'over':''}" style="width:${over?100-u:x}%"></span></div></div>`; }
 function castBox(c){ document.body.classList.add('hum'); const heart=c.via==='heart', gems=c.gems||[]; $('act').innerHTML=`<div class="math"><h2>${big(c.energy)} joules. That is the true number.</h2>${heart?jar('Your heart',c.heart.limit,c.heart.used,c.energy):`<p class="sub">It will run through ${esc(c.gem.name)}, which holds ${big(c.gem.held)} of ${big(c.gem.cap)}.</p>`}<div class="row"><button class="go" id="cast">Cast it</button>${heart&&gems.length?`<button class="soft" id="force">Force it through ${esc(gems[0].name)}</button>`:''}<button class="soft" id="let">Let it go</button></div></div>`; more();
   $('cast').onclick=()=>solve({cast:true}); $('let').onclick=()=>solve({cast:false}); if($('force')) $('force').onclick=()=>solve({cast:true,gem:true}); }
-function deadBox(){ $('act').innerHTML=`<div class="math"><h2>That page is torn out</h2><p class="sub">You keep everything you had before it. What now?</p><div class="row"><button class="go" id="ag">Try it again</button><button class="soft" id="aw">Walk away from it</button></div><p class="oops" id="de" hidden></p></div>`; more(); const go=async how=>{ $('ag').disabled=$('aw').disabled=true; const r=await call('POST','/mathemagics/retry',{how}); if(r.error){ $('de').hidden=false; $('de').textContent=r.error; $('ag').disabled=$('aw').disabled=false; return; } load(r); }; $('ag').onclick=()=>go('again'); $('aw').onclick=()=>go('away'); }
+function deadBox(){ $('act').innerHTML=`<div class="math"><h2>That page is torn out</h2><p class="sub">You keep everything you had before it. What now?</p><div class="row"><button class="go" id="ag">Try it again</button><button class="soft" id="aw">Walk away from it</button></div><p class="oops" id="de" hidden></p></div>`; more(); const go=async how=>{ $('ag').disabled=$('aw').disabled=true; const r=await call('POST','/mathemagics/retry',{how}); if(r.error){ $('de').hidden=false; $('de').textContent=r.error; $('ag').disabled=$('aw').disabled=false; return; } W=r.w; if(how!=='again') addPage(r.pages.at(-1)); show(); more(); }; $('ag').onclick=()=>go('again'); $('aw').onclick=()=>go('away'); }
 
 /* ── Drawers ──────────────────────────────────────────────── */
 const D=$('dlg'); D.onclick=e=>{ if(e.target===D||e.target.closest('.x')) D.close(); }; const drawer=h=>{ D.innerHTML=`<button class="soft x">Close</button>${h}`; D.showModal(); };
@@ -187,7 +187,7 @@ $('bBook').onclick=()=>drawer(`<h2>Your spellbook</h2>${W.book.map(b=>`<div clas
 $('bBehind').onclick=()=>{ const nz=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>`${k} ${v}`).join(', ')||'none'; drawer(`<h2>Behind the page</h2><p>Only you can see this.</p><h3>Cost and speed</h3><table class="nums"><tr><td>This month</td><td>$${(METER.month||0).toFixed(4)} of $${METER.cap||10}</td></tr><tr><td>Last page</td><td>${LAST?`$${LAST.cost.toFixed(5)}, first words after ${(LAST.seen/1000).toFixed(1)} s, finished in ${(LAST.ms/1000).toFixed(1)} s`:'none yet'}</td></tr><tr><td>Typical first words</td><td>${METER.first?(METER.first/1000).toFixed(1)+' s':'not measured yet'}</td></tr><tr><td>Deaths</td><td>${W.deaths}</td></tr></table>${W.people.map(p=>`<h3>${esc(p.name)}</h3><table class="nums"><tr><td>Toward the hero</td><td>${esc(nz(p.feel))}</td></tr><tr><td>Mood</td><td>${esc(nz(p.mood))}</td></tr><tr><td>Values</td><td>${esc(nz(p.values))}</td></tr><tr><td>Remembers</td><td>${esc((p.mem||[]).join(' / '))}</td></tr></table>`).join('')}<h3>Ways out of here</h3>${W.place.exits.map(e=>`<p>${esc(e.name)}${e.blocked?' (blocked)':''}</p>`).join('')}<h3>Start over</h3><button class="soft" id="over">Burn this book and begin a new one</button>`); let sure=false; $('over').onclick=()=>{ if(!sure){ sure=true; $('over').textContent='Tap again to lose this story for good'; return; } D.close(); $('play').hidden=true; $('hud').hidden=true; $('cover').hidden=false; $('nm').focus(); }; };
 
 /* ── Opening the book ─────────────────────────────────────── */
-function load(r){ W=r.w; $('cover').hidden=true; $('play').hidden=false; $('pages').innerHTML=''; turnBox=null; const at=r.pages.findLastIndex(p=>p.who==='hero'); r.pages.forEach((p,i)=>addPage(p,i<at)); show(); toTurn(0,false); }
+function load(r){ W=r.w; $('cover').hidden=true; $('play').hidden=false; $('pages').innerHTML=''; turnBox=null; const at=r.pages.findLastIndex(p=>p.who==='hero'); r.pages.forEach((p,i)=>addPage(p,i<at)); show(); const m=$('pages').querySelectorAll('section'); if(at>=0) $('pages').scrollTop=m[m.length-1].offsetTop-$('pages').offsetTop-10; more(); }
 $('begin').onsubmit=async e=>{ e.preventDefault(); $('bgo').disabled=true; $('berr').hidden=true; const r=await call('POST','/mathemagics/start',{name:$('nm').value.trim(),who:document.querySelector('[name=who]:checked').value}); $('bgo').disabled=false; if(r.error){ $('berr').hidden=false; $('berr').textContent=r.error; return; } art=''; load(r); };
 (async()=>{ $('play').hidden=true; const shut=m=>{ $('locked').hidden=false; $('locked').textContent=m; }; if(!localStorage.getItem('cls_jwt')) return shut('Sign in on the Bridge first.');
   const [r,m]=await Promise.all([call('GET','/mathemagics'),call('GET','/math/settings'),FactBrain.load().catch(()=>{})]); if(r.error) return shut(r.error); if(m.error) return shut(m.error); SETTINGS=m.settings; METER=r.meter||{}; if(r.w) load(r); else { $('cover').hidden=false; $('nm').focus(); } })();
