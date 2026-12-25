@@ -344,7 +344,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     const { w, place, summary, map } = S, h = w.hero, far = map.elsewhere(), desc = t => `${t.name}${t.now ? ` NOW ${t.now}` : ''}`;
     const onward = id => { const p = !S.justLooking && map.places.get(id); if (!p) return ''; const on = map.paths.filter(x => (x.a === id || x.b === id) && x.known !== false).map(x => M.wayFrom(x, id, map.nameOf)).filter(e => e.id !== place.id).map(e => e.name); return `, leads to ${p.name} (from there: ${on.join('; ') || 'no other way'})`; };
     const lock = e => !e.blocked ? ', OPEN' : e.key ? `, LOCKED. Its key is ${map.thingName(e.key)}: ${map.whereIs(e.key)}${R.keyHeld(w, w.party, e) ? ', so it opens for them at once and nothing else holds it' : ''}` : `, BLOCKED: ${e.blocked}`;
-    return `THE HERO: ${h.name}, a ${h.who}. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
+    return `THE HERO is "you", a ${h.who}. Their name, ${h.name}, is only ever spoken aloud by people, never used in telling. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
 After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => `P${i + 1} ${x}`).join(' / ') || 'nothing'}.
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
 Laws they have NOT worked out, never say these: ${Object.keys(R.LAWS).filter(l => !w.laws.includes(l)).map(l => R.LAWS[l].say).join(' ') || 'none'}
@@ -518,6 +518,8 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     // The hero set out, and the notes say nothing of it. Then somebody looks at the page and says where it ended.
     if ((!at || /^here$/i.test(at)) && w.outside && result !== 'lost' && R.setsOut(S.aim)) { const s = await standing(env, uid, S, story).catch(e => console.error('Lost sight of the hero', String(e))); if (s) { at = s.where; way = s; } }
     if (!at || /^(here|same)$/i.test(at)) return;
+    // They were not trying to go anywhere, yet the notes have moved them. Somebody looks at the page before the map believes it.
+    if (!R.setsOut(S.aim)) { const s = await standing(env, uid, S, story).catch(() => null); if (!s || s.where === 'same') return; }
     let x = place.exits.find(e => e.id === at) || (!/^new$/i.test(at) && R.find(place.exits, at));
     if (!x && w.outside) x = newWay(S, { name: way?.way, place: way?.place || (/^new$/i.test(at) ? '' : at), land: way?.land }, true);
     if (!x) return;
@@ -631,7 +633,7 @@ THE PAGE: ${story}` }] });
     } else if (kind === 'spell') {
       const spell = R.spellOf(v, place, w, here), touch = spell && R.reachOf(v, text, w, place, here), wave = spell && !spell.own && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
       if (spell && (touch || wave)) {
-        const room = Math.max(45, ...w.gems.map(g => spell.flow === 'take' || spell.from ? R.gemRoom(g) : g.held)), steps = Q.stepsOf(spell, { limit: room, known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
+        const room = Math.max(45, R.capacity(w, spell)), mine = spell.flow === 'give' ? R.gemsMeant(w, spell.from) : [], all = mine.length && R.wantsAll(text) && !Q.unitsIn(text).J ? R.heldIn(mine) : 0, steps = Q.stepsOf(spell, { limit: room, known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text: all ? `${text} with ${all} joules` : text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
         w.pending = { kind: 'spell', stage: 'sum', what: spell.own ? R.FORMS[spell.form].name : `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps, at: 0, tries: 0, quality: 'true', wave };
       }
       else if (spell) {
@@ -702,11 +704,11 @@ THE PAGE: ${story}` }] });
       return show(news);
     }
     if (b.cast !== true) { w.pending = null; w.ideas = []; const t = 'You let the number go. The air stops listening.'; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return; }
-    const gemBlown = !R.route(w, p.spell).gem && w.gems.length && b.gem === true;
+    const gemBlown = b.gem === true && R.forced(w, p.spell);
     if (gemBlown) {                        // told to use a gem that cannot hold it
-      const g = w.gems.sort((a, c) => c.cap - a.cap)[0]; w.gems = w.gems.filter(x => x !== g); w.pending = null; const frail = place.things.slice().sort((a, c) => c.fragile - a.fragile)[0];
+      const g = gemBlown; w.gems = w.gems.filter(x => x !== g); w.pending = null; const frail = place.things.slice().sort((a, c) => c.fragile - a.fragile)[0];
       w.health = Math.max(5, w.health - 20);
-      return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. The gem burst. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean));
+      return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. That gem burst, and it is already off the list of what the hero carries. The other gems are whole. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean));
     }
     const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null; if (out.worked) send({ t: 'fx', f: p.spell.form });
     if (out.died || R.isDead(w)) return die(env, uid, S, [], p.death || `You were right about the number. ${p.spell.energy.toLocaleString('en-US')} joules went through your heart${before ? `, on top of the ${Math.round(before)} it was still carrying` : ''}. A heart can bear ${R.HEART_LIMIT}. You never felt the floor.`, send, L, out.news);
