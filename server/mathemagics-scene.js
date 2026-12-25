@@ -18,6 +18,7 @@ const low = s => String(s || '').toLowerCase();
 /* ── Which piece is it? The first line that fits ────────────── */
 // [ words, piece, height, where: floor | small | wall | none ]
 const THINGS = [
+  [/\b(shop|gate|inn|hanging|swinging|tavern)[ -]sign\b|\bsignboard\b/, 'shop-sign', 290, 'floor'], [/\b(signpost|sign ?post|crossroads sign|sign)\b/, 'signpost', 280, 'floor'],
   [/\b(door|gate|portcullis|grille|grate|trapdoor|bar across)\b/, null],            // drawn as ways out
   [/\bkey ?ring|ring of keys|keys\b/, 'key-ring', 52, 'small'], [/\bkey\b/, 'key', 46, 'small'], [/\b(winch|windlass)\b/, 'winch', 240, 'floor'],
   [/\b(coins?|money|gold pieces)\b/, 'coins', 44, 'small'], [/\brope\b/, 'rope', 62, 'small'], [/\b(letter|note|envelope|scroll)\b/, 'letter', 40, 'small'], [/\bspoon\b/, 'spoon', 48, 'small'], [/\bnail\b/, 'nail', 40, 'small'],
@@ -27,10 +28,16 @@ const THINGS = [
   [/\b(shelf|shelves)\b|\bjars\b/, 'jar-shelf', 230, 'wall'], [/\b(butcher|chopping) ?block\b/, 'butcher-block', 160, 'floor'], [/\b(milk pail|pail of milk|churn)\b/, 'milk-pail', 105, 'floor'], [/\b(bucket|pail)\b/, 'bucket', 100, 'floor'],
   [/\b(keg|cask)\b/, 'keg', 130, 'floor'], [/\bbarrel\b/, 'barrel', 165, 'floor'], [/\b(crate|box)\b/, 'crate', 125, 'floor'], [/\b(chest|strongbox)\b/, 'chest', 125, 'floor'], [/\bbasket\b/, 'basket', 100, 'floor'], [/\b(jug|pitcher|clay pot|urn)\b/, 'jug', 92, 'floor'],
   [/\btorch\b/, 'torch', 185, 'wall'], [/\b(brazier)\b/, 'brazier', 195, 'floor'], [/\b(campfire|fire pit|bonfire)\b/, 'campfire', 130, 'floor'], [/\bcandle\b/, 'candle', 64, 'small'], [/\boil lamp\b/, 'oil-lamp', 58, 'small'], [/\blantern\b/, 'lantern', 88, 'small'], [/\bladder\b/, 'ladder', 420, 'back'],
+  [/\bhay ?(cart|wagon)\b|\bhay on a cart\b/, 'hay-cart', 260, 'floor'], [/\b(covered wagon|wagon|caravan)$/, 'wagon', 320, 'floor'], [/\bwheelbarrow\b/, 'wheelbarrow', 135, 'floor'], [/\b(hand ?)?cart( (of|full|loaded|piled)\b.*)?$/, 'cart', 205, 'floor'],
+  [/\b(sailboat|sailing boat|fishing boat)\b/, 'sailboat', 420, 'back'], [/\b(rowboat|row boat|boat|skiff|dinghy|punt)$/, 'rowboat', 130, 'floor'], [/\braft\b/, 'raft', 100, 'floor'],
+  [/\btents?$|\bpavilion\b/, 'tent', 330, 'back'], [/\b(bedroll|blanket roll|rolled blankets?)\b/, 'bedroll', 85, 'floor'], [/\b(cook(ing)? ?pot|stew ?pot|cauldron|kettle)\b/, 'cook-pot', 240, 'floor'], [/\blog (seat|bench)\b/, 'log-seat', 95, 'floor'],
+  [/\b(bee ?)?hives?$|\bskep\b/, 'beehive', 165, 'floor'], [/\bsmok(er|ing tin)\b/, 'smoker', 205, 'floor'], [/\bhoney( jar)?$/, 'honey', 66, 'small'], [/\btea ?pot\b/, 'teapot', 66, 'small'],
+  [/\bwell$/, 'well', 330, 'back'], [/^(?!.*plank).*\bfence$/, 'fence', 150, 'floor'], [/\bhedge$/, 'hedge', 160, 'floor'], [/\b(garden|low|dry|field|stone) wall$/, 'stone-wall', 150, 'floor'], [/\bmilestone\b/, 'milestone', 130, 'floor'], [/\bscarecrow\b/, 'scarecrow', 300, 'floor'], [/\b(flag|flagpole|banner)$/, 'flag', 400, 'back'],
+  [/\bstatue$/, 'ruin-statue', 150, 'floor'], [/\baltar$/, 'altar', 190, 'floor'], [/\b(columns?|pillars?)$/, 'ruin-columns', 330, 'back'], [/\b(hen ?house|chicken coop|coop)$/, 'coop', 280, 'back'],
   [/\b(firewood|cordwood|stacked logs|wood ?pile)\b/, 'firewood', 130, 'floor'], [/\bstump\b/, 'stump', 130, 'floor'], [/\bdriftwood\b/, 'driftwood', 130, 'floor'], [/\b(fallen |hollow |mossy |rotten )?log\b/, 'log', 125, 'floor'], [/\b(branch|bough)\b/, 'branch', 135, 'floor'], [/\b(leaves|leaf pile)\b/, 'leaves', 110, 'floor'],
-  [/\b(mushrooms?|toadstools?)\b/, 'mushrooms', 105, 'floor'], [/\b(wild)?(flowers?|blossoms)\b/, 'flowers', 120, 'floor'], [/\b(berry|berries)\b/, 'berry-bush', 160, 'floor'], [/\b(bush|shrub|hedge)\b/, 'bush', 150, 'floor'], [/\bferns?\b/, 'ferns', 140, 'floor'], [/\b(thorns?|brambles?|briars?)\b/, 'thorns', 165, 'floor'], [/\b(reeds?|rushes)\b/, 'reeds', 175, 'floor'],
-  [/\b(apple|fruit) tree\b/, 'apple-tree', 480, 'back'], [/\b(pine|fir|spruce)( tree)?$/, 'pine', 600, 'back'], [/\bwillow( tree)?$/, 'willow', 560, 'back'], [/\bbirch( tree)?$/, 'birch', 590, 'back'], [/\bdead tree\b/, 'dead-tree', 540, 'back'], [/\b(oak|tree)$/, 'oak', 590, 'back'],
-  [/\b(standing stone|milestone|menhir)\b/, 'standing-stone', 260, 'floor'], [/\b(boulder|rock)$/, 'boulder', 200, 'floor'], [/\b(pebbles|river stones)\b/, 'pebbles', 62, 'small'], [/\bflat (stone|rock)\b/, 'flat-stone', 70, 'floor'], [/\b(rocks|stones|rubble)$/, 'rock-pile', 115, 'floor'],
+  [/\b(mushrooms?|toadstools?)\b/, 'mushrooms', 105, 'floor'], [/\b(wild)?(flowers?|blossoms)\b/, 'flowers', 120, 'floor'], [/\b(berry|berries)\b/, 'berry-bush', 160, 'floor'], [/\b(bush|shrub)\b/, 'bush', 150, 'floor'], [/\bferns?\b/, 'ferns', 140, 'floor'], [/\b(thorns?|brambles?|briars?)\b/, 'thorns', 165, 'floor'], [/\b(reeds?|rushes)\b/, 'reeds', 175, 'floor'],
+  [/\b(apple|fruit) tree\b/, 'apple-tree', 480, 'back'], [/\b(pine|fir|spruce) tree$|^(an? |the )?([\w-]+ )?(pine|fir|spruce)$/, 'pine', 600, 'back'], [/\bwillow tree$|^(an? |the )?([\w-]+ )?willow$/, 'willow', 560, 'back'], [/\bbirch tree$|^(an? |the )?([\w-]+ )?birch$/, 'birch', 590, 'back'], [/\bdead tree\b/, 'dead-tree', 540, 'back'], [/\btree$|^(an? |the )?([\w-]+ )?oak$/, 'oak', 590, 'back'],
+  [/\b(standing stone|menhir)\b/, 'standing-stone', 260, 'floor'], [/\b(boulder|rock)$/, 'boulder', 200, 'floor'], [/\b(pebbles|river stones)\b/, 'pebbles', 62, 'small'], [/\bflat (stone|rock)\b/, 'flat-stone', 70, 'floor'], [/\b(rocks|stones|rubble)$/, 'rock-pile', 115, 'floor'],
 ];
 const LAMP = { torch: [0.18, 300], hearth: [0.72, 420], brazier: [0.25, 280], campfire: [0.45, 280], candle: [0.2, 150], 'oil-lamp': [0.2, 130], lantern: [0.6, 210], 'lantern-hanging': [0.75, 260] };
 const OUT = /\b(out|doused|unlit|dead|snuffed|cold|empty|broken)\b/, GONE = /\b(smashed|shattered|destroyed|in pieces|burned up|burnt up|in splinters)\b/, SHOVED = /\b(shoved|pushed|slid|dragged|moved|aside|sideways|knocked|toppled|tipped|kicked|rolled|swung)\b/;
@@ -40,7 +47,14 @@ export function pieceOf(t) {
   return { pic, h, where };
 }
 // Shut and open versions of the same way out are the same size.
-const OPENS = { 'door-oak': 'door-oak-open', 'door-iron': 'door-iron-open', 'door-cell': 'door-cell-open', portcullis: 'portcullis-open', grate: 'grate-open', block: 'block-open' };
+const OPENS = { 'door-oak': 'door-oak-open', 'door-iron': 'door-iron-open', 'door-cell': 'door-cell-open', portcullis: 'portcullis-open', grate: 'grate-open', block: 'block-open', 'gate-wood': 'gate-wood-open', 'gate-castle': 'gate-castle-open' };
+// Ways out in the open air. Only the start of the name counts: "a path to the old bridge" is a path.
+const OPENAIR = [[/\b(gap|hole|break)\b.*\bhedge/, 'hedge-gap', 290], [/bridge\b/, 'bridge-wood', 205], [/\b(castle|city|town|king'?s|palace|fort|stone) gates?\b/, 'gate-castle', 470], [/\bgates?\b/, 'gate-wood', 340], [/\b(cave|cavern)\b/, 'cave', 370], [/\b(tunnel|drain|culvert|sewer)\b/, 'tunnel', 400], [/\barch(way)?\b/, 'ruin-arch', 410], [/\b(steps|stairs|stairway)\b/, 'ruin-stairs', 290]];
+function openAir(e) {
+  const n = low(e.name), back = /^back to /.test(n), hit = OPENAIR.find(([re]) => re.test(back ? n : n.split(/ (?:to|toward|towards|past|near|above|below|beyond|by) /)[0])); if (!hit || (back && !/cave|tunnel/.test(hit[1]))) return null;
+  let [, pic, h] = hit; if (pic === 'bridge-wood') pic = e.blocked && /\b(broken|collapsed|gone|washed|fallen|smashed|missing)\b/.test(low(e.blocked) + n) ? 'bridge-broken' : /\brope\b/.test(n) ? 'bridge-rope' : /\bstone\b/.test(n) ? 'bridge-stone' : pic;
+  return { pic, h };
+}
 const WAYS = [[/\bportcullis|iron gate\b/, 'portcullis', 460], [/\b(cell door|barred door|bars)\b/, 'door-cell', 430], [/\b(iron|banded|heavy) door\b/, 'door-iron', 430], [/\b(door|gate)\b/, 'door-oak', 430], [/\b(grate|trapdoor|hatch)\b/, 'grate', 130], [/\b(loose stone|gap|hole)\b/, 'block', 170],
   [/\b(stairs?|steps|stairway)\b.*\bdown\b|\bdown\b.*\b(stairs?|steps)\b|\bcellar\b/, 'stairs-down', 380], [/\b(stairs?|steps|stairway)\b/, 'stairs-up', 400], [/\b(tunnel|drain|pipe|sewer)\b/, 'tunnel', 400], [/\bladder\b/, 'ladder', 440], [/\b(warm|bright|lit)\b.*\b(doorway|arch|passage)\b/, 'arch-warm', 430], [/\b(arch|archway|doorway|passage|corridor|hall|cave|mouth|opening)\b/, 'arch-dark', 430]];
 
@@ -51,30 +65,37 @@ const AMBIENT = { day: '#ffffff', evening: '#eab596', night: '#7c90d6', storm: '
 // Sky, mountains, trees, houses, water and ground: different for every place, but always
 // the same for one place. far: the backdrop. front: standing on the ground, behind everyone.
 const GREEN = ['oak', 'birch', 'willow', 'young-tree', 'twisted-tree', 'pine', 'pine-short', 'apple-tree'], SICK = ['dead-tree', 'rotten-oak', 'vine-tree', 'broken-tree', 'hollow-tree', 'thorn-tree'];
+// What the words of a place name, the picture shows.
+const NAMED = [[/\b(church|chapel|steeple|bell tower)\b/, 'chapel'], [/\b(inn|tavern|alehouse)\b/, 'inn'], [/\b(bakery|bakehouse|baker'?s)\b/, 'bakery'], [/\b(forge|smithy|blacksmith'?s?)\b/, 'smithy'], [/\bwindmill\b/, 'windmill'], [/\b(watermill|water mill|mill ?wheel|mill-?house|the mill)\b/, 'watermill'], [/\b(shop|store|market|merchant'?s)\b/, 'store'], [/\bbarn\b/, 'barn']];
 const LAND = {
-  wood:      { ground: 'ground-forest', back: ['far-forest'], low: ['hill', 'hills'], trees: [GREEN, 7], feet: ['bush', 'ferns', 'mushrooms', 'log-mossy', 'stump', 'berry-bush', 'flowers'], fall: 0.2 },
-  heartwood: { ground: 'ground-forest', back: ['far-forest'], low: ['hill-rocky'], trees: [SICK, 7], feet: ['thorns', 'mushrooms', 'stump', 'log', 'sharp-rocks', 'thorns'], gloom: '#a9b39a' },
-  village:   { ground: 'ground-road', back: ['far-forest', 'hills'], low: ['hill', 'hills'], houses: 4, trees: [['oak', 'apple-tree', 'birch', 'young-tree'], 3], feet: ['flowers', 'bush', 'flowers', 'berry-bush'], sight: 'far-windmill', fall: 0.15 },
-  road:      { ground: 'ground-road', tall: 1, low: ['hill', 'hills', 'mountain-green'], trees: [['oak', 'birch', 'pine', 'young-tree'], 3], feet: ['tall-grass', 'rock-pile', 'bush', 'flowers', 'standing-stone'], sight: ['far-castle', 'far-city', 'far-tower', 'far-village'] },
-  river:     { ground: 'ground-grass', water: ['river', 'river', 'lake'], tall: 2, low: ['mountain-green', 'hills', 'far-forest'], near: ['reeds', 'cattails', 'boulder-mossy', 'driftwood', 'ferns'] },
-  marsh:     { ground: 'ground-marsh', back: ['far-forest'], low: ['hill'], trees: [['willow', 'willow', 'dead-tree', 'twisted-tree'], 4], feet: ['reeds', 'cattails', 'marsh-stump', 'lily-pads', 'reeds', 'cattails'], gloom: '#d3dfc9' },
-  foothills: { ground: 'ground-rock', tall: 3, low: ['ridge', 'hill-rocky', 'mountain-green'], trees: [['pine', 'pine-short', 'pine'], 3], feet: ['boulder', 'sharp-rocks', 'rock-pile', 'standing-stone', 'tall-grass'] },
-  shore:     { ground: 'ground-sand', water: ['sea'], trees: [['palm'], 1], near: ['driftwood', 'seaweed', 'rock-pile', 'pebbles', 'boulder'] },
+  wood:      { ground: 'ground-forest', back: ['far-forest'], low: ['hill', 'hills'], trees: [GREEN, 7], feet: ['bush', 'ferns', 'mushrooms', 'log-mossy', 'stump', 'berry-bush', 'flowers'], edge: ['branch-left', 'branch-right', 'bushes'], fall: 0.2 },
+  heartwood: { ground: 'ground-forest', back: ['far-forest'], low: ['hill-rocky'], trees: [SICK, 7], feet: ['thorns', 'mushrooms', 'stump', 'log', 'sharp-rocks', 'thorns'], props: [['ruin-columns', 'ruin-arch', 'ruin-wall', 'ruin-statue', 'altar'], 1, 0.4], edge: ['vines-left', 'vines-right'], gloom: '#a9b39a' },
+  village:   { ground: 'ground-road', back: ['far-forest', 'hills'], low: ['hill', 'hills'], houses: 4, trees: [['oak', 'apple-tree', 'birch', 'young-tree'], 3], feet: ['flowers', 'bush', 'flowers', 'berry-bush'], props: [['well', 'hay-cart', 'fence', 'stone-wall', 'signpost', 'wheelbarrow', 'coop', 'scarecrow', 'hedge'], 2], edge: ['branch-right'], sight: 'far-windmill', fall: 0.15 },
+  road:      { ground: 'ground-road', tall: 1, low: ['hill', 'hills', 'mountain-green'], trees: [['oak', 'birch', 'pine', 'young-tree'], 3], feet: ['tall-grass', 'rock-pile', 'bush', 'flowers', 'standing-stone'], props: [['signpost', 'milestone', 'fence', 'stone-wall', 'hedge', 'wagon'], 1], edge: ['grass-left', 'grass-right'], sight: ['far-castle', 'far-city', 'far-tower', 'far-village'] },
+  river:     { ground: 'ground-grass', water: ['river', 'river', 'lake'], tall: 2, low: ['mountain-green', 'hills', 'far-forest'], near: ['reeds', 'cattails', 'boulder-mossy', 'driftwood', 'ferns', 'rowboat'], edge: ['branch-left', 'grass-right'] },
+  marsh:     { ground: 'ground-marsh', back: ['far-forest'], low: ['hill'], trees: [['willow', 'willow', 'dead-tree', 'twisted-tree'], 4], feet: ['reeds', 'cattails', 'marsh-stump', 'lily-pads', 'reeds', 'cattails'], edge: ['vines-left', 'grass-right'], gloom: '#d3dfc9' },
+  foothills: { ground: 'ground-rock', tall: 3, low: ['ridge', 'hill-rocky', 'mountain-green'], trees: [['pine', 'pine-short', 'pine'], 3], feet: ['boulder', 'sharp-rocks', 'rock-pile', 'standing-stone', 'tall-grass'], props: [['ruin-columns', 'ruin-arch', 'ruin-wall', 'ruin-stairs'], 1, 0.35], edge: ['bushes'] },
+  shore:     { ground: 'ground-sand', water: ['sea'], trees: [['palm'], 1], near: ['driftwood', 'seaweed', 'rock-pile', 'pebbles', 'boulder', 'rowboat'], sail: true, edge: ['grass-left'] },
 };
-const HOUSES = ['cottage-thatched', 'cottage-stone', 'cottage-crooked', 'hut', 'tall-house'], TALL = { 'far-forest': 200, 'far-castle': 330, 'far-city': 260, 'far-tower': 330, 'far-village': 190, 'far-windmill': 300, oak: 600, willow: 570, birch: 600, pine: 620, 'pine-short': 440, 'young-tree': 420, 'apple-tree': 480, 'twisted-tree': 560, palm: 560, 'red-tree': 560, 'gold-tree': 560,
+const HOUSES = ['cottage-thatched', 'cottage-stone', 'cottage-crooked', 'hut', 'tall-house', 'inn', 'bakery', 'smithy', 'store', 'town-house', 'barn'], TALL = { inn: 430, bakery: 420, smithy: 390, store: 430, 'town-house': 560, chapel: 550, barn: 430, windmill: 520, watermill: 430, well: 270, 'hay-cart': 240, coop: 250, wagon: 290, wheelbarrow: 125, signpost: 265, milestone: 125, scarecrow: 275, fence: 130, 'stone-wall': 135, hedge: 145,
+  'ruin-columns': 330, 'ruin-arch': 390, 'ruin-wall': 290, 'ruin-statue': 150, altar: 175, 'ruin-stairs': 270, rowboat: 125, sailboat: 260, 'far-forest': 200, 'far-castle': 330, 'far-city': 260, 'far-tower': 330, 'far-village': 190, 'far-windmill': 300, oak: 600, willow: 570, birch: 600, pine: 620, 'pine-short': 440, 'young-tree': 420, 'apple-tree': 480, 'twisted-tree': 560, palm: 560, 'red-tree': 560, 'gold-tree': 560,
   'cottage-thatched': 390, 'cottage-stone': 400, 'cottage-crooked': 410, hut: 350, 'tall-house': 520, bush: 150, 'berry-bush': 160, ferns: 140, mushrooms: 105, log: 120, 'log-mossy': 115, stump: 125, flowers: 120, thorns: 170, 'sharp-rocks': 190, 'rock-pile': 110, 'standing-stone': 260, 'tall-grass': 150, reeds: 175, cattails: 190, 'marsh-stump': 200, 'lily-pads': 70, boulder: 210, 'boulder-mossy': 180, driftwood: 130, seaweed: 90, pebbles: 60 };
 function landscape(place) {
-  const r = roll(place.id + place.name), pick = a => Array.isArray(a) ? a[Math.floor(r() * a.length)] : a, L = LAND[place.art] || LAND.road, far = [], autumn = r() < (L.fall || 0), n = Math.round, tallOf = (p, d) => TALL[p] || d;
+  const there = new Set(place.things.map(t => pieceOf(t)?.pic).filter(Boolean)), r = roll(place.id + place.name), pick = a => Array.isArray(a) ? a[Math.floor(r() * a.length)] : a, L = LAND[place.art] || LAND.road, far = [], autumn = r() < (L.fall || 0), n = Math.round, tallOf = (p, d) => TALL[p] || d;
   for (let i = 0; i < (L.tall || 0); i++) far.push({ pic: pick(['mountain-peak', 'mountain-broad', 'mountain-twin']), x: n(200 + (i + r() * 0.8) * 1600 / L.tall), y: 866, h: n(430 + r() * 230), haze: 0.52 });
   for (let i = 0; i < 4 && L.low; i++) { const p = pick(L.low); far.push({ pic: p, x: n(130 + i * 495 + r() * 160), y: 872, h: n(tallOf(p, 240) + r() * 100), haze: 0.32 }); }
   if (L.sight && r() < 0.75) { const p = pick(L.sight); far.push({ pic: p, x: n(1150 + r() * 500), y: 856, h: tallOf(p), haze: 0.22 }); }
   for (let i = 0; i < 4 && L.back; i++) far.push({ pic: 'far-forest', x: n(120 + i * 480 + r() * 60), y: 872, h: n((L.houses ? 210 : 330) + r() * 60), haze: 0.24 });
   // Standing on the ground: trees and houses first, small things at their feet.
-  const spots = []; if (L.houses) { const kinds = HOUSES.slice().sort(() => r() - 0.5); for (let i = 0; i < L.houses; i++) spots.push({ pic: kinds[i], x: n(190 + i * 500 + r() * 70), y: n(862 + r() * 14), home: true }); }
-  if (L.trees) for (let i = 0, [kinds, many] = L.trees; i < many; i++) { let p = pick(kinds); if (autumn && r() < 0.7) p = pick(['red-tree', 'gold-tree']); spots.push({ pic: p, x: n(L.houses ? 440 + i * 500 + r() * 60 : 60 + (i + r() * 0.7) * 1840 / many), y: n(846 + r() * 26) }); }
+  const spots = []; if (L.houses) { 
+    const words = low([place.name, place.look, ...place.exits.filter(e => !/^back to /i.test(e.name)).map(e => e.name)].join(' . ')), named = NAMED.filter(([re]) => re.test(words)).map(([, pic]) => pic), mix = a => a.map(v => [r(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+    const kinds = mix(named.slice(0, L.houses).concat(mix(HOUSES.filter(h => !named.includes(h)))).slice(0, L.houses)); kinds.forEach((pic, i) => spots.push({ pic, x: n(190 + i * 500 + r() * 70), y: n(862 + r() * 14), ...(pic === 'barn' ? {} : { home: true }) })); }
+  if (L.trees) for (let i = 0, [kinds, many] = L.trees; i < many; i++) { let p = pick(kinds); if (autumn && r() < 0.7) p = pick(['red-tree', 'gold-tree']); spots.push({ pic: p, x: n(L.houses ? 440 + i * 500 + r() * 60 : 60 + (i + r() * 0.7) * 1840 / many), y: n(846 + r() * (L.houses ? 12 : 26)) }); }
+  if (L.props) { const [kinds, many, odds = 1] = L.props, left = kinds.filter(k => !there.has(k)), gaps = [440, 940, 1440]; for (let i = 0; i < many && left.length; i++) { const pic = left.splice(Math.floor(r() * left.length), 1)[0], x = gaps.splice(Math.floor(r() * gaps.length), 1)[0]; if (r() < odds) spots.push({ pic, x: n(x + r() * 80 - 40), y: n(884 + r() * 10) }); } }
+  if (L.sail && r() < 0.6 && !there.has('sailboat')) far.push({ pic: 'sailboat', x: n(1150 + r() * 600), y: 834, h: 240, haze: 0.14 });
   spots.sort((a, b) => a.y - b.y); if (L.feet) for (let i = 0; i < 5; i++) spots.push({ pic: pick(L.feet), x: n(90 + i * 400 + r() * 260), y: n(882 + r() * 12) });
   for (const s of spots) far.push({ ...s, h: n(tallOf(s.pic, 300) * (0.9 + r() * 0.2)), front: true });
-  if (L.near) for (let i = 0; i < 4; i++) { const p = pick(L.near); far.push({ pic: p, x: n(100 + i * 520 + r() * 300), y: n(922 + r() * 14), h: n(tallOf(p, 120) * 0.9), front: true }); }
+  if (L.near) for (let i = 0; i < 4; i++) { const p = pick(L.near); if (there.has(p) || (p === 'rowboat' && far.some(f => f.pic === p))) continue; far.push({ pic: p, x: n(100 + i * 520 + r() * 300), y: n(922 + r() * 14), h: n(tallOf(p, 120) * 0.9), front: true }); }
   return { far, water: L.water ? pick(L.water) : null, ground: L.ground, ...(L.gloom ? { gloom: L.gloom } : {}) };
 }
 
@@ -97,17 +118,18 @@ export function arrange(place, w, set = {}, back = false) {
   else if (inside) { s.room = INSIDE[place.art] ? `typing/img/place-${INSIDE[place.art]}.webp` : 'room-dungeon'; s.ambient = '#b9b2c4'; }
   else { place.scene ??= landscape(place); const { gloom, ...land } = place.scene; Object.assign(s, { sky: SKY[sky], ...land }); if (gloom && sky === 'day') s.ambient = gloom;
     // Somebody is home after dark.
-    if (sky !== 'day') for (const f of land.far.filter(f => f.home)) lamps.push({ x: f.x, y: Math.round(f.y - f.h * 0.3), r: 170, id: 'home' }); }
+    if (sky !== 'day') for (const f of land.far.filter(f => f.home)) lamps.push({ x: f.x, y: Math.round(f.y - f.h * 0.3), r: 170, id: 'home' });
+    // Something close by frames the view. One or two, always the same for a place.
+    const near = LAND[place.art]?.edge || [], pickOne = seed(place.id + 'edge'); s.edge = near.length > 2 ? near.filter((_, i) => i !== pickOne % near.length) : near; }
   s.haze = HAZE[sky] || '#223'; s.wade = !!own.wade;
   for (const d of own.decor || []) { pieces.push({ ...d, id: `decor-${pieces.length}`, wall: d.wall !== false }); lit(d.pic, d.x, d.y, d.h); }
 
   /* Ways out */
   const ways = place.exits; ways.forEach((e, i) => {
-    const def = own.exits?.[e.id], hit = def || WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean); if (!hit) return;
-    if (!def && outside && !/arch|tunnel/.test(hit.pic)) return;                       // no doors standing alone in a field
-    const spot = e.spot || { x: def?.x ?? Math.round((i + 1) * 1920 / (ways.length + 1)), y: def?.y ?? (hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL) }; if (!e.spot) e.spot = spot;
+    const def = own.exits?.[e.id], field = !def && outside, hit = def || (field ? openAir(e) : WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean)); if (!hit) return;
+    const spot = e.spot || { x: def?.x ?? (field && place.scene?.far.some(f => f.home) ? [940, 1440, 440][i % 3] : Math.round((i + 1) * 1920 / (ways.length + 1))), y: def?.y ?? (field && /^bridge/.test(hit.pic) ? 915 : null) ?? (hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL) }; if (!e.spot) e.spot = spot;
     const open = !e.blocked, pic = open && OPENS[hit.pic] ? OPENS[hit.pic] : hit.pic, h = hit.h || 430; taken.push({ x: spot.x, w: h * (hit.pic === 'grate' ? 1.8 : 0.95), way: true });
-    pieces.push({ id: `way-${e.id}`, pic, x: spot.x, y: spot.y, h, wall: hit.pic !== 'grate', beyond: def?.beyond || 'dark', name: e.name, soft: hit.pic === 'block' });
+    pieces.push({ id: `way-${e.id}`, pic, x: spot.x, y: spot.y, h, wall: hit.pic !== 'grate', beyond: def?.beyond || (field && hit.pic !== 'tunnel' ? 'none' : 'dark'), name: e.name, soft: hit.pic === 'block' });
     if (def?.behind && !open) pieces.push({ id: `shut-${e.id}`, ...def.behind, x: spot.x, y: spot.y, wall: true, z: 29, beyond: 'dark' });
     if (hit.pic === 'arch-warm') lamps.push({ x: spot.x, y: spot.y - 170, r: 330, id: 'warm' });
   });
@@ -117,7 +139,7 @@ export function arrange(place, w, set = {}, back = false) {
   const seen = place.things.map(t => { const def = (own.things || []).find(d => new RegExp(d.match, 'i').test(t.name)), p = pieceOf(t); return def?.pic === null || (!def && !p) || (def && !def.pic && !p) ? null : { t, def, p: { ...(p || { h: 120, where: 'floor' }), ...(def?.pic ? { pic: def.pic } : {}), ...(def?.h ? { h: def.h } : {}) } }; }).filter(Boolean).slice(0, 11);
   seen.sort((a, b) => (a.p.where === 'small') - (b.p.where === 'small'));               // tables before what lies on them
   for (const { t, def, p } of seen) {
-    const wide = p.h * (/table|bench|bed|cart/.test(p.pic) ? 1.5 : 1.05), moved = def?.aside && ways.some(e => e.id === def.aside.when && !e.blocked);
+    const wide = p.h * (/^(rowboat|raft)$/.test(p.pic) ? 2.8 : /table|bench|bed|cart|wagon|seat|statue|altar|barrow/.test(p.pic) ? 1.7 : 1.05), moved = def?.aside && ways.some(e => e.id === def.aside.when && !e.blocked);
     if (moved && !t.spot?.aside) t.spot = { x: def.aside.x, y: def.y, aside: true };
     if (!t.spot) {
       const near = table();
@@ -143,7 +165,7 @@ export function arrange(place, w, set = {}, back = false) {
     if (p.spot?.at !== place.id || used.includes(p.spot.x)) p.spot = { at: place.id, x: (p.with ? own.party || [hero - 170, hero + 190, hero - 330] : []).concat(stand, [380, 200]).find(x => !used.includes(x)) ?? 1400 };
     used.push(p.spot.x); figure(p.id, who, p.state === 'ok' || !p.state ? p.pose : 'stand', p.spot.x, { name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' });
   }
-  return { ...s, pieces, lamps: lamps.slice(0, 7), people };
+  return { ...s, pieces, lamps: outside && sky === 'day' ? [] : lamps.slice(0, 7), people };      // a lamp does not show in daylight
 }
 
 // Something shoved stays shoved.

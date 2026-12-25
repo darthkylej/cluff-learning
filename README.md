@@ -473,7 +473,9 @@ An adventure the player lives inside. They type anything; the story follows.
   from `LAND`, saved in the place. The page (`makeScene`) stacks the pieces from
   `games/mathemagics/` and adds shadow, lamplight, haze and breathing. Pieces with a
   `.hole.webp` have an opening that shows what lies beyond. To add a piece: cut it out,
-  save it there, and add a line to `THINGS`, `WAYS` or `LAND`.
+  save it there, and add a line to `THINGS`, `WAYS`, `OPENAIR`
+  (gates, bridges and caves outdoors), `NAMED` (a village whose words mention a church gets
+  one) or `LAND`. `edge` pieces frame the view and hold to the sides of any screen.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and
   the code prints every known way from the paths table under it.
 - **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a
