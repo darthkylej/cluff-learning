@@ -492,8 +492,8 @@ An adventure the player lives inside. They type anything; the story follows.
 - **Parents** read every page and everything stopped at
   `games/mathemagics-parents.html`. Beginning a new book closes the old pages but keeps them.
 - **Tests against the real AI**: put cases in `mathemage_trials`, make a user
-  `safety-trial@cluff.invalid`, and add `[triggers] crons = ["* * * * *"]` to
-  `wrangler.toml` until they are done. The cases do not belong in this repository.
+  `safety-trial@cluff.invalid`, and set `crons` in `wrangler.toml` until they are
+  done. Then empty it and delete that user, or it shows on the parent page. The cases do not belong in this repository.
 - **To open it to learners**: let them through in `route` (character numbers already go
   only to admins in `view`), let parents of the same family use the three parent routes,
   which are admin only now, and change `tools.audience`.
