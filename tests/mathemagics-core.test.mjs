@@ -342,3 +342,11 @@ test('the storyteller thinking aloud never reaches the page', () => {
   const r = R.reader(false), page = 'The gems are not red. You are holding two, and the wording says three. The verdict below follows the facts as given.\n\nThe oil slides back. You breathe.\n===\n{}'; let shown = ''; for (let i = 0; i < page.length; i += 7) shown += r.feed(page.slice(i, i + 7)); const f = r.finish();
   assert.equal((shown + f.rest).trim(), 'The oil slides back. You breathe.'); assert.equal(f.story, 'The oil slides back. You breathe.');
 });
+
+test('a page cannot break a gem the rules left whole', () => {
+  const made = 'Then the red gem goes hot against your ribs, and something inside it gives a sharp, wrong snap. The grain is safe.';
+  const run = (mayBreak, size) => { const r = R.reader(false, mayBreak); let shown = ''; for (let i = 0; i < made.length; i += size) shown += r.feed(made.slice(i, i + size)); const end = r.finish(); return { shown: shown + end.rest, story: end.story }; };
+  for (const size of [1, 7, 500]) { const o = run(false, size); assert.equal(o.shown.trim(), 'The grain is safe.'); assert.equal(o.story, 'The grain is safe.'); }
+  assert.match(run(true, 7).shown, /wrong snap/);
+  assert.equal(R.gemsWhole('"Gems split if pushed too hard," she warns.'), '"Gems split if pushed too hard," she warns.');
+});
