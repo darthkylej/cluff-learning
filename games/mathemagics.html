@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Forbidden Art of Mathemagics</title>
+<style>
+:root{--ink:#2a1d14;--faded:#6d5540;--page:#efe2c4;--edge:#cfb787;--night:#0b0e19;--stone:#1a2033;--candle:#ffb648;--ember:#d8562a;--hum:#3fb6a8;--blood:#a8322b;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--plain:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#28304d,var(--night) 62%);color:#e9e4d6;font:17px/1.5 var(--plain)}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--candle);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:10px 16px 18px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px;min-height:40px}.top .sp{flex:1}
+.tb{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#e9e4d6;border-radius:9px;padding:6px 12px;font-weight:600;font-size:.9rem;white-space:nowrap}.tb:hover{background:rgba(255,255,255,.14)}
+.life{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;font-variant-numeric:tabular-nums}.life .bar{width:120px;height:11px;border-radius:6px;background:#2b1a1c;overflow:hidden;border:1px solid rgba(255,255,255,.18)}.life i{display:block;height:100%;background:linear-gradient(#e0604f,#a8322b);transition:width .5s}
+
+/* the picture */
+#stage{position:relative;height:clamp(150px,31vh,300px);border-radius:14px 14px 0 0;overflow:hidden;background:#10131f;flex:none;transition:height .35s}
+body.fight #stage{height:clamp(170px,36vh,380px)}body.fight #here{display:none}body.fight #pages{min-height:64px}
+#pic{position:absolute;inset:-4%;animation:drift 38s ease-in-out infinite alternate}#pic canvas,#pic img{width:100%;height:100%;object-fit:cover;object-position:50% 78%;display:block}#pic canvas{object-position:50% 13%}
+@keyframes drift{from{transform:scale(1.02) translate(-1%,0)}to{transform:scale(1.07) translate(1%,-1%)}}
+#glow{position:absolute;inset:0;background:radial-gradient(circle at var(--gx,82%) var(--gy,40%),rgba(255,170,70,.34),transparent 42%);mix-blend-mode:screen;animation:flick 3.1s infinite}@keyframes flick{0%,100%{opacity:.8}11%{opacity:.62}19%{opacity:.92}37%{opacity:.7}52%{opacity:1}71%{opacity:.74}83%{opacity:.95}}
+#air{position:absolute;inset:0;width:100%;height:100%}#shade{position:absolute;inset:0;box-shadow:inset 0 -46px 50px -18px rgba(8,9,18,.85),inset 0 0 90px rgba(5,6,14,.6)}
+#here{position:absolute;left:18px;bottom:11px;right:18px;display:flex;align-items:end;gap:12px;flex-wrap:wrap;text-shadow:0 2px 6px #000}#here b{font:700 1.28rem/1.1 var(--serif)}#here span{font-size:.88rem;opacity:.86}
+#foe{position:absolute;right:9%;bottom:3%;height:84%}#foe img{height:100%;width:auto;display:block;filter:drop-shadow(0 10px 8px rgba(0,0,0,.55));animation:breathe 2.4s ease-in-out infinite;transform-origin:50% 100%}#foe .mono{font:800 clamp(80px,20vh,150px)/1 var(--serif);color:var(--ember);animation:breathe 2.4s ease-in-out infinite;text-shadow:0 0 30px rgba(216,86,42,.7)}
+@keyframes breathe{50%{transform:scale(1.02,.972)}}#foe.hit{animation:hit .35s}@keyframes hit{30%{transform:translateX(24px) rotate(5deg);filter:brightness(2.1)}}#foe.lunge{animation:lunge .4s}@keyframes lunge{45%{transform:translateX(-120px) scale(1.1)}}
+#foebar{position:absolute;right:16px;top:12px;width:min(280px,46%);text-align:right;font-weight:700;text-shadow:0 1px 4px #000}#foebar .bar{height:11px;border-radius:6px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);overflow:hidden;margin-top:3px}#foebar i{display:block;height:100%;background:var(--ember);transition:width .25s}
+.pop{position:absolute;font:800 1.7rem var(--serif);text-shadow:0 2px 0 #000,0 0 14px #000;animation:pop 1s forwards;pointer-events:none}@keyframes pop{0%{transform:scale(.5);opacity:0}20%{transform:scale(1.15);opacity:1}100%{transform:translateY(-52px);opacity:0}}
+body.struck #stage{animation:struck .35s}@keyframes struck{25%{transform:translateX(-9px)}60%{transform:translateX(7px)}}body.struck #shade{background:rgba(168,50,43,.45)}
+body.hum #stage::after{content:'';position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 100%,transparent 0 26px,rgba(63,182,168,.28) 27px 29px);animation:ring 2.6s linear infinite;pointer-events:none}@keyframes ring{from{background-size:100% 100%;opacity:.3}50%{opacity:.9}to{background-size:128% 128%;opacity:.3}}
+
+/* the page */
+#book{flex:1;display:flex;flex-direction:column;min-height:300px;color:var(--ink);border-radius:0 0 14px 14px;background:linear-gradient(90deg,var(--edge),var(--page) 3.5%,var(--page) 96.5%,var(--edge));box-shadow:0 22px 50px rgba(0,0,0,.5)}
+#pages{flex:1 1 0;min-height:190px;overflow-y:auto;padding:20px clamp(18px,6vw,64px) 8px;font:1.13rem/1.62 var(--serif);scrollbar-color:#b89d6c transparent}
+#pages p{margin:0 auto .72em;max-width:610px}#pages .title{text-align:center;max-width:none;margin:.6em 0 1.5em}#pages .title b{display:block;font-size:1.65rem;line-height:1.2;text-wrap:balance}#pages .title span{color:var(--faded);font-style:italic}
+#pages .me{color:#7a2f16;font-style:italic;padding-left:1.1em;padding-right:0;text-indent:-1.1em}#pages .me::before{content:'❧ ';font-style:normal}
+#pages .news{font:600 .9rem/1.4 var(--plain);color:#3f5a35;margin:.1em auto .9em}#pages .news.bad{color:var(--blood)}#pages .old{opacity:.72}
+#pages .quill{display:inline-block;width:1.1em;height:1em;vertical-align:-.12em;background:linear-gradient(var(--faded),var(--faded)) 0 88%/100% 2px no-repeat;position:relative}#pages .quill::after{content:'';position:absolute;left:0;bottom:3px;width:3px;height:13px;background:var(--ink);transform:rotate(24deg);transform-origin:50% 100%;animation:scrib .7s ease-in-out infinite alternate}@keyframes scrib{to{left:calc(100% - 3px)}}
+#act{padding:10px clamp(18px,6vw,64px) 18px;border-top:1px solid rgba(109,85,64,.28)}
+#ideas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#ideas button{background:transparent;border:1px solid #a98a58;color:#5a3c22;border-radius:99px;padding:5px 14px;font:italic 1rem/1.3 var(--serif);text-align:left}#ideas button:hover{background:#e3d0a3}
+#say{display:flex;gap:9px}#say textarea{flex:1;min-width:0;resize:none;height:50px;font:1.08rem/1.35 var(--serif);color:var(--ink);background:#fbf4e0;border:2px solid #b99b66;border-radius:10px;padding:11px 14px}#say textarea::placeholder{color:#7d6647}#say textarea:focus,.sum input:focus{outline:none;border-color:#6e2a14;box-shadow:0 0 0 3px rgba(110,42,20,.18)}
+.go{background:#6e2a14;color:#fff3da;border:0;border-radius:10px;padding:11px 22px;font-weight:700}.go:hover{background:#87371c}.go:disabled{opacity:.45;cursor:default}.soft{background:transparent;color:#5a3c22;border:2px solid #a98a58;border-radius:10px;padding:9px 18px;font-weight:700}.soft:hover{background:#e3d0a3}
+
+/* math */
+.math{text-align:center}.math h2{font:700 1.22rem/1.25 var(--serif);margin:0 0 2px;text-wrap:balance}.math .sub{color:var(--faded);font-size:.95rem;margin:0 0 6px}
+.fact{font:700 clamp(2.3rem,8vw,3.5rem)/1.12 var(--serif);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}.fact .a{display:inline-block;min-width:1.7em;border-bottom:4px solid var(--ember);color:#7a2f16;text-align:left;padding-left:.12em}.fact.bad .a{color:var(--blood)}.fact.ok .a{color:#2f6a3b}
+.dots{display:flex;gap:7px;justify-content:center;margin:8px 0}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid #a98a58}.dots .y{background:#3f7a45;border-color:#3f7a45}.dots .n{background:var(--blood);border-color:var(--blood)}
+.clock{height:8px;max-width:420px;margin:8px auto;border-radius:5px;background:#d3bd8d;overflow:hidden}.clock i{display:block;height:100%;width:100%;background:var(--ember)}
+.pad{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:460px;margin:8px auto 0}.pad button{background:#e2cf9f;border:1px solid #b99b66;border-radius:9px;padding:9px 0;font:700 1.15rem var(--serif);color:var(--ink)}.pad button:active{background:#cfb476}
+.beat{display:inline-block;padding:2px 14px;border-radius:99px;font-weight:700;color:#fff;background:#8d3d1b}.beat.guard{background:#2c4f7c}
+.given{list-style:none;margin:6px auto;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;font:600 1.1rem var(--serif)}.eq{font:700 1.35rem var(--serif);color:#1f6d64;margin:4px 0 0}
+.sum{display:flex;gap:9px;justify-content:center;margin:10px 0 0}.sum input{width:170px;font:700 1.4rem var(--serif);text-align:center;border:2px solid #b99b66;border-radius:10px;background:#fbf4e0;color:var(--ink);padding:7px}
+.jar{max-width:430px;margin:10px auto;text-align:left;font-weight:600;font-size:.95rem}.jar .t{height:20px;border-radius:10px;background:#d3bd8d;overflow:hidden;display:flex;margin-top:3px}.jar .u{background:#8f7a58}.jar .e{background:var(--hum)}.jar .e.over{background:var(--blood)}
+.row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.oops{color:var(--blood);font-weight:600;margin:6px 0 0}
+
+/* drawers and title */
+dialog{border:0;border-radius:14px;padding:22px 26px;max-width:min(620px,94vw);width:100%;max-height:86vh;overflow:auto;background:var(--page);color:var(--ink);box-shadow:0 30px 90px #000}dialog::backdrop{background:rgba(5,7,14,.72)}
+dialog h2{font:700 1.4rem/1.2 var(--serif);margin:6px 0 16px;padding-right:110px}dialog h3{font:700 1.08rem var(--serif);margin:16px 0 4px}dialog p{margin:.3em 0}.x{float:right}
+.spell{border-top:1px solid #c9b07d;padding:10px 0}.spell b{font:700 1.15rem var(--serif)}.spell .eq{margin:0}
+.nums{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}.nums td{padding:3px 6px;border-top:1px solid #d3bd8d;vertical-align:top}.nums td:first-child{color:var(--faded);white-space:nowrap}
+#cover{flex:1;display:grid;place-items:center;text-align:center;padding:3vh 0}#cover form{background:linear-gradient(160deg,#3a1710,#24100d);border:2px solid #a77a37;outline:1px solid #a77a37;outline-offset:-10px;border-radius:12px;padding:clamp(30px,6vh,56px) clamp(24px,7vw,64px);max-width:560px;box-shadow:0 30px 80px #000}
+#cover h1{font:700 clamp(1.9rem,6.4vw,3rem)/1.1 var(--serif);color:#f1cd84;margin:0 0 .5em;text-wrap:balance}#cover p{color:#dcc7a4;margin:.4em 0}#cover label{display:block;margin:20px 0 6px;color:#f1cd84;font-weight:600}#cover input[type=text]{width:100%;max-width:280px;text-align:center;font:1.25rem var(--serif);padding:9px;border-radius:9px;border:2px solid #a77a37;background:#f6ead0;color:var(--ink)}
+.who{display:flex;gap:18px;justify-content:center;margin:14px 0 22px}.who label{display:inline-flex;gap:7px;align-items:center;margin:0}.who input{accent-color:#d99a35;width:18px;height:18px}#cover .go{background:#d99a35;color:#2a1408;font-size:1.05rem}#cover small{display:block;margin-top:18px;color:#b89c78}
+@media(max-width:600px){.wrap{padding:8px 8px 10px}.life .bar{width:74px}#pages{font-size:1.06rem}#say textarea{height:62px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="top"><button class="tb" id="back">← Bridge</button><span class="sp"></span><span id="hud" hidden style="display:contents"><span class="life" title="Health"><span id="hp">100</span><span class="bar"><i id="hpb"></i></span></span><button class="tb" id="bPack">Pack</button><button class="tb" id="bBook">Spellbook</button><button class="tb" id="bBehind">Behind the page</button></span></div>
+<section id="cover" hidden><form id="begin"><h1>The Forbidden Art of Mathemagics</h1><p>Say anything. Try anything.<br>Be quick with your numbers.</p><label for="nm">What is your name, prisoner?</label><input type="text" id="nm" maxlength="16" autocomplete="off" spellcheck="false" required><div class="who"><label><input type="radio" name="who" value="girl" checked> A girl</label><label><input type="radio" name="who" value="boy"> A boy</label></div><button class="go" id="bgo">Open the book</button><p class="oops" id="berr" hidden></p><small>The storyteller is a computer. It makes up your story as you go, and a parent can read every page.</small></form></section>
+<section id="play" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div id="stage"><div id="pic"></div><div id="glow"></div><canvas id="air"></canvas><div id="shade"></div><div id="here"><b id="pname"></b><span id="pwho"></span></div><div id="foe" hidden></div><div id="foebar" hidden></div></div>
+<div id="book"><div id="pages" aria-live="polite"></div><div id="act"></div></div></section>
+<p id="locked" hidden style="margin:20vh auto;text-align:center;max-width:26em"></p>
+</div><dialog id="dlg"></dialog>
+<script src="../shared/fact-brain.js"></script>
+<script>
+const API='https://cluff-learning-api.kylecluff.workers.dev', $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const base=window.MATHEMAGICS_API||API, head=()=>({'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('cls_jwt')});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let W=null, METER={}, LAST=null, busy=false, SETTINGS=null;
+async function call(m,p,b){ try{ const r=await fetch(base+p,{method:m,headers:head(),body:b?JSON.stringify(b):undefined}); return await r.json(); }catch(e){ return {error:'No connection. Check the internet and try again.'}; } }
+$('back').onclick=()=>{ location.href='../index.html'; };
+
+/* ── The page ─────────────────────────────────────────────── */
+const paras=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).map(s=>`<p>${esc(s).replace(/\*([^*\n]+)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')}</p>`).join('');
+function addPage(l,old){ const d=document.createElement('div'); if(old) d.className='old';
+  if(l.who==='hero') d.innerHTML=`<p class="me">${esc(l.text)}</p>`;
+  else if(l.text.startsWith('The Forbidden Art of Mathemagics\n')){ const [a,b]=l.text.split(/\n\s*\n/); d.innerHTML=`<p class="title"><b>${esc(a)}</b><span>${esc(b||'')}</span></p>`; }
+  else d.innerHTML=paras(l.text); $('pages').append(d); return d; }
+const down=smooth=>$('pages').scrollTo({top:$('pages').scrollHeight,behavior:smooth?'smooth':'auto'});
+const news=n=>{ if(!n?.length) return; const p=document.createElement('p'); p.className='news'+(n.every(x=>/^−|burst|left you/.test(x))?' bad':''); p.textContent=n.join('   ·   '); $('pages').append(p); down(true); };
+
+/* ── The picture ──────────────────────────────────────────── */
+const ART={village:'millbrook'}; let art='';
+function seeded(n){ return ()=>(n=(n*16807)%2147483647)/2147483647; }
+function drawCell(c){ const w=c.width=1500,h=c.height=844,g=c.getContext('2d'),r=seeded(71); g.fillStyle='#141a2b'; g.fillRect(0,0,w,h);
+  for(let y=0,row=0;y<690;row++){ const bh=62+r()*16; for(let x=row%2?-70:0;x<w;){ const bw=100+r()*90, warm=Math.max(0,1-Math.hypot(x+bw/2-1240,y+bh/2-330)/620), moon=Math.max(0,1-Math.hypot((x+bw/2-560)*.8,y+bh/2-420)/430), l=17+r()*7+moon*17+warm*19;
+      const gr=g.createLinearGradient(x,y,x,y+bh); const tone=(d)=>{ const v=(l+d)*2.55; return `rgb(${v*(.8+warm*.75)},${v*(.93+warm*.06)},${v*(1.36-warm*.72)})`; }; gr.addColorStop(0,tone(5)); gr.addColorStop(1,tone(-5)); g.fillStyle=gr; g.beginPath(); g.roundRect(x+3,y+3,bw-6,bh-6,9); g.fill();
+      for(let k=0;k<5;k++){ g.fillStyle=`rgba(${r()<.5?'0,0,0':'190,205,255'},${r()*.09})`; g.beginPath(); g.ellipse(x+12+r()*(bw-24),y+10+r()*(bh-20),4+r()*16,2+r()*6,r()*3,0,7); g.fill(); } x+=bw; } y+=bh; }
+  const fl=g.createLinearGradient(0,680,0,h); fl.addColorStop(0,'#1c2235'); fl.addColorStop(1,'#0a0d17'); g.fillStyle=fl; g.fillRect(0,682,w,h); for(let i=0;i<9;i++){ g.strokeStyle='rgba(0,0,0,.4)'; g.lineWidth=4; g.beginPath(); g.moveTo(750+(i-4)*130,684); g.lineTo(750+(i-4)*290,h); g.stroke(); }
+  g.fillStyle='#070a14'; g.beginPath(); g.roundRect(250,70,190,200,[95,95,8,8]); g.fill(); const sky=g.createLinearGradient(0,80,0,260); sky.addColorStop(0,'#26407a'); sky.addColorStop(1,'#6f95cf'); g.fillStyle=sky; g.beginPath(); g.roundRect(264,84,162,176,[81,81,4,4]); g.fill(); g.fillStyle='#fdf6dc'; g.beginPath(); g.arc(376,146,25,0,7); g.fill(); g.fillStyle='#0a0d18'; for(let i=0;i<4;i++) g.fillRect(290+i*33,84,10,178);
+  g.save(); g.globalCompositeOperation='screen'; const mb=g.createLinearGradient(345,200,720,690); mb.addColorStop(0,'rgba(160,195,255,.42)'); mb.addColorStop(1,'rgba(120,160,240,.03)'); g.fillStyle=mb; g.beginPath(); g.moveTo(268,170); g.lineTo(424,110); g.lineTo(900,700); g.lineTo(520,760); g.fill(); g.restore();
+  g.strokeStyle='rgba(214,226,255,.6)'; g.lineWidth=2.4; for(let y=0;y<7;y++) for(let x=0;x<15;x++){ if(r()<.2) continue; const a=535+x*18+r()*4,b=352+y*25+r()*3; g.beginPath(); g.moveTo(a,b); g.lineTo(a+r()*9-3,b+12); if(r()<.4){ g.moveTo(a-3,b+6); g.lineTo(a+9,b+5); } if(r()<.25) g.arc(a+4,b+6,4,0,5); g.stroke(); }
+  g.fillStyle='#0c0a0b'; g.beginPath(); g.roundRect(1090,170,300,530,[150,150,0,0]); g.fill(); for(let i=0;i<5;i++){ const d=g.createLinearGradient(1108+i*53,0,1160+i*53,0); d.addColorStop(0,'#5a3820'); d.addColorStop(.8,'#3b2414'); d.addColorStop(1,'#1c100a'); g.fillStyle=d; g.fillRect(1108+i*53,i===0||i===4?278:i===2?196:216,51,504); } g.fillStyle='#24262e'; g.fillRect(1100,372,280,26); g.fillRect(1100,590,280,26); g.fillStyle='#ffb648'; g.shadowColor='#ff9a2e'; g.shadowBlur=60; g.fillRect(1192,288,96,62); g.shadowBlur=0; g.fillStyle='#17181f'; for(let i=0;i<4;i++) g.fillRect(1202+i*24,284,8,70);
+  for(let i=0;i<420;i++){ const a=r()*Math.PI,x=300+Math.cos(a)*230*r(),y=752-Math.sin(a)*64*r(); g.strokeStyle=`hsl(${40+r()*12} ${34+r()*20}% ${22+r()*30}%)`; g.lineWidth=2.5; g.beginPath(); g.moveTo(x,y); g.lineTo(x+(r()-.5)*74,y+(r()-.4)*26); g.stroke(); } }
+function paint(){ const p=W.place; $('pname').textContent=p.name; $('pwho').textContent=W.people.map(x=>x.name).join(', '); if(art===p.art) return; art=p.art; const box=$('pic'); box.innerHTML='';
+  if(art==='cell'){ const c=document.createElement('canvas'); box.append(c); drawCell(c); } else { const i=new Image(); i.alt=''; i.src=`typing/img/place-${ART[art]||art}.webp`; box.append(i); }
+  const warm={cell:['82%','38%'],mine:['22%','30%'],forge:['20%','66%'],city:['70%','50%'],village:['60%','50%']}[art]; $('glow').hidden=!warm; if(warm){ $('glow').style.setProperty('--gx',warm[0]); $('glow').style.setProperty('--gy',warm[1]); } motes(); }
+let bits=[], kind='dust';
+function motes(){ kind=art==='forge'?'ember':/wood|marsh|river|temple/.test(art)?'fly':/bridge|foothills|shore|road|roof/.test(art)?'mist':'dust'; bits=Array.from({length:kind==='mist'?7:36},()=>({x:Math.random(),y:Math.random(),r:Math.random(),t:Math.random()*9})); }
+(function loop(t){ const c=$('air'); requestAnimationFrame(loop); if(document.hidden||!c.offsetWidth||matchMedia('(prefers-reduced-motion:reduce)').matches) return; const w=c.width=c.offsetWidth,h=c.height=c.offsetHeight,g=c.getContext('2d'); t=(t||0)/1000;
+  for(const b of bits){ if(kind==='mist'){ const x=((b.x+t*.006*(1+b.r))%1.4-.2)*w,y=h*(.6+b.y*.4),gr=g.createRadialGradient(x,y,0,x,y,190); gr.addColorStop(0,'rgba(215,225,245,.13)'); gr.addColorStop(1,'transparent'); g.fillStyle=gr; g.fillRect(x-190,y-190,380,380); continue; }
+    const up=kind==='ember'?.05:.008, x=((b.x+Math.sin(t*.3+b.t)*.02+1)%1)*w, y=(1-(b.y+t*up*(.4+b.r))%1)*h, a=kind==='fly'?Math.max(0,Math.sin(t*1.4+b.t*3)):.25+.3*Math.sin(t+b.t); g.fillStyle=kind==='ember'?`rgba(255,150,60,${.4+a*.6})`:kind==='fly'?`rgba(225,255,140,${a})`:`rgba(220,228,255,${a})`; g.shadowColor=g.fillStyle; g.shadowBlur=kind==='dust'?0:9; g.beginPath(); g.arc(x,y,.8+b.r*1.6,0,7); g.fill(); g.shadowBlur=0; } })();
+
+/* ── Showing the world ────────────────────────────────────── */
+function show(){ $('hud').hidden=false; $('hp').textContent=W.health; $('hpb').style.width=W.health+'%'; paint(); drawAct(); }
+function drawAct(){ const a=$('act'); document.body.classList.remove('fight','hum'); $('foe').hidden=$('foebar').hidden=true;
+  if(busy){ a.innerHTML=''; return; }
+  if(W.dead) return deadBox();
+  if(W.challenge) return { reflex:reflexBox, fight:fightBox, sum:sumBox, cast:castBox }[W.challenge.kind](W.challenge);
+  a.innerHTML=`<div id="ideas">${(W.ideas||[]).map(i=>`<button type="button">${esc(i)}</button>`).join('')}</div><form id="say"><textarea id="txt" maxlength="600" rows="1" aria-label="What do you do or say?" placeholder="Do or say anything"></textarea><button class="go">Do it</button></form>`;
+  const x=$('txt'), send=()=>{ const t=x.value.trim(); if(t) turn(t); }; $('say').onsubmit=e=>{ e.preventDefault(); send(); }; x.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } };
+  $('ideas').onclick=e=>{ const b=e.target.closest('button'); if(b){ x.value=b.textContent; x.focus(); } }; if(matchMedia('(pointer:fine)').matches) x.focus(); }
+
+/* ── Talking to the storyteller ───────────────────────────── */
+async function stream(path,body){ busy=true; drawAct(); const box=document.createElement('div'); box.innerHTML='<p><span class="quill"></span></p>'; $('pages').append(box); down(true); let text='', bad=null, got=null, extra=[], care=false; const t0=performance.now(); let seen=0;
+  const ink=()=>{ const near=$('pages').scrollHeight-$('pages').scrollTop-$('pages').clientHeight<160; box.innerHTML=paras(text).replace(/<\/p>$/,' <span class="quill"></span></p>')||'<p><span class="quill"></span></p>'; if(near) down(); };
+  try{ const r=await fetch(base+path,{method:'POST',headers:head(),body:JSON.stringify(body)}); if(!r.ok) throw new Error((await r.json()).error||'The book would not open.');
+    const rd=r.body.getReader(), dec=new TextDecoder(); let buf='';
+    for(;;){ const {done,value}=await rd.read(); if(done) break; buf+=dec.decode(value,{stream:true}); let i; while((i=buf.indexOf('\n'))>=0){ const m=JSON.parse(buf.slice(0,i)); buf=buf.slice(i+1);
+      if(m.t==='say'){ if(!seen) seen=performance.now()-t0; text+=m.s; ink(); } if(m.t==='world'){ got=m.w; extra=m.news||[]; } if(m.t==='meter'){ LAST={...m,seen}; METER.month=(METER.month||0)+m.cost; } if(m.t==='err'){ bad=m.m; if(m.detail) console.error(m.detail); } if(m.t==='care') care=true; if(m.t==='travel'){ text+='\n\n'; } } } }
+  catch(e){ bad=e.message==='Failed to fetch'?'No connection. Check the internet and try again.':e.message; }
+  busy=false; if(text.trim()) box.innerHTML=paras(text); else box.remove();
+  if(care){ const p=document.createElement('p'); p.innerHTML='<b>The storyteller puts down the pen for a moment.</b> That sounds like something for a real person, not a book. Please go and talk to Mom or Dad about it. The story will wait right here.'; $('pages').append(p); }
+  if(bad){ const p=document.createElement('p'); p.className='oops'; p.textContent=bad; $('pages').append(p); }
+  if(got){ const died=got.dead&&!W.dead; W=got; if(died) addPage({who:'story',text:got.dead.why}); } news(extra); show(); down(true); return !bad; }
+async function turn(t){ if(busy) return; const mine=addPage({who:'hero',text:t}); const ok=await stream('/mathemagics/turn',{text:t}); if(!ok){ mine.remove(); const x=$('txt'); if(x) x.value=t; } }
+const solve=b=>{ FactBrain.flush(); return stream('/mathemagics/solve',b); };
+
+/* ── Math facts ───────────────────────────────────────────── */
+const SIGN={mul:'×',div:'÷',add:'+',sub:'−'}, PADS=['1','2','3','4','5','6','7','8','9','0','−','⌫'];
+let onKey=null; addEventListener('keydown',e=>{ if(!onKey||e.target.matches('input,textarea')) return; const k=e.key==='Backspace'?'⌫':e.key==='-'?'−':e.key; if(PADS.includes(k)){ e.preventDefault(); onKey(k); } });
+const padHtml=`<div class="pad">${PADS.map(k=>`<button type="button" data-k="${k}" aria-label="${k==='⌫'?'Erase':k}">${k}</button>`).join('')}</div>`;
+const pace=()=>Math.max(1500,Math.min(9000,FactBrain.pace()));
+// One fact. Finishes as soon as enough digits are in, or when time runs out.
+function fact(limit){ return new Promise(done=>{ const p=FactBrain.next(SETTINGS), t0=performance.now(), want=String(p.answer).replace('-','−'); let v='', over=false; const f=$('fact'); const draw=()=>{ f.className='fact'; f.innerHTML=`${String(p.a).replace('-','−')} ${SIGN[p.op]} ${p.b} = <span class="a">${v||'&nbsp;'}</span>`; }; draw();
+  const end=(ok,late)=>{ if(over) return; over=true; onKey=null; cancelAnimationFrame(raf); const ms=performance.now()-t0; FactBrain.record(p,ok,ms); f.classList.add(ok?'ok':'bad'); if(!ok) f.querySelector('.a').textContent=want; setTimeout(()=>done({ok,ms,late}),ok?170:1150); };
+  let raf=0; const bar=$('tick'); if(bar){ const step=()=>{ const left=1-(performance.now()-t0)/limit; bar.style.width=Math.max(0,left*100)+'%'; if(left<=0&&bar.dataset.hard) return end(false,true); raf=requestAnimationFrame(step); }; step(); }
+  onKey=k=>{ if(k==='⌫') v=v.slice(0,-1); else if(k==='−') v=v?v:'−'; else v+=k; draw(); if(v===want) end(true); else if(v.replace('−','').length>=want.replace('−','').length) end(false); }; quit=()=>{ over=true; onKey=null; cancelAnimationFrame(raf); }; }); }
+let quit=()=>{};
+document.addEventListener('pointerdown',e=>{ const b=e.target.closest('.pad button'); if(b&&onKey){ e.preventDefault(); onKey(b.dataset.k); } });
+const RISK={easy:'Quick now',fair:'Be quick',hard:'Be very quick',desperate:'Everything you have'};
+function reflexBox(c){ $('act').innerHTML=`<div class="math"><h2>${esc(c.what[0].toUpperCase()+c.what.slice(1))}</h2><p class="sub">${RISK[c.risk]}. ${c.n} facts, fast and true.</p><button class="go" id="rdy">Ready</button></div>`; down();
+  $('rdy').focus(); $('rdy').onclick=async()=>{ $('act').innerHTML=`<div class="math"><h2>${esc(c.what[0].toUpperCase()+c.what.slice(1))}</h2><div class="dots">${'<i></i>'.repeat(c.n)}</div><div class="fact" id="fact"></div><div class="clock"><i id="tick"></i></div>${padHtml}</div>`; let right=0,ms=0; const d=[...document.querySelectorAll('.dots i')], pc=pace(); for(let i=0;i<c.n;i++){ const r=await fact(pc*1.6); d[i].className=r.ok?'y':'n'; right+=r.ok; ms+=r.ms; } solve({right,wrong:c.n-right,ms,pace:pc}); }; }
+function pop(t,x,col){ const p=document.createElement('div'); p.className='pop'; p.textContent=t; p.style.cssText=`left:${x}%;top:44%;color:${col}`; $('stage').append(p); setTimeout(()=>p.remove(),1000); }
+function flash(el,c,ms){ el.classList.add(c); setTimeout(()=>el.classList.remove(c),ms); }
+function fightBox(c){ document.body.classList.add('fight'); const F=c.foe, foe=$('foe'); foe.hidden=$('foebar').hidden=false; foe.innerHTML=F.art?`<img alt="" src="typing/img/foe-${F.art}.webp">`:`<span class="mono">${esc(F.name.replace(/^(the|a|an) /i,'')[0].toUpperCase())}</span>`;
+  let hp=F.hp, hurt=0; const bar=()=>{ $('foebar').innerHTML=`${esc(F.name)}<div class="bar"><i style="width:${Math.max(0,hp/F.hp*100)}%"></i></div>`; const h=Math.max(0,W.health-hurt); $('hp').textContent=h; $('hpb').style.width=h+'%'; }; bar();
+  $('act').innerHTML=`<div class="math"><h2>${esc(F.name[0].toUpperCase()+F.name.slice(1))} comes at you</h2><p class="sub">Answer to strike. Then answer in time to guard. Fast answers hit harder.</p><div class="row"><button class="go" id="rdy">Fight</button><button class="soft" id="flee">Break away</button></div></div>`; down(); $('rdy').focus();
+  let gone=false; const flee=()=>{ if(gone) return; gone=true; quit(); solve({won:false,hurt}); }; $('flee').onclick=flee;
+  $('rdy').onclick=async()=>{ $('act').innerHTML=`<div class="math"><span class="beat" id="beat">Strike</span><div class="fact" id="fact"></div><div class="clock"><i id="tick"></i></div>${padHtml}<div class="row"><button class="soft" id="flee">Break away</button></div></div>`; $('flee').onclick=flee; const pc=pace();
+    for(let n=0;!gone;n++){ const guard=n%2===1, b=$('beat'), tk=$('tick'); b.textContent=guard?'Guard':'Strike'; b.className='beat'+(guard?' guard':''); if(guard) tk.dataset.hard='1'; else delete tk.dataset.hard; const r=await fact(guard?Math.max(2300,pc*1.45):pc*1.6); if(gone) return;
+      if(!guard){ if(r.ok){ const q=r.ms/pc, d=3+(q<.6?3:q<.85?2:q<1.1?1:0)+(c.bonus||0)+(c.friends?.length||0); hp-=d; pop('−'+d,72,'#ffd36b'); flash(foe,'hit',350); } else pop('Miss',72,'#cfd6ea'); }
+      else { flash(foe,'lunge',400); if(r.ok) pop('Blocked',30,'#9fd0ff'); else { hurt+=F.hit; pop('−'+F.hit,30,'#ff8a78'); flash(document.body,'struck',350); } }
+      bar(); if(hp<=0||W.health-hurt<=0){ gone=true; await wait(500); solve({won:hp<=0,hurt}); } } }; }
+
+/* ── Mathemagics ──────────────────────────────────────────── */
+const big=n=>Number(n).toLocaleString('en-US');
+function sumBox(c,msg){ document.body.classList.add('hum'); $('act').innerHTML=`<div class="math"><h2>${esc(c.what)}</h2><ul class="given">${c.facts.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${c.eq?`<p class="eq">${esc(c.eq)}</p>`:''}<p class="sub">${esc(c.say)}</p><form class="sum" id="sf"><input id="sa" inputmode="decimal" autocomplete="off" aria-label="${esc(c.ask)}" placeholder="joules" required><button class="go">Say it</button></form>${c.tries?`<p class="oops">Not true. ${3-c.tries} ${3-c.tries===1?'try':'tries'} left before it snaps back.</p>`:''}</div>`; down(); $('sa').focus();
+  $('sf').onsubmit=e=>{ e.preventDefault(); const v=$('sa').value.replace(/[, ]/g,''); if(v===''||!isFinite(v)) return; solve({answer:Number(v)}); }; }
+function jar(name,cap,used,e){ const u=Math.min(100,used/cap*100), x=Math.min(100-u,e/cap*100), over=used+e>cap; return `<div class="jar">${esc(name)}: bears ${big(cap)}, already carrying ${big(used)}<div class="t"><span class="u" style="width:${u}%"></span><span class="e ${over?'over':''}" style="width:${over?100-u:x}%"></span></div></div>`; }
+function castBox(c){ document.body.classList.add('hum'); const heart=c.via==='heart', gems=c.gems||[]; $('act').innerHTML=`<div class="math"><h2>${big(c.energy)} joules. That is the true number.</h2>${heart?jar('Your heart',c.heart.limit,c.heart.used,c.energy):`<p class="sub">It will run through ${esc(c.gem.name)}, which holds ${big(c.gem.held)} of ${big(c.gem.cap)}.</p>`}<div class="row"><button class="go" id="cast">Cast it</button>${heart&&gems.length?`<button class="soft" id="force">Force it through ${esc(gems[0].name)}</button>`:''}<button class="soft" id="let">Let it go</button></div></div>`; down();
+  $('cast').onclick=()=>solve({cast:true}); $('let').onclick=()=>solve({cast:false}); if($('force')) $('force').onclick=()=>solve({cast:true,gem:true}); }
+function deadBox(){ $('act').innerHTML=`<div class="math"><h2>That page is torn out</h2><p class="sub">You keep everything you had before it. What now?</p><div class="row"><button class="go" id="ag">Try it again</button><button class="soft" id="aw">Walk away from it</button></div><p class="oops" id="de" hidden></p></div>`; down(); const go=async how=>{ $('ag').disabled=$('aw').disabled=true; const r=await call('POST','/mathemagics/retry',{how}); if(r.error){ $('de').hidden=false; $('de').textContent=r.error; $('ag').disabled=$('aw').disabled=false; return; } load(r); }; $('ag').onclick=()=>go('again'); $('aw').onclick=()=>go('away'); }
+
+/* ── Drawers ──────────────────────────────────────────────── */
+const D=$('dlg'); D.onclick=e=>{ if(e.target===D||e.target.closest('.x')) D.close(); }; const drawer=h=>{ D.innerHTML=`<button class="soft x">Close</button>${h}`; D.showModal(); };
+$('bPack').onclick=()=>drawer(`<h2>Your pack</h2><p>${W.coins} coins</p>${W.items.map(i=>`<p>${esc(i.name)}${i.weapon?`, hits harder by ${i.weapon}`:''}</p>`).join('')||'<p>No belongings yet.</p>'}${W.gems.length?`<h3>Gems</h3>${W.gems.map(g=>`<p>${esc(g.name)}: holding ${big(g.held)} of ${big(g.cap)} joules</p>`).join('')}`:''}${W.people.some(p=>p.with)?`<h3>With you</h3>${W.people.filter(p=>p.with).map(p=>`<p>${esc(p.name)}</p>`).join('')}`:''}`);
+$('bBook').onclick=()=>drawer(`<h2>Your spellbook</h2>${W.book.map(b=>`<div class="spell"><b>${esc(b.name)}</b><p class="eq">${esc(b.eq)}</p><p>${esc(b.say)}</p></div>`).join('')||'<p>Every page is blank. They will not stay that way if you are exact.</p>'}`);
+$('bBehind').onclick=()=>{ const nz=o=>Object.entries(o||{}).filter(([,v])=>v).map(([k,v])=>`${k} ${v}`).join(', ')||'none'; drawer(`<h2>Behind the page</h2><p>Only you can see this.</p><h3>Cost and speed</h3><table class="nums"><tr><td>This month</td><td>$${(METER.month||0).toFixed(4)} of $${METER.cap||10}</td></tr><tr><td>Last page</td><td>${LAST?`$${LAST.cost.toFixed(5)}, first words after ${(LAST.seen/1000).toFixed(1)} s, finished in ${(LAST.ms/1000).toFixed(1)} s`:'none yet'}</td></tr><tr><td>Typical first words</td><td>${METER.first?(METER.first/1000).toFixed(1)+' s':'not measured yet'}</td></tr><tr><td>Deaths</td><td>${W.deaths}</td></tr></table>${W.people.map(p=>`<h3>${esc(p.name)}</h3><table class="nums"><tr><td>Toward the hero</td><td>${esc(nz(p.feel))}</td></tr><tr><td>Mood</td><td>${esc(nz(p.mood))}</td></tr><tr><td>Values</td><td>${esc(nz(p.values))}</td></tr><tr><td>Remembers</td><td>${esc((p.mem||[]).join(' / '))}</td></tr></table>`).join('')}<h3>Ways out of here</h3>${W.place.exits.map(e=>`<p>${esc(e.name)}${e.blocked?' (blocked)':''}</p>`).join('')}<h3>Start over</h3><button class="soft" id="over">Burn this book and begin a new one</button>`); let sure=false; $('over').onclick=()=>{ if(!sure){ sure=true; $('over').textContent='Tap again to lose this story for good'; return; } D.close(); $('play').hidden=true; $('hud').hidden=true; $('cover').hidden=false; $('nm').focus(); }; };
+
+/* ── Opening the book ─────────────────────────────────────── */
+function load(r){ W=r.w; $('cover').hidden=true; $('play').hidden=false; $('pages').innerHTML=''; r.pages.forEach((p,i)=>addPage(p,i<r.pages.length-3)); show(); down(); }
+$('begin').onsubmit=async e=>{ e.preventDefault(); $('bgo').disabled=true; $('berr').hidden=true; const r=await call('POST','/mathemagics/start',{name:$('nm').value.trim(),who:document.querySelector('[name=who]:checked').value}); $('bgo').disabled=false; if(r.error){ $('berr').hidden=false; $('berr').textContent=r.error; return; } art=''; load(r); $('pages').scrollTop=0; };
+(async()=>{ $('play').hidden=true; const shut=m=>{ $('locked').hidden=false; $('locked').textContent=m; }; if(!localStorage.getItem('cls_jwt')) return shut('Sign in on the Bridge first.');
+  const [r,m]=await Promise.all([call('GET','/mathemagics'),call('GET','/math/settings'),FactBrain.load().catch(()=>{})]); if(r.error) return shut(r.error); if(m.error) return shut(m.error); SETTINGS=m.settings; METER=r.meter||{}; if(r.w) load(r); else { $('cover').hidden=false; $('nm').focus(); } })();
+</script></body></html>
