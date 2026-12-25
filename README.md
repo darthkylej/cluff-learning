@@ -454,9 +454,24 @@ An adventure the player lives inside. They type anything; the story follows.
 - **What you see** is built from the saved map, never by the AI, so it is always
   true: the aim, the ways out and what blocks them, who is here, promises made. A
   way chosen there skips the verdict call. **Look around** is free and passes no time.
-- **One map, no copies.** People who arrive are moved from where they were (`bring`),
-  followers are in `party`, and `find` stops a door, person or packed thing from
-  being listed twice. Weights come from the map, not the AI.
+- **One record each** (`server/mathemagics-map.js`, migration 017). `mathemage_things`
+  has a row for every person, item and thing. It is in a place or somebody holds it,
+  never both, and the database enforces that. `mathemage_places` has the places and
+  `mathemage_paths` the ways between them, one row shared by both ends. A locked path
+  names its key (`key_id`), and whoever carries that key can open it. Each turn loads
+  the rows near the hero, shows them to the storyteller, and saves what changed in one
+  statement.
+- **The hero moves when the map does.** `goTo` takes a way out, `through` on a challenge
+  takes it once the challenge is won, and `where` in the AI's notes lets the map follow
+  the story if the way is open. If it is not, the reader is told and the next page is
+  corrected.
+- **Look around** tells one useful new thing, remembered in the place's `noticed`, and
+  the code prints every known way from the paths table under it.
+- **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a
+  new solid, shape a sine wave when nothing joins hero and thing, then the energy
+  equation with any one part missing. `sums` remembers what was asked lately so the
+  unknown and the numbers keep changing. Weights are the ones on record. A calm spell
+  never varies past 45 J.
 - **The laws of mathemagics are discovered** (`LAWS`). The code always keeps them, but
   says them only once the player has met them or a teacher in `lore.teachers` has
   explained them. Until then there is only a hint.

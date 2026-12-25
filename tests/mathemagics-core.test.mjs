@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../server/mathemagics-core.js';
+import * as M from '../server/mathemagics-map.js';
+import * as Q from '../server/mathemagics-sums.js';
 
 const world = o => ({ health: 100, strain: 0, coins: 0, items: [], gems: [], book: [], party: [], facts: [], threads: [], laws: [], promises: [], away: [], been: [], tries: 0, missed: 0, goal: '', ...o });
 const place = () => ({ things: [{ name: 'an iron bar', mass: 6, height: 1, speed: 0, fragile: 1 }, { name: 'a glass jar', mass: 1, height: 1, speed: 0, fragile: 9 }, { name: 'an arrow', mass: 0.05, height: 1, speed: 40, fragile: 2 }], exits: [{ id: 'x', name: 'the gate', blocked: 'locked' }], people: [] });
@@ -11,8 +13,8 @@ test('energy uses the real thing in the room, not what the AI said it weighs', (
   assert.equal(R.spellOf({ form: 'summon', thing: 'dragon' }, place()), null);
 });
 test('close counts, and 9.8 is as good as 10', () => {
-  const s = { energy: 30 };
-  assert.deepEqual([30, 29.4, 27, 20, 'x'].map(a => R.judgeAnswer(s, a)), ['true', 'true', 'close', 'wrong', 'wrong']);
+  const s = { answer: 30 };
+  assert.deepEqual([30, 29.4, 27, 20, 'x'].map(a => Q.judge(s, a)), ['true', 'true', 'close', 'wrong', 'wrong']);
 });
 test('the heart: under 25 unfelt, 25 a quarter, 50 half, more is death, and it adds up', () => {
   for (const [e, hp] of [[24, 100], [25, 75], [50, 50]]) { const w = world(); const o = R.cast(w, { form: 'lift', thing: 'x', energy: e, from: '', to: '' }, 'true', place()); assert.equal(o.died, false); assert.equal(R.healthNow(w), hp); }
@@ -127,4 +129,57 @@ test('planning and echoed instructions are not story', () => {
 test('someone who speaks on the page is on the page', () => {
   const t = 'Marga does not look up from her loaves. "Hobb is a fool," she says. Behind you, somebody shouts for the captain.';
   assert.equal(R.acts(t, 'Marga Oat'), true); assert.equal(R.acts(t, 'Hobb Tarrant'), false); assert.equal(R.acts(t, 'the guard captain'), false);
+});
+
+/* ── The map in tables ──────────────────────────────────────── */
+const written = () => [
+  { id: 'hall', name: 'The Hall', visited: true, look: 'Long.', things: [{ name: 'a heavy oak table', mass: 80 }, { name: 'a silver spoon', mass: 0.05 }], people: [{ id: 'cook', name: 'Mab', core: 'A cook.', holds: [{ id: 'k', name: 'the brass key', mass: 0.05, now: 'on her belt' }] }], exits: [{ id: 'yard', name: 'the side door', blocked: 'Locked.', key: 'k' }, { id: 'pit', name: 'a grate in the floor', blocked: 'An oak table of 80 kg stands on it.' }, { id: 'attic', name: 'a loose panel', blocked: '', hidden: true }] },
+  { id: 'yard', name: 'The Yard', things: [], exits: [{ id: 'hall', name: 'the door back in' }] }, { id: 'pit', name: 'The Pit', things: [], exits: [{ id: 'hall', name: 'a grate with light above', blocked: 'Something heavy stands on it.' }] }, { id: 'attic', name: 'The Attic', things: [], exits: [] }];
+const wake = (rows = M.rowsFrom(written())) => { const m = M.makeMap(JSON.parse(JSON.stringify(rows))), w = world({ place: 'hall' }); return { m, w, p: m.own(w) }; };
+test('one record each: a key leaves the cook when it reaches the hero, and opens its own door', () => {
+  const { m, w, p } = wake(), door = () => p.exits.find(e => e.id === 'yard'); assert.equal(p.people[0].holds[0].name, 'the brass key'); assert.equal(m.whereIs('k'), 'Mab has it'); assert.equal(R.keyHeld(w, w.party, door()), false);
+  w.facts = ['Mab keeps the brass key on her belt', 'Mab is afraid of rats'];
+  R.applyChanges(w, p, p.people, { open: ['yard'] }, null); assert(door().blocked);
+  R.applyChanges(w, p, p.people, { move: [{ name: 'the key', to: 'hero', from: 'cook' }], facts: ['The brass key hangs on her belt'] }, 'won', false, m.oneOfAKind);
+  assert.equal(p.people[0].holds.length, 0); assert.deepEqual(w.items.map(i => i.id), ['k']); assert.equal(w.items[0].now, undefined); assert.deepEqual(w.facts, ['Mab is afraid of rats']); assert.equal(m.whereIs('k'), 'the hero carries it');
+  assert.equal(M.shutText(w, door()), 'Locked. You have the key.'); R.applyChanges(w, p, p.people, { open: ['yard'] }, null); assert.equal(door().blocked, '');
+  R.applyChanges(w, p, p.people, { move: [{ name: 'the brass key', to: 'hero', from: 'cook' }], things: [{ name: 'a brass key', mass: 0.05, now: 'on a hook' }] }, null, false, m.oneOfAKind); assert.equal(w.items.length, 1); assert(!p.things.some(t => /key/.test(t.name)));
+  const c = m.changes(); assert.deepEqual(c.things.map(t => [t.id, t.place_id, t.holder]), [['k', null, 'hero']]); assert.equal(c.gone.length, 0); assert.deepEqual(c.paths.map(x => x.state), ['open']);
+});
+test('things are put down, given and used up, and are never in two places', () => {
+  const { m, w, p } = wake(); w.items.push({ id: 'r', name: 'a rope', mass: 4 });
+  R.applyChanges(w, p, p.people, { move: [{ name: 'rope', to: 'cook' }, { name: 'silver spoon', to: 'hero' }] }, null); assert.deepEqual(p.people[0].holds.map(h => h.id), ['k', 'r']); assert.equal(w.items[0].name, 'a silver spoon');
+  R.applyChanges(w, p, p.people, { move: [{ name: 'spoon', to: 'here' }, { name: 'oak table', to: 'hero' }] }, null); assert.equal(w.items.length, 0); assert(p.things.some(t => t.name === 'a silver spoon')); assert.equal(p.things.length, 2);
+  R.applyChanges(w, p, p.people, { move: [{ name: 'spoon', to: 'gone' }] }, null); assert.deepEqual(m.changes().gone, ['hall.a-silver-spoon']);
+});
+test('a way is one record: open it from one side and it is open from the other', () => {
+  const { m, p } = wake(), up = () => m.scene('pit').exits[0]; assert(up().blocked); assert.equal(up().name, 'a grate with light above'); assert.equal(R.inTheWay(p.exits.find(e => e.id === 'pit'), 'a heavy oak table'), true);
+  p.exits.find(e => e.id === 'pit').blocked = ''; assert.equal(up().blocked, ''); assert.equal(m.changes().paths.length, 1);
+});
+test('every way you know is listed, and a hidden one only once it is found', () => {
+  const { m, w, p } = wake(); let t = M.waysText(m, w, p); assert.match(t, /side door\. Locked\./); assert.match(t, /grate in the floor\. An oak table/); assert.doesNotMatch(t, /panel|Yard|Attic/);
+  R.applyChanges(w, p, p.people, { found: ['attic'], told: ['yard'] }, null); t = M.waysText(m, w, p); assert.match(t, /side door, to The Yard/); assert.match(t, /loose panel/); assert.equal(M.withoutWays(`Dust.\n\n${t}`), 'Dust.');
+});
+test('going back to a remembered moment puts everything back', () => {
+  const a = wake(), then = JSON.parse(JSON.stringify({ w: a.w, p: a.p })); R.applyChanges(a.w, a.p, a.p.people, { move: [{ name: 'the key', to: 'hero' }], open: ['pit'] }, 'won'); const c = a.m.changes(), rows = M.rowsFrom(written()); for (const t of c.things) Object.assign(rows.things.find(x => x.id === t.id), t); for (const x of c.paths) Object.assign(rows.paths.find(y => y.id === x.id), x);
+  const b = wake(rows); assert.equal(b.w.items.length, 1); const p = b.m.restore(then.w, then.p), d = b.m.changes(); assert.equal(then.w.items.length, 0); assert.equal(p.people[0].holds[0].id, 'k'); assert(p.exits.find(e => e.id === 'pit').blocked); assert.deepEqual(d.things.map(t => t.holder), ['cook']); assert.equal(d.gone.length, 0);
+});
+/* ── The math in a spell ────────────────────────────────────── */
+const seeded = n => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const PUSH = o => ({ form: 'push', flow: 'give', thing: 'the brass key', mass: 0.05, speed: 6, energy: 0.9, ...o });
+test('the unknown and the numbers keep changing, and every answer is right', () => {
+  const r = seeded(7); let seen = [], kinds = new Set(), last = '';
+  for (let i = 0; i < 60; i++) { const s = PUSH({ mass: [0.05, 2, 0.3][i % 3], speed: 4 }), st = Q.stepsOf(s, { known: true, seen, text: 'make it fly', rand: r }); kinds.add(st[0].key); assert.notEqual(st[0].key, last); last = st[0].key;
+    assert(Math.abs(s.energy - 0.5 * s.mass * s.speed ** 2) < 1e-3); assert(s.energy <= 45); assert(!seen.slice(-6).includes(st[0].tag), st[0].tag); for (const q of st) { assert(Number.isFinite(q.answer) && q.answer !== 0); assert.equal(Q.judge(q, q.answer), 'true'); assert(!JSON.stringify(Q.askOf(st, st.indexOf(q), 0)).includes('answer')); } seen.push(...st.map(q => q.tag)); }
+  assert.deepEqual([...kinds].sort(), ['pushE', 'pushF', 'pushT', 'pushW', 'pushX']);
+});
+test('a new thing is measured and weighed, and what crosses empty air is a wave', () => {
+  const s = PUSH({ thing: 'an iron bar', mass: 6, speed: 2, unweighed: true }); let k; for (let n = 1; ; n++) { k = Q.stepsOf({ ...s }, { known: true, wave: true, seen: [], text: 'push', rand: seeded(n) }); if (k.length === 4) break; }
+  assert.deepEqual(k.slice(0, 2).map(q => q.key), ['volume', 'density']); assert(k.some(q => ['period', 'length', 'sine', 'amplitude'].includes(q.key))); assert(Math.abs(k[1].answer - 6) < 0.8);
+  assert.equal(Q.solidOf('a copper pot', 4), null); assert.equal(Q.solidOf('Mab', 70), null); assert.equal(Q.stepsOf({ ...s }, { known: false, seen: [], text: '', rand: seeded(3) }).length, 1);
+  assert.equal(R.wantsWave('send a sine wave at it'), true); assert.equal(R.reachOf({ thing: 'the moon', reach: 'far' }, 'fly to my open hand', world(), place(), []), false);
+});
+test('numbers the hero says are kept, and a wave can end below the line', () => {
+  for (let n = 1; n < 40; n++) { const s = PUSH(); const st = Q.stepsOf(s, { known: true, seen: [], text: 'push it at 6 meters a second', rand: seeded(n) }); assert.equal(s.speed, 6); assert(!['pushX', 'pushT'].includes(st[0].key)); }
+  assert.equal(Q.judge({ answer: -5 }, -5), 'true'); assert.equal(Q.judge({ answer: -5 }, 5), 'wrong'); assert.equal(Q.judge({ answer: 5 }, ''), 'wrong');
 });
