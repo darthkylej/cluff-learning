@@ -476,6 +476,8 @@ An adventure the player lives inside. They type anything; the story follows.
   save it there, and add a line to `THINGS`, `WAYS`, `OPENAIR`
   (gates, bridges and caves outdoors), `NAMED` (a village whose words mention a church gets
   one) or `LAND`. `edge` pieces frame the view and hold to the sides of any screen.
+  Rooms (`ROOMS`) furnish themselves once, around their doors. `landOf` in the core reads a
+  door's name, so the inn door opens on an inn. Animals (`BEASTS`) breathe.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and
   the code prints every known way from the paths table under it.
 - **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a
