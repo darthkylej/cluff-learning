@@ -1,0 +1,274 @@
+/* ============================================================
+   The rules of The Forbidden Art of Mathemagics. Pure functions,
+   no database and no AI.
+
+   The AI imagines, this file decides, the database remembers.
+   The AI may propose anything. Energy, health, coins, locks, what
+   someone feels and whether a spell works are settled here.
+============================================================ */
+
+export const HEART_LIMIT = 50;        // joules a heart can move and live
+const FELT = 25;                      // below this it is not even felt
+const REST = 12;                      // joules of strain that fade with each calm turn
+
+export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const num = (v, lo, hi, dflt) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : dflt; };
+const int = (v, lo, hi, dflt) => Math.round(num(v, lo, hi, dflt));
+export const line = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const list = v => Array.isArray(v) ? v : [];
+const same = (a, b) => { const x = line(a, 80).toLowerCase(), y = line(b, 80).toLowerCase(); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+export const slug = s => line(s, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+
+/* ── Health ─────────────────────────────────────────────────── */
+// Strain is energy the heart has moved and not yet recovered from.
+export const strainHurt = strain => strain >= FELT ? strain : 0;
+export const healthNow = w => Math.max(0, Math.round(w.health - strainHurt(w.strain)));
+export const isDead = w => w.strain > HEART_LIMIT || healthNow(w) <= 0;
+export function calm(w) { w.strain = Math.max(0, w.strain - REST); w.health = Math.min(100, w.health + 3); }
+
+/* ── Spells ─────────────────────────────────────────────────── */
+// give: the mage must supply the energy. take: the energy comes out and needs a home.
+export const FORMS = {
+  lift: { flow: 'give', name: 'Lifting',  eq: 'E = m × g × h',     say: 'Weight in kilograms, times 10 for the pull of the earth, times how high.' },
+  push: { flow: 'give', name: 'Pushing',  eq: 'E = ½ × m × v²',    say: 'Half the weight, times the speed, times the speed again.' },
+  stop: { flow: 'take', name: 'Stopping', eq: 'E = ½ × m × v²',    say: 'Half the weight, times the speed, times the speed again.' },
+  heat: { flow: 'give', name: 'Warming',  eq: 'E = m × c × change', say: 'Weight, times how stubborn the stuff is about heat, times how many degrees.' },
+  cool: { flow: 'take', name: 'Chilling', eq: 'E = m × c × change', say: 'Weight, times how stubborn the stuff is about heat, times how many degrees.' },
+};
+const HEAT = { iron: 450, metal: 450, steel: 450, water: 4200, soup: 4200, ice: 2100, wood: 1700, straw: 1700, stone: 800, air: 1000, cloth: 1300, flesh: 3500, other: 1000 };
+const NICE = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 150, 200, 300, 400, 500, 800, 1000, 2000, 5000, 10000];
+const nice = v => NICE.reduce((a, b) => Math.abs(Math.log(b / v)) < Math.abs(Math.log(a / v)) ? b : a);
+const tidy = n => Math.round(n * 1000) / 1000;
+
+export function spellOf(v, place) {
+  const form = FORMS[v.form] ? v.form : null; if (!form) return null;
+  const thing = list(place?.things).find(t => same(t.name, v.thing));
+  const s = { form, thing: line(thing?.name || v.thing, 60) || 'it', touch: v.touch === true, from: line(v.from, 60), to: line(v.to, 60) };
+  s.mass = nice(num(thing?.mass ?? v.mass, 0.01, 10000, 1));
+  if (form === 'lift') { s.height = Math.max(0.5, Math.round(num(v.height, 0.1, 100, 1) * 2) / 2); s.energy = s.mass * 10 * s.height; }
+  if (form === 'push' || form === 'stop') { s.speed = int(form === 'stop' ? thing?.speed || v.speed : v.speed, 1, 100, 4); s.energy = 0.5 * s.mass * s.speed ** 2; }
+  if (form === 'heat' || form === 'cool') { s.stuff = HEAT[v.stuff] ? v.stuff : 'other'; s.c = HEAT[s.stuff]; s.change = Math.max(1, int(v.change, 1, 500, 10)); s.energy = s.mass * s.c * s.change; }
+  s.energy = tidy(s.energy);
+  return s;
+}
+
+// What the kid is shown. The answer itself never leaves the server.
+export function spellAsk(s, known) {
+  const kg = `${s.mass} kg`;
+  const facts = s.form === 'lift' ? [`${s.thing}: ${kg}`, `Rise: ${s.height} m`, 'Pull of the earth: 10']
+    : s.speed ? [`${s.thing}: ${kg}`, `Speed: ${s.speed} m each second`]
+    : [`${s.thing}: ${kg}`, `Heat number for ${s.stuff}: ${s.c}`, `Change: ${s.change} degrees`];
+  return { facts, eq: known ? FORMS[s.form].eq : null, say: known ? FORMS[s.form].say : 'You can feel there is one true number here. You were never taught how to find it.', ask: 'How many joules?' };
+}
+
+// Close enough counts: 5% is clean, so 9.8 and 10 both work. 20% wobbles.
+export function judgeAnswer(s, answer) {
+  const a = Number(answer); if (!Number.isFinite(a)) return 'wrong';
+  const off = Math.abs(a - s.energy) / s.energy;
+  return off <= 0.05 ? 'true' : off <= 0.2 ? 'close' : 'wrong';
+}
+
+export const gemRoom = g => g.cap - g.held;
+const fragile = place => list(place?.things).slice().sort((a, b) => (b.fragile || 0) - (a.fragile || 0))[0]?.name || 'the nearest breakable thing';
+
+// Where the energy would run: a gem if one can do it, else the heart.
+export function route(w, s) {
+  const flow = FORMS[s.form]?.flow || 'give';
+  const named = x => x && !/^(me|my|myself|self|heart|my heart|gem|my gem|none|unknown|unsaid)$/i.test(x);
+  const src = flow === 'give' && named(s.from) ? s.from : '';
+  const dst = flow === 'take' && named(s.to) ? s.to : '';
+  const unsaid = flow === 'take' && !line(s.to, 60).replace(/^(none|unknown|unsaid)$/i, '');
+  const through = !!src || !!dst || unsaid;
+  const fits = g => through || flow === 'take' ? gemRoom(g) >= s.energy : g.held >= s.energy;
+  const gem = w.gems.filter(fits).sort((a, b) => a.cap - b.cap)[0] || null;
+  return { flow, src, dst, unsaid, through, gem };
+}
+
+// Says what the energy would do, so the kid can weigh it before casting.
+export function weigh(w, s) {
+  const r = route(w, s);
+  return { energy: s.energy, via: r.gem ? 'gem' : 'heart', gem: r.gem ? { name: r.gem.name, cap: r.gem.cap, held: r.gem.held } : null,
+    heart: { limit: HEART_LIMIT, used: Math.round(w.strain) }, gems: w.gems.map(g => ({ name: g.name, cap: g.cap, held: g.held })) };
+}
+
+export function cast(w, s, quality, place) {
+  const r = route(w, s), f = FORMS[s.form], known = w.book.includes(s.form), out = { worked: true, died: false, notes: [] };
+  if (r.gem) {
+    if (!r.through) r.gem.held = tidy(r.gem.held + (r.flow === 'take' ? s.energy : -s.energy));
+    out.notes.push(`${s.energy} joules ran through ${r.gem.name}. It now holds ${r.gem.held} of ${r.gem.cap}.`);
+  } else {
+    w.strain = tidy(w.strain + s.energy);
+    if (w.strain > HEART_LIMIT) {
+      out.died = true; out.worked = false;
+      out.notes.push(`${s.energy} joules went through the heart, which can bear ${HEART_LIMIT}. It stopped.`);
+      return out;
+    }
+    out.notes.push(w.strain < FELT ? `${s.energy} joules went through the heart. Not even felt.`
+      : w.strain < 40 ? `${s.energy} joules went through the heart. It stutters and the room tilts.`
+      : `${s.energy} joules went through the heart. Knees buckle, vision goes dark at the edges, almost knocked out.`);
+  }
+  if (r.src) out.notes.push(`The energy was drawn out of ${r.src}, which lost exactly that much.`);
+  if (r.dst) out.notes.push(`The energy went into ${r.dst}, which now has exactly that much more.`);
+  if (r.unsaid && !r.gem) out.notes.push('Nobody said where the energy should go, so the heart kept it.');
+  if (r.unsaid && r.gem) out.notes.push(`Nobody said where the energy should go. It leapt into the most fragile thing here: ${fragile(place)}.`);
+  if (quality === 'close') out.notes.push('The number was a little off, so the spell wobbled: it works, but clumsily.');
+  if (f && !known) { w.book.push(s.form); out.learned = s.form; }
+  return out;
+}
+
+// A wrong number: reality pushes back.
+export function backfire(w) { w.health = Math.max(1, w.health - 10); }
+
+/* ── Reflexes: math facts ───────────────────────────────────── */
+export const RISK = { easy: { n: 4, hurt: 0 }, fair: { n: 6, hurt: 8 }, hard: { n: 8, hurt: 18 }, desperate: { n: 10, hurt: 35 } };
+export function gradeReflex({ right, wrong, ms, pace }, n) {
+  const r = int(right, 0, n, 0), bad = int(wrong, 0, 99, 0), acc = r / Math.max(1, r + bad);
+  const speed = num(ms, 0, 1e6, 1e6) / Math.max(1, n) / clamp(num(pace, 800, 15000, 6000), 800, 15000);
+  if (r < n * 0.6 || acc < 0.55) return 'fail';
+  if (acc === 1 && speed <= 1) return 'brilliant';
+  if (acc >= 0.85 && speed <= 1.6) return 'good';
+  return 'rough';
+}
+export function reflexHurt(risk, grade) { const h = RISK[risk].hurt; return grade === 'fail' ? h : grade === 'rough' ? Math.round(h / 2) : 0; }
+
+/* ── Fights ─────────────────────────────────────────────────── */
+export const FOE_ART = ['rat', 'wolf', 'bat', 'spider', 'bandit', 'thief', 'golem', 'serpent', 'lurker'];
+export function foeOf(v) {
+  const t = int(v?.toughness, 1, 5, 2);
+  return { name: line(v?.name, 40) || 'the attacker', art: FOE_ART.includes(v?.art) ? v.art : null, tough: t, hp: 5 + t * 5, hit: 5 + t * 3 };
+}
+export const weaponBonus = w => w.items.reduce((m, i) => Math.max(m, i.weapon || 0), 0);
+
+/* ── What the AI says changed ───────────────────────────────── */
+const FEEL = ['trust', 'affection', 'respect', 'fear', 'debt'], MOOD = ['fear', 'anger', 'joy', 'sadness'], VALUES = ['greed', 'honesty', 'courage', 'kindness', 'ambition'];
+const nudge = (box, key, d, cap, lo, hi) => { const n = Number(d); if (Number.isFinite(n) && n) box[key] = clamp(Math.round((box[key] || 0) + clamp(n, -cap, cap)), lo, hi); };
+
+export function newPerson(p, id) {
+  const pick = (src, keys, lo, hi, d) => Object.fromEntries(keys.map(k => [k, int(src?.[k], lo, hi, d)]));
+  const mood = pick(p.mood, MOOD, 0, 10, 2);
+  return { id, name: line(p.name, 40), core: line(p.core, 900), values: pick(p.values, VALUES, 0, 10, 5), mood, rest: { ...mood }, feel: pick(p.feel, FEEL, -10, 10, 0),
+    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, roam: list(p.roam) };
+}
+export function fadeMoods(people) { for (const p of people) for (const k of MOOD) p.mood[k] += Math.sign((p.rest?.[k] ?? 2) - p.mood[k]); }
+
+/* w: the world. place: where the hero is. here: the people present.
+   outcome: 'won' when a challenge was just passed, else null. */
+export function applyChanges(w, place, here, raw, outcome) {
+  const c = raw && typeof raw === 'object' ? raw : {}, news = [];
+  const who = id => here.find(p => p.id === id || same(p.name, id));
+  for (const ch of list(c.people).slice(0, 6)) {
+    const p = who(ch?.id); if (!p) continue;
+    for (const k of FEEL) nudge(p.feel, k, ch.feel?.[k], k === 'debt' ? 6 : 4, -10, 10);
+    for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
+    for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
+    const m = line(ch.remember, 140); if (m && !p.mem.includes(m)) p.mem = p.mem.concat(m).slice(-8);
+    if (ch.joins === true && !p.with && (p.feel.trust >= 3 || p.feel.debt >= 4)) { p.with = true; news.push(`${p.name} is with you now.`); }
+    if (p.with && (ch.leaves === true || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
+  }
+  for (const t of list(c.take).slice(0, 4)) {
+    const at = place.things.findIndex(x => same(x.name, t?.name)), giver = who(t?.from);
+    if (at < 0 && !giver) continue;
+    const src = at >= 0 ? place.things.splice(at, 1)[0] : { name: line(t.name, 40), mass: num(t.mass, 0.01, 40, 0.5) };
+    if (src.mass > 40) { place.things.push(src); continue; }
+    if (src.joules) { w.gems.push({ name: src.name, cap: src.joules, held: 0 }); news.push(`You have ${src.name}. It can hold ${src.joules} joules.`); }
+    else { w.items.push({ name: src.name, mass: src.mass, ...(src.weapon ? { weapon: src.weapon } : {}) }); news.push(`You have ${src.name}.`); }
+  }
+  for (const n of list(c.lose).slice(0, 4)) { const i = w.items.findIndex(x => same(x.name, n)); if (i >= 0) news.push(`You no longer have ${w.items.splice(i, 1)[0].name}.`); }
+  const coins = int(c.coins, -500, 15, 0); if (coins) { const was = w.coins; w.coins = Math.max(0, w.coins + coins); if (w.coins !== was) news.push(w.coins > was ? `+${w.coins - was} coins` : `−${was - w.coins} coins`); }
+  // The AI can bruise, never kill.
+  const hurt = int(c.hurt, 0, 10, 0); if (hurt) w.health = Math.max(5, w.health - hurt);
+  for (const id of list(c.open).slice(0, 3)) {
+    const x = place.exits.find(e => e.id === id || same(e.name, id)); if (!x?.blocked) continue;
+    const helper = here.some(p => p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7);
+    if (outcome === 'won' || helper) { x.blocked = ''; news.push(`The way is open: ${x.name}.`); }
+  }
+  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t && !w.facts.includes(t)) w.facts = w.facts.concat(t).slice(-30); }
+  const th = line(c.thread, 160); if (th && !w.threads.includes(th)) w.threads = w.threads.concat(th).slice(-10);
+  w.ideas = list(c.ideas).map(i => line(i, 70)).filter(Boolean).slice(0, 3);
+  return news;
+}
+
+/* ── Places that make themselves ────────────────────────────── */
+export const LANDS = {
+  wood: 'a bright old forest', heartwood: 'a dark, sick forest', road: 'a lonely road', river: 'a riverbank', marsh: 'a marsh', village: 'a small village',
+  bridge: 'a bridge and its crossing', foothills: 'high rocky hills', mine: 'an old mine', forge: 'a forge or workshop', city: 'a crowded town', rooftops: 'the rooftops of a town',
+  shore: 'a cold shore', temple: 'a ruin nobody visits', crystal: 'a cave of crystals',
+};
+const NEAR = { cell: ['mine'], mine: ['mine', 'crystal', 'foothills', 'forge'], wood: ['heartwood', 'road', 'river', 'village', 'temple'], heartwood: ['wood', 'marsh', 'temple'], road: ['village', 'bridge', 'wood', 'foothills', 'city'],
+  river: ['bridge', 'marsh', 'village', 'wood'], marsh: ['river', 'heartwood', 'temple', 'shore'], village: ['road', 'forge', 'wood', 'river'], bridge: ['road', 'river', 'city'], foothills: ['mine', 'road', 'temple'],
+  forge: ['village', 'city'], city: ['rooftops', 'forge', 'road', 'shore'], rooftops: ['city'], shore: ['city', 'marsh', 'temple'], temple: ['crystal', 'heartwood', 'foothills'], crystal: ['mine', 'temple'] };
+const TROUBLE = ['something here has lost all its friction', 'a thing that should be cold is warm, and getting warmer', 'a bridge, beam or wall was built by someone who could not work out the load', 'someone is being cheated by a merchant and suspects it',
+  'a debt is owed and the numbers do not agree', 'someone is cursed and only knows the effect', 'the king\'s guards are searching for someone', 'something heavy has fallen where it must not stay', 'a beast has moved in and it is hungry, not evil',
+  'a secret school teaches counting by nursery rhyme', 'two neighbors want the same thing and both are partly right', 'something was taken last night and the wrong person is blamed', 'water is rising a little every hour', 'a lock nobody can open guards something ordinary people need'];
+const WANT = ['to be believed', 'to get home', 'money, quickly', 'to protect someone small', 'to be left alone', 'to be forgiven', 'to prove they are brave', 'to find a person who went east', 'to stop being afraid', 'revenge, though it is making them tired'];
+const TWIST = ['the one who seems guilty is covering for someone', 'the kindest person here is hiding something', 'the danger was made by someone trying to help', 'someone here can count and is terrified of being caught', 'the obvious way in is the worst one', 'somebody has been here before the hero and left a mark'];
+const STOCK = { name: ['a loose stone', 'a coil of rope', 'a wooden bucket', 'a fallen branch', 'a clay jug', 'a rusted nail', 'a squirrel'], mass: [3, 2, 1, 4, 1, 0.02, 0.3], fragile: [1, 2, 3, 3, 9, 1, 8] };
+
+export function rollPlace(from, w, toward, rand = Math.random) {
+  const pick = a => a[Math.floor(rand() * a.length)];
+  const near = (NEAR[from] || Object.keys(LANDS)).filter(l => l !== from), land = LANDS[toward] ? toward : pick(near);
+  const known = [...w.facts, ...w.threads];
+  return { land, trouble: pick(TROUBLE), want: pick(WANT), twist: pick(TWIST), link: known.length ? pick(known) : '', gem: w.made >= 1 && !w.gemGiven ? 100 : rand() < 0.12 ? pick([150, 250, 500]) : 0, next: [pick(NEAR[land] || near), pick(NEAR[land] || near)] };
+}
+
+export function checkPlace(raw, roll, id, back) {
+  const things = list(raw?.things).slice(0, 9).map(t => ({ name: line(t?.name, 50), mass: num(t?.mass, 0.001, 1e6, 1), height: num(t?.height, 0, 500, 0), speed: num(t?.speed, 0, 200, 0), fragile: int(t?.fragile, 0, 10, 3), ...(t?.weapon ? { weapon: int(t.weapon, 1, 3, 1) } : {}) })).filter(t => t.name);
+  for (let i = 0; things.length < 5; i++) things.push({ name: STOCK.name[i], mass: STOCK.mass[i], height: 0, speed: 0, fragile: STOCK.fragile[i] });
+  if (roll.gem) things.push({ name: line(raw?.gem, 50) || 'a dull blue gem', mass: 0.05, height: 0, speed: 0, fragile: 6, joules: roll.gem });
+  const used = new Set([back?.id]);
+  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: roll.next[i] || roll.land })).filter(e => e.name && !used.has(e.id));
+  if (!exits.length) exits.push({ id: `${id}-1`, name: 'the path onward', blocked: '', land: roll.next[0] || roll.land });
+  if (exits.every(e => e.blocked)) exits[0].blocked = '';      // never a dead end
+  if (back) exits.push({ id: back.id, name: `back to ${back.name}`, blocked: '' });
+  return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(raw?.look, 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 2).filter(p => p?.name && p?.core).map((p, i) => newPerson(p, `${id}-p${i + 1}`)) };
+}
+
+/* ── Reading the AI's reply as it streams ───────────────────────
+   First a line of JSON (the verdict), then the story, then === and
+   a second JSON object (what changed). */
+export function balanced(text) {
+  const a = text.indexOf('{'); if (a < 0) return null;
+  let d = 0, q = false, esc = false;
+  for (let i = a; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') q = false; continue; }
+    if (c === '"') q = true; else if (c === '{') d++; else if (c === '}' && --d === 0) return { from: a, to: i + 1 };
+  }
+  return null;
+}
+const parse = (text) => { const b = balanced(text); if (!b) return null; try { return JSON.parse(text.slice(b.from, b.to)); } catch { return null; } };
+
+export function reader(wantVerdict = true) {
+  let buf = '', sent = 0, start = wantVerdict ? -1 : 0, verdict = null;
+  const clean = s => s.replace(/^[\s`]*(?:json)?[\s`]*/, '');
+  const self = {
+    get verdict() { return verdict; },
+    feed(chunk) {                      // returns the new story text, if any
+      buf += chunk;
+      if (start < 0) {
+        const b = balanced(buf);
+        if (!b) { if (buf.trim() && !/^[\s`]*(json)?[\s`]*\{?/.test(buf)) start = 0; if (start < 0) return ''; }
+        else { try { verdict = JSON.parse(buf.slice(b.from, b.to)); } catch { verdict = { kind: 'free' }; } start = b.to; }
+      }
+      return self.take(false);
+    },
+    take(all) {
+      let story = buf.slice(start); const cut = story.search(/\n\s*===|^\s*===/); const done = cut >= 0;
+      if (done) story = story.slice(0, cut);
+      else if (!all) { const nl = story.lastIndexOf('\n'); if (nl >= 0 && /^[\s=]*$/.test(story.slice(nl))) story = story.slice(0, nl); }
+      story = clean(story); const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
+    },
+    finish() {
+      if (start < 0) start = buf.includes('{') ? buf.length : 0;      // half a verdict is not a story
+      const rest = self.take(true), whole = buf.slice(start), cut = whole.search(/===/);
+      const story = clean(cut >= 0 ? whole.slice(0, cut) : whole).trim();
+      return { rest, verdict: verdict || { kind: 'free' }, story, changes: cut >= 0 ? parse(whole.slice(cut)) || {} : {} };
+    },
+  };
+  return self;
+}
+
+/* ── Money ──────────────────────────────────────────────────── */
+// Claude Haiku 5.5, dollars per million tokens, checked 2026-12-24.
+export const PRICE = { input: 0.10, output: 0.50, write: 0.125, read: 0.01 };
+export const costOf = u => ((u.input_tokens || 0) * PRICE.input + (u.output_tokens || 0) * PRICE.output + (u.cache_creation_input_tokens || 0) * PRICE.write + (u.cache_read_input_tokens || 0) * PRICE.read) / 1e6;

@@ -62,6 +62,9 @@
      Family life — goals, trail, votes, newspaper, game saves,
      math memory, and POST /activity/beat: see server/family.js
 
+     The Forbidden Art of Mathemagics (admin only for now),
+     /mathemagics/*: see server/mathemagics.js
+
      GET    /parents/overview
      GET    /parents/students/:id
 
@@ -92,6 +95,7 @@
 ============================================================ */
 
 import { createFamily } from './server/family.js';
+import { createMathemagics } from './server/mathemagics.js';
 import { appears, cleanMisspellings, publicWords, replaceWord, sameSpelling, settleEdited } from './server/essay-core.js';
 import { MISSIONS } from './data/missions.js';
 
@@ -798,7 +802,7 @@ async function handleListTools(request, env) {
          LEFT JOIN tool_access ta ON ta.tool_slug = t.slug AND ta.user_id = $1
         ORDER BY t.sort_order, t.name`,
       [session.user_id]);
-    const tools = (r.rows || []).filter(t => t.audience !== 'parents' || isParent);
+    const tools = (r.rows || []).filter(t => t.audience === 'admin' ? session.is_admin : t.audience !== 'parents' || isParent);
     if (!tools.some(t => t.slug === 'advanced-coding-helper')) {
       const access = await query(env, `SELECT enabled FROM tool_access WHERE user_id = $1 AND tool_slug = 'advanced-coding-helper'`, [session.user_id]);
       tools.push({slug:'advanced-coding-helper',name:'Advanced Coding Helper',tagline:'AI software engineering assistant',description:'Chat about programming, databases, debugging, APIs, and building applications.',glyph:'⌘',accent:'cyan',status:'online',url:'https://darthkylej.github.io/cluff-learning/advanced-coding-helper.html',audience:'all',enabled:access.rows?.[0]?.enabled !== false});
@@ -3379,7 +3383,7 @@ async function handleParentsOverview(request, env) {
        FROM tools t
       WHERE t.status IN ('online', 'beta')
       ORDER BY t.sort_order, t.name`);
-  const tools = (toolsR.rows || []).filter(t => t.audience !== 'parents');
+  const tools = (toolsR.rows || []).filter(t => t.audience === 'all');
 
   if (!learners.length) {
     return json(request, { family, timezone: tz, tools, students: [] });
@@ -3802,6 +3806,7 @@ async function handleCodingChat(request, env) {
   });
 }
 
+const mathemagics = createMathemagics({ query, json, err, getSession, corsHeaders });
 const family = createFamily({ query, json, err, withUser, getMembership, requireParentSession, resolveTimeZone });
 
 // ── Router ─────────────────────────────────────────────────────
@@ -3916,6 +3921,9 @@ export default {
 
       const parentStudentMatch = path.match(/^\/parents\/students\/([0-9a-fA-F-]{36})$/);
       if (parentStudentMatch && method === 'GET') return await handleParentsStudent(request, env, parentStudentMatch[1]);
+
+      const story = await mathemagics(request, env, ctx, path, method);
+      if (story) return story;
 
       const shared = await family.route(request, env, path, method);
       if (shared) return shared;

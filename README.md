@@ -28,6 +28,7 @@ Browser  ──▶  index.html         GitHub Pages
 | `games/spell-invaders.html`, `restaurant.html`, `pets.html` | Spell Invaders, Comet Café, Critter Club. |
 | `games/fact-runner.html`, `fact-chase.html` | Fact Runner adventure, and the older chase as Chase Mode. |
 | `games/quill-and-blade.html` | Quill and Blade, the typing adventure. Rules in `games/typing/core.js`, story in `games/typing/story/`, pictures in `games/typing/img/`. |
+| `games/mathemagics.html` | The Forbidden Art of Mathemagics, the AI-told math adventure. Admin only while it is tested. |
 | `shared/` | Goal timer and celebrations, the Bridge goal board, spelling round, math memory, artwork. |
 | `server/` | Goal rules, family rewards, newspaper, spelling levels, essay word fixing. Pure rules are in the `*-core.js` files. |
 | `data/missions.js` | The three jobs for every Spanish mission. |
@@ -128,6 +129,7 @@ Good news only. A parent can hide a brief.
 - `goal_days`, `family_goal_days`, `screen_tickets`, `family_rewards`, `family_cheers` — what was earned
 - `polls`, `poll_votes`, `news_items` — votes and the newspaper
 - `game_saves`, `spelling_personal`, `math_fact_stats` — each learner's game progress, own words and facts
+- `mathemage_worlds`, `mathemage_places`, `mathemage_log`, `mathemage_usage`, `mathemage_lore` — the Mathemagics story: each player's world, its places, every page, what it cost, and the hand-written story
 - `users` — one row per person who can sign in
 - `otp_codes` — pending login codes (hashed, expiring)
 - `sessions` — server-side session rows; the JWT only carries a session id, so
@@ -159,7 +161,8 @@ is idempotent, so re-running is safe. Copy the **pooled** connection string.
 Run the migrations **before** deploying a Worker that needs them — `/parents/*`
 and `/activity/beat` query tables that migration 004 creates, and `/math/settings`
 queries one that 006 creates. Migrations 012 and 013 come before the goals,
-games and newspaper Worker.
+games and newspaper Worker. Migration 015 comes before the Mathemagics Worker, and
+016 after it.
 
 ### 2. Worker
 
@@ -243,6 +246,7 @@ screen and waits for you to approve it.
 | PATCH | `/spanish/profile` | learner-owned preferences |
 | GET | `/spanish/reports/:studentId` | parent only, same family |
 | PATCH | `/spanish/settings/:studentId` | parent only, same family |
+| GET / POST | `/mathemagics`, `/mathemagics/start`, `/turn`, `/solve`, `/retry` | **admin only for now**. `turn` and `solve` answer in a stream of JSON lines |
 | POST | `/activity/beat` | `{tool, work?}` — time-on-task heartbeat; `work` is seconds of real work |
 | GET | `/goals` | everyone's goals, streaks, trail and vote |
 | POST | `/essays/assignments/:id/essay/submit` | draft in, revision notes out |
@@ -271,8 +275,9 @@ module online is an `UPDATE`, not a frontend change.
 | `spanish-tutor` | online — `spanish-coach.html` (after migration 003) |
 | `flight-deck` | online — `flight-deck.html`, parents only (after migration 004) |
 | `typing-trainer` | online — `games/quill-and-blade.html` (after migration 014) |
+| `mathemagics` | beta — `games/mathemagics.html`, admin only (after migrations 015 and 016) |
 
-`tools.audience` is `all` or `parents`. `/tools` drops the parent-only rows for
+`tools.audience` is `all`, `parents` or `admin`. `/tools` drops the parent-only rows for
 anyone who isn't one, so the Flight Deck never appears on a learner's grid —
 a module a kid can see but never open is just a locked door to rattle.
 
@@ -422,6 +427,31 @@ what the hero does.
   `games/typing/music/`. It has its own switch and volume.
 
 Progress is saved in `tool_progress` under `typing-trainer`.
+
+### The Forbidden Art of Mathemagics
+
+An adventure the player lives inside. They type anything; the story follows.
+
+- **The AI imagines, the code decides, the database remembers.** Claude Haiku 5.5
+  gives a verdict (just talk, a quick risk, a fight, a spell, a journey) and tells
+  the story. `server/mathemagics-core.js` settles energy, health, coins, locks,
+  what people feel and whether anything worked. `server/mathemagics.js` runs a turn.
+- **Math facts are reflexes.** Risks and fights are math facts, asked by
+  `shared/fact-brain.js`, so weak facts return more often. No AI, no waiting.
+- **Mathemagics is energy.** The code works out the joules from the real weights
+  in the room and checks the player's number (5% is clean, 20% wobbles). A heart
+  can move 50 J and live. Gems hold more.
+- **People** are a fixed core in words plus numbers for values, mood and feelings.
+  The AI proposes changes and the code caps them.
+- **Places make themselves.** The code rolls the ingredients, Haiku writes the
+  place, the code checks and saves it. The next two are made ahead.
+- **Money**: spending stops at `MONTHLY_CAP`. Every call is a row in `mathemage_usage`.
+- **This repository is public, so the story and its secrets are not in it.** They
+  are rows in `mathemage_lore` (`world`, `places`, `start`, `hidden`, `teachers`,
+  `later`). Never copy them here.
+- **Before opening it to learners**: add a separate safety check on what goes in
+  and out, a page where parents read the log, hide the "Behind the page" numbers
+  (`view` sends them), and let learners through in `route`.
 
 ### Spanish Coach
 
