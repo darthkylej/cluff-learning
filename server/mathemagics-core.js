@@ -179,11 +179,16 @@ export const weaponBonus = w => w.items.reduce((m, i) => Math.max(m, i.weapon ||
 const FEEL = ['trust', 'affection', 'respect', 'fear', 'debt'], MOOD = ['fear', 'anger', 'joy', 'sadness'], VALUES = ['greed', 'honesty', 'courage', 'kindness', 'ambition'];
 const nudge = (box, key, d, cap, lo, hi) => { const n = Number(d); if (Number.isFinite(n) && n) box[key] = clamp(Math.round((box[key] || 0) + clamp(n, -cap, cap)), lo, hi); };
 
+// Every painted stranger, and what the storyteller is told about them.
+export const LOOKS = { 'child-boy': 'a boy', 'child-girl': 'a girl', trickster: 'a grinning freckled boy of about fourteen', 'old-woman': 'a kind old woman', 'old-man': 'an old man', grandmother: 'a stern old woman', farmer: 'a farmer or working man', 'farmer-woman': 'a farm woman', blacksmith: 'a smith or strong man', fisherman: 'a fisherman or ferryman', 'baker-woman': 'a baker or innkeeper, woman', weaver: 'a weaver or craftswoman', shopkeeper: 'a shopkeeper or innkeeper, man', peddler: 'a peddler or traveling man', 'rich-woman': 'a rich merchant woman', king: 'the king', clerk: 'a clerk or official, man', lady: 'a noble lady', robber: 'a masked robber', brute: 'a big rough man', 'robber-woman': 'a hooded woman with a knife', 'mage-woman': 'an old woman mathemage', 'wounded-man': 'a wounded young man in a gray robe', bard: 'a wandering bard', guard: 'a soldier or guard', fairy: 'a bright fairy', 'dark-fairy': 'a dark fairy', gnome: 'a gnome or dwarf', ogre: 'an ogre', troll: 'a troll', giant: 'a giant' };
+const FRESH = { f: ['Wren', 'Bettany', 'Sorrel', 'Nessa', 'Ida', 'Linnet', 'Orla', 'Greta', 'Thea', 'Juniper', 'Mabel', 'Rosalind'], m: ['Corin', 'Bram', 'Alder', 'Jory', 'Wat', 'Osric', 'Fenn', 'Gareth', 'Ned', 'Rufus', 'Silas', 'Dunstan'] };
+export const firstName = n => line(n, 40).replace(/^(the|a|an|old|young|little|big|mother|father|brother|sister|master|mistress|captain|lady|lord|sir) /i, '').split(/[ ,]/)[0].toLowerCase();
+export const isWoman = p => { const t = ` ${line(p?.name, 40)} ${line(p?.core, 900)} `.toLowerCase(), n = re => (t.match(re) || []).length; const head = t.slice(0, 150).match(/\b(woman|girl|widow|lady|queen|grandmother|sister|aunt|mother|man|boy|son|father|king|brother|uncle)\b/)?.[1]; const she = n(/\b(she|her|hers)\b/g), he = n(/\b(he|his|him)\b/g); return she === he ? /woman|girl|widow|lady|queen|mother|sister|aunt/.test(head || '') : she > he; };
 export function newPerson(p, id) {
   const pick = (src, keys, lo, hi, d) => Object.fromEntries(keys.map(k => [k, int(src?.[k], lo, hi, d)]));
   const mood = pick(p.mood, MOOD, 0, 10, 2);
   return { id, name: line(p.name, 40), core: line(p.core, 900), values: pick(p.values, VALUES, 0, 10, 5), mood, rest: { ...mood }, feel: pick(p.feel, FEEL, -10, 10, 0),
-    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, state: 'ok', roam: list(p.roam) };
+    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, state: 'ok', roam: list(p.roam), ...(LOOKS[p.looks] ? { looks: p.looks } : {}) };
 }
 // Two lines saying nearly the same thing: the newer one replaces the older.
 const words = s => new Set(line(s, 200).toLowerCase().match(/[a-z]{4,}/g) || []);
@@ -326,7 +331,14 @@ export function rollPlace(from, w, toward, rand = Math.random) {
   return { land, trouble: pick(TROUBLE), want: pick(WANT), twist: pick(TWIST), link: known.length ? pick(known) : '', gem: w.made >= 1 && !w.gemGiven ? 100 : rand() < 0.12 ? pick([150, 250, 500]) : 0, next: [pick(NEAR[land] || near), pick(NEAR[land] || near)] };
 }
 
-export function checkPlace(raw, roll, id, back) {
+export function checkPlace(raw, roll, id, back, taken = []) {
+  // Two people with one name confuse everybody, the storyteller most of all. A newcomer gets a fresh one.
+  const known = new Set(taken.map(firstName)), text = ['name', 'look', 'trouble'];
+  for (const p of list(raw?.people).filter(p => p?.name && p?.core)) {
+    const was = firstName(p.name); if (!known.has(was)) { known.add(was); continue; }
+    const now = FRESH[isWoman(p) ? 'f' : 'm'].find(n => !known.has(n.toLowerCase())) || 'Someone new', swap = t => typeof t === 'string' ? t.replace(new RegExp(`\\b${was.replace(/[^\p{L}'-]/gu, '')}\\b`, 'giu'), now) : t; known.add(now.toLowerCase());
+    for (const k of text) raw[k] = swap(raw[k]); for (const q of list(raw.people)) { if (q?.core) q.core = swap(q.core); if (q === p) q.name = swap(q.name); } for (const t of list(raw.things)) if (t?.name) t.name = swap(t.name);
+  }
   const things = list(raw?.things).slice(0, 9).map(t => ({ name: line(t?.name, 50), mass: num(t?.mass, 0.001, 1e6, 1), height: num(t?.height, 0, 500, 0), speed: num(t?.speed, 0, 200, 0), fragile: int(t?.fragile, 0, 10, 3), ...(t?.weapon ? { weapon: int(t.weapon, 1, 3, 1) } : {}) })).filter(t => t.name);
   for (let i = 0; things.length < 5; i++) things.push({ name: STOCK.name[i], mass: STOCK.mass[i], height: 0, speed: 0, fragile: STOCK.fragile[i] });
   if (roll.gem) things.push({ name: line(raw?.gem, 50) || 'a dull blue gem', mass: 0.05, height: 0, speed: 0, fragile: 6, joules: roll.gem });

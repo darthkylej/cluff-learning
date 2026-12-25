@@ -4,6 +4,7 @@ import * as R from '../server/mathemagics-core.js';
 import * as M from '../server/mathemagics-map.js';
 import * as Q from '../server/mathemagics-sums.js';
 import * as G from '../server/mathemagics-guard.js';
+import { existsSync } from 'node:fs';
 import * as P from '../server/mathemagics-scene.js';
 
 const world = o => ({ health: 100, strain: 0, coins: 0, items: [], gems: [], book: [], party: [], facts: [], threads: [], laws: [], promises: [], away: [], been: [], tries: 0, missed: 0, goal: '', ...o });
@@ -214,8 +215,9 @@ test('a room is arranged once and stays that way', () => {
 });
 test('people keep their place, lie down when out, and speak when they speak', () => {
   const { w, p } = hall(), set = { people: { cook: 'cook' }, hall: { room: 'room-kitchen', hide: ['shy'] } }; p.people.push(R.newPerson({ name: 'the young guard', core: 'c' }, 'g'), R.newPerson({ name: 'Shy', core: 'c' }, 'shy'));
-  const a = P.arrange(p, w, set).people; assert.deepEqual(a.map(q => q.id), ['hero', 'cook', 'g']); assert.equal(new Set(a.map(q => q.x)).size, 3); assert.match(a[0].pic, /^girl-/); p.people.shift(); p.people[0].state = 'out'; const b = P.arrange(p, w, set).people; assert.equal(b[1].x, a[2].x); assert.equal(b[1].down, true);
-  assert.equal(P.poseOf('"Well," Mab says. "Go on."', 'Mab', 0), 'talk'); assert.equal(P.poseOf('Mab stirs the pot. The fire pops. "Quiet," says Hobb.', 'Mab', 0), 'stand'); assert.equal(P.poseOf('', 'Mab', 3), 'startled');
+  const a = P.arrange(p, w, set).people; assert.deepEqual(a.map(q => q.id), ['hero', 'cook', 'g']); assert.equal(new Set(a.map(q => q.x)).size, 3); assert.match(a[0].pic, /^girl-/); p.people.shift(); p.people[0].state = 'out'; const b = P.arrange(p, w, set).people; assert.equal(b[1].x, a[2].x); assert.equal(b[1].down, true); p.people.push({ ...R.newPerson({ name: 'the cook', core: 'c' }, 'cook'), state: 'out' }); const c = P.arrange(p, w, set).people.find(q => q.id === 'cook'); assert.equal(c.lying, true); assert.equal(c.pic, 'cook-down'); assert(!c.down);
+  assert.equal(P.poseOf('"Well," Mab says. "Go on."', 'Mab', {}, {}), 'talk'); assert.equal(P.poseOf('Mab stirs the pot. The fire pops. "Quiet," says Hobb.', 'Mab', {}, {}), 'stand'); assert.equal(P.poseOf('', 'Mab', { fear: 1 }, { fear: 4 }), 'startled');
+  assert.equal(P.poseOf('', 'Mab', { joy: 1, anger: 2 }, { joy: 4, anger: 4 }), 'happy'); assert.equal(P.poseOf('Mab snores against the wall.', 'Mab', {}, {}), 'asleep'); assert.equal(P.picFor('captain', 'fight'), 'captain-sword'); assert.equal(P.picFor('thief', 'cast'), 'thief-talk'); assert.equal(P.picFor('farmer', 'angry'), 'farmer');
 });
 test('an invented place looks like itself every time', () => {
   const mk = (id, art) => P.arrange({ id, name: 'X', art, things: [{ id: 'q', name: 'a glimmer of doubt' }], people: [], exits: [{ id: 'z', name: 'an oak door', blocked: '' }] }, { hero: {}, party: [], sky: 'night' });
@@ -231,4 +233,15 @@ test('a door leads where its name says, and a room furnishes itself once', () =>
     const a = P.arrange(place, w), n = a.pieces.length, b = P.arrange(JSON.parse(JSON.stringify(place)), w); assert.equal(a.room, 'room-' + art); assert(n >= 5, art + n); assert.deepEqual(a.pieces, b.pieces); assert.equal(a.pieces.filter(p => /^way-/.test(p.id)).length, 2);
     for (const p of a.pieces) assert(Number.isFinite(p.x) && Number.isFinite(p.y) && p.x > 60 && p.x < 1860, art + p.pic);
   }
+});
+
+test('every picture the game can ask for is there', () => { const missing = P.everyPiece().filter(p => !existsSync(new URL(`../games/mathemagics/${p}.webp`, import.meta.url))); assert.deepEqual(missing, []); });
+
+test('strangers look like who they are, and never share a name', () => {
+  const look = (name, core, looks) => P.lookOf(R.newPerson({ name, core, looks }, name));
+  for (const [n, c, l] of [['Hobb Ferrin', 'The village smith, big-handed and sour. He talks in clipped phrases.', 'blacksmith'], ['Pell', 'A ferry-girl of about sixteen. She speaks in short sentences.', 'child-girl'], ['Pip', 'A thin, quick boy of about twelve who fishes from the bank.', 'child-boy'], ['Tobin the ferryman', 'A quiet, big-handed man. He wants his son to eat.', 'fisherman'], ['Mara Hollis', 'A sharp-tongued egg seller, widow. She wants the crossing to be fair.', 'baker-woman'], ['the river troll', 'Lonely. He counts the boats.', 'troll'], ['King Aldric', 'He is afraid.', 'king'], ['Brannoch the woodcutter', 'Blunt and loud. His deepest want is to keep the mill running.', 'farmer']]) assert.equal(look(n, c), l, n);
+  assert.equal(look('Wren', 'She sings.', 'bard'), 'bard'); assert.equal(P.foePic('the brown bear'), 'bear'); assert.equal(P.foePic('a masked robber'), 'robber'); assert.equal(P.foePic('the shadow'), null);
+  const a = P.lookOf(R.newPerson({ name: 'Ann', core: 'She waits.' }, 'a'), new Set()), b = P.lookOf(R.newPerson({ name: 'Ann', core: 'She waits.' }, 'a'), new Set([a])); assert.notEqual(a, b);
+  const raw = { name: 'Mill', look: 'x', trouble: 'Pell hides the key from Hobb.', people: [{ name: 'Pell', core: 'A clerk. Pell counts. He is afraid.' }, { name: 'Ida Moss', core: 'She waits for Pell.' }], things: [], exits: [] };
+  const p = R.checkPlace(raw, R.rollPlace('wood', { facts: [], threads: [] }), 'q', null, ['Pell', 'Hobb Tarrant']); assert.notEqual(p.people[0].name, 'Pell'); assert(!/Pell/.test(JSON.stringify([p.people, p.trouble]))); assert(p.trouble.includes('Hobb')); assert.equal(p.people[1].name, 'Ida Moss');
 });

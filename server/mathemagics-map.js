@@ -120,6 +120,7 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     // Something that opens a way is one of a kind: it cannot turn up a second time.
     oneOfAKind(name) { const keys = new Set(W.map(p => p.key_id).filter(Boolean)); return !!find([...all.values()].filter(r => keys.has(r.id)), name); },
     // People known to be elsewhere.
+    names: () => [...all.values()].filter(r => r.kind === 'person').map(r => r.name),
     elsewhere() {
       const here = new Set([...(owner?.party || []), ...(scenes.get(owner?.place)?.people || [])].map(p => p.id)), moved = new Map([...scenes].flatMap(([id, s]) => s.people.map(p => [p.id, id])));
       return [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead' && !here.has(r.id)).map(r => ({ id: r.id, name: r.name, state: r.condition || 'ok', at: moved.get(r.id) || r.place_id }))
