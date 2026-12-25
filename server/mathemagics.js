@@ -363,7 +363,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     ctx.waitUntil((async () => {
       let after = null;
       try { after = await work(send); }
-      catch (e) { if (e instanceof Stopped) { const v = e.verdict; await free(env, uid).catch(() => {}); send({ t: 'stop', side: v.side, category: v.category, m: v.side === 'written' ? G.TOLD.written : G.TOLD[v.category] || G.TOLD.unfit }); await flag(env, uid, v, v.text || '').catch(x => console.error('Flag lost', String(x))); }
+      catch (e) { if (e instanceof Stopped) { const v = e.verdict; await free(env, uid).catch(() => {}); send({ t: 'stop', side: v.side, category: v.category, m: v.side === 'written' && !G.URGENT.has(v.category) ? G.TOLD.written : G.TOLD[v.category] || G.TOLD.unfit }); await flag(env, uid, v, v.text || '').catch(x => console.error('Flag lost', String(x))); }
         else { console.error('Mathemagics turn failed', e); await free(env, uid).catch(() => {}); send({ t: 'err', m: /credit balance|overloaded|529|429/i.test(String(e)) ? 'The storyteller is resting. Try again in a minute.' : 'The page smudged and nothing was saved. Try that again.', detail: String(e.message || e).slice(0, 200) }); } }
       await Promise.allSettled([...bills]);
       open = false; await wr.close().catch(() => {});
