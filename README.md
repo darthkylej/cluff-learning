@@ -445,6 +445,14 @@ An adventure the player lives inside. They type anything; the story follows.
   The AI proposes changes and the code caps them.
 - **Places make themselves.** The code rolls the ingredients, Haiku writes the
   place, the code checks and saves it. The next two are made ahead.
+- **Two calls, one page.** The first call may write only two sentences before a
+  challenge (`LEAD_SENTENCES`; the code hangs up after that). The second is given
+  those sentences and the player's own words, and carries on from there.
+- **The world keeps up with itself.** Things carry a `now`, facts and questions are
+  numbered so they can be dropped, people can be `out` or `dead`, and `clock` counts
+  down to an announced danger.
+- **PG.** People can be knocked out or killed. No gore, and the storyteller never
+  refuses or lectures; the world answers instead.
 - **Money**: spending stops at `MONTHLY_CAP`. Every call is a row in `mathemage_usage`.
 - **This repository is public, so the story and its secrets are not in it.** They
   are rows in `mathemage_lore` (`world`, `places`, `start`, `hidden`, `teachers`,

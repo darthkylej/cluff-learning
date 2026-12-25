@@ -147,8 +147,20 @@ export function newPerson(p, id) {
   const pick = (src, keys, lo, hi, d) => Object.fromEntries(keys.map(k => [k, int(src?.[k], lo, hi, d)]));
   const mood = pick(p.mood, MOOD, 0, 10, 2);
   return { id, name: line(p.name, 40), core: line(p.core, 900), values: pick(p.values, VALUES, 0, 10, 5), mood, rest: { ...mood }, feel: pick(p.feel, FEEL, -10, 10, 0),
-    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, roam: list(p.roam) };
+    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, state: 'ok', roam: list(p.roam) };
 }
+// Two lines saying nearly the same thing: the newer one replaces the older.
+const words = s => new Set(line(s, 200).toLowerCase().match(/[a-z]{4,}/g) || []);
+export function alike(a, b) { const x = words(a), y = words(b); if (!x.size || !y.size) return false; let n = 0; for (const w of x) if (y.has(w)) n++; return n / Math.min(x.size, y.size) >= 0.6; }
+const addLine = (arr, text, cap) => arr.filter(o => !alike(o, text)).concat(text).slice(-cap);
+const numbered = (v, letter) => new Set(list(v).map(x => parseInt(String(x).replace(new RegExp(`^${letter}`, 'i'), ''), 10) - 1));
+
+const OUT_PAGES = 6;                  // how long someone stays knocked out
+export function passTime(w, people) {  // once for every hero turn
+  for (const p of people) if (p.state === 'out' && --p.wakes <= 0) p.state = 'ok';
+  if (w.clock) w.clock.left--;
+}
+export const awake = p => (p.state || 'ok') === 'ok';
 export function fadeMoods(people) { for (const p of people) for (const k of MOOD) p.mood[k] += Math.sign((p.rest?.[k] ?? 2) - p.mood[k]); }
 
 /* w: the world. place: where the hero is. here: the people present.
@@ -157,12 +169,17 @@ export function applyChanges(w, place, here, raw, outcome) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id || same(p.name, id));
   for (const ch of list(c.people).slice(0, 6)) {
-    const p = who(ch?.id); if (!p) continue;
+    const p = who(ch?.id); if (!p || p.state === 'dead') continue;
+    // Someone falls only after a fight, a risk or a spell, or when already helpless.
+    if ((ch.state === 'dead' || ch.state === 'out') && (outcome === 'won' || p.state === 'out')) {
+      if (ch.state === 'dead') { p.state = 'dead'; p.with = false; news.push(`${p.name} is dead.`); continue; }
+      if (p.state !== 'out') { p.state = 'out'; p.wakes = OUT_PAGES; news.push(`${p.name} is out cold.`); }
+    } else if (ch.state === 'ok') p.state = 'ok';
     for (const k of FEEL) nudge(p.feel, k, ch.feel?.[k], k === 'debt' ? 6 : 4, -10, 10);
     for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
     for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
-    const m = line(ch.remember, 140); if (m && !p.mem.includes(m)) p.mem = p.mem.concat(m).slice(-8);
-    if (ch.joins === true && !p.with && (p.feel.trust >= 3 || p.feel.debt >= 4)) { p.with = true; news.push(`${p.name} is with you now.`); }
+    const m = line(ch.remember, 140); if (m) p.mem = addLine(p.mem, m, 8);
+    if (ch.joins === true && !p.with && awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 4)) { p.with = true; news.push(`${p.name} is with you now.`); }
     if (p.with && (ch.leaves === true || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
   }
   for (const t of list(c.take).slice(0, 4)) {
@@ -179,11 +196,26 @@ export function applyChanges(w, place, here, raw, outcome) {
   const hurt = int(c.hurt, 0, 10, 0); if (hurt) w.health = Math.max(5, w.health - hurt);
   for (const id of list(c.open).slice(0, 3)) {
     const x = place.exits.find(e => e.id === id || same(e.name, id)); if (!x?.blocked) continue;
-    const helper = here.some(p => p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7);
+    const helper = here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7));
     if (outcome === 'won' || helper) { x.blocked = ''; news.push(`The way is open: ${x.name}.`); }
   }
-  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t && !w.facts.includes(t)) w.facts = w.facts.concat(t).slice(-30); }
-  const th = line(c.thread, 160); if (th && !w.threads.includes(th)) w.threads = w.threads.concat(th).slice(-10);
+  // Things remember what happened to them. One new thing a page may come to light.
+  let fresh = 0;
+  for (const t of list(c.things).slice(0, 5)) {
+    const name = line(t?.name, 50), now = line(t?.now, 120); if (!name || !now) continue;
+    const at = place.things.find(x => same(x.name, name));
+    if (at) at.now = now;
+    else if (!fresh++ && place.things.length < 14) place.things.push({ name, mass: num(t.mass, 0.001, 40, 0.5), height: 0, speed: 0, fragile: 3, now });
+  }
+  for (const n of list(c.gone).slice(0, 3)) { const i = place.things.findIndex(x => same(x.name, n) && !x.joules); if (i >= 0) place.things.splice(i, 1); }
+  // Numbers refer to the lists as they were shown, so drop first, then add.
+  const untrue = numbered(c.untrue, 'F'), closed = numbered(c.closed, 'Q');
+  w.facts = w.facts.filter((_, i) => !untrue.has(i)); w.threads = w.threads.filter((_, i) => !closed.has(i));
+  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t) w.facts = addLine(w.facts, t, 24); }
+  const th = line(c.thread, 160); if (th) w.threads = addLine(w.threads, th, 5);
+  // A danger on its way. It has now been told if its time was up.
+  if (w.clock && (w.clock.left <= 0 || c.averted === true)) w.clock = null;
+  else if (!w.clock && c.coming?.what) w.clock = { what: line(c.coming.what, 120), left: int(c.coming.in, 2, 6, 3) };
   w.ideas = list(c.ideas).map(i => line(i, 70)).filter(Boolean).slice(0, 3);
   return news;
 }
@@ -238,11 +270,29 @@ export function balanced(text) {
 }
 const parse = (text) => { const b = balanced(text); if (!b) return null; try { return JSON.parse(text.slice(b.from, b.to)); } catch { return null; } };
 
+export const LEAD = new Set(['reflex', 'fight', 'spell', 'go']);
+const LEAD_SENTENCES = 2;
+// Lines the storyteller must not write: the hero's own lines, and dividers.
+const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
+function tidyStory(text, all) {
+  const ls = text.split('\n'); let last = all ? null : ls.pop();
+  if (last !== null && /^\s*([>\-*_HP].{0,6})?$/.test(last)) last = null;      // could still turn out to be one
+  else if (last !== null && STRAY.test(last)) last = null;
+  const kept = ls.filter(l => !STRAY.test(l)); return kept.join('\n') + (last === null ? '' : (ls.length ? '\n' : '') + last);
+}
+// The first sentences only, so the result cannot be given away before it is decided.
+function opening(text, all) {
+  let n = 0; for (const m of text.matchAll(/[.!?…]+["”’']?(?=\s|$)/g)) { if (!all && m.index + m[0].length === text.length) break; if (++n === LEAD_SENTENCES) return { text: text.slice(0, m.index + m[0].length), full: true }; }
+  return { text, full: false };
+}
+
 export function reader(wantVerdict = true) {
+  let full = false;
   let buf = '', sent = 0, start = wantVerdict ? -1 : 0, verdict = null;
   const clean = s => s.replace(/^[\s`]*(?:json)?[\s`]*/, '');
   const self = {
     get verdict() { return verdict; },
+    get enough() { return full; },     // nothing more is wanted from the AI
     feed(chunk) {                      // returns the new story text, if any
       buf += chunk;
       if (start < 0) {
@@ -256,12 +306,15 @@ export function reader(wantVerdict = true) {
       let story = buf.slice(start); const cut = story.search(/\n\s*===|^\s*===/); const done = cut >= 0;
       if (done) story = story.slice(0, cut);
       else if (!all) { const nl = story.lastIndexOf('\n'); if (nl >= 0 && /^[\s=]*$/.test(story.slice(nl))) story = story.slice(0, nl); }
-      story = clean(story); const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
+      story = tidyStory(clean(story), all || done).replace(/^\s+/, '');
+      if (LEAD.has(verdict?.kind)) { const o = opening(story, all || done); story = o.text; full = o.full; }
+      const out = story.slice(sent); sent = Math.max(sent, story.length); return out;
     },
     finish() {
       if (start < 0) start = buf.includes('{') ? buf.length : 0;      // half a verdict is not a story
       const rest = self.take(true), whole = buf.slice(start), cut = whole.search(/===/);
-      const story = clean(cut >= 0 ? whole.slice(0, cut) : whole).trim();
+      let story = tidyStory(clean(cut >= 0 ? whole.slice(0, cut) : whole), true).trim();
+      if (LEAD.has(verdict?.kind)) story = opening(story, true).text;
       return { rest, verdict: verdict || { kind: 'free' }, story, changes: cut >= 0 ? parse(whole.slice(cut)) || {} : {} };
     },
   };
