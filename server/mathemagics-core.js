@@ -289,6 +289,7 @@ export function handsOn(text, place, been = []) {
   return null;
 }
 export function openWay(w, x) { x.blocked = ''; w.tries = 0; w.facts = w.facts.filter(f => !(f.toLowerCase().includes(bare(x.name)) && /\b(lock|block|shut|barred|closed)/i.test(f))); return `The way is open: ${x.name}.`; }
+const MOTION = /\b(?:grinding|swinging|rolling|falling|toppling|rattling|creaking|closing|opening|sliding|spinning|tumbling|rising|dropping|swaying|slamming|splintering|cracking|moving|lifting)\b/i;
 export function applyChanges(w, place, here, raw, outcome, teacher = false, oneOfAKind = () => false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id) || find(here, id);
@@ -354,6 +355,11 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   for (const id of list(c.told).slice(0, 3)) { const x = place.exits.find(e => e.id === id); if (x) x.told = true; }
   for (const id of list(c.found).slice(0, 1)) { const x = list(place.hidden).find(e => e.id === id) || find(list(place.hidden), id); if (x) { x.known = true; news.push(`You have found a way: ${x.name}.`); } }
   // Things remember what happened to them. One new thing a page may come to light.
+  // Motion does not last. What was swinging or grinding a page ago has stopped unless this page says it goes on.
+  const said = new Set();
+  for (const t of list(c.things).slice(0, 5)) { const n = line(t?.name, 50), at = n && line(t?.now, 120) && (find(place.things, n) || find(place.exits, n)); if (at) said.add(at); }
+  for (const x of list(place.things).concat(list(place.exits))) if (!said.has(x) && MOTION.test(x.now || '')) { delete x.now; if (x.speed) x.speed = 0; }
+  const doing = line(c.doing, 300); if (doing) place.trouble = doing;
   let fresh = 0;
   for (const t of list(c.things).slice(0, 5)) {
     const name = line(t?.name, 50), now = line(t?.now, 120); if (!name || !now) continue;

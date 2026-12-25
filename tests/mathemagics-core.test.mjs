@@ -360,3 +360,11 @@ test('giving orders is not a spell', () => {
   assert.ok(R.asksMagic('quietly use a sine wave to put out the lantern', 'cool', 'the lantern'));
   assert.equal(R.asksMagic('tell Tomas to load the sacks', 'lift', 'the sacks of grain'), false);
 });
+
+test('old motion stops and the account of a place is renewed', () => {
+  const p = { things: [{ name: 'the gate bolt', now: 'grinding back', speed: 0.2 }, { name: 'a brazier', now: 'lit' }], exits: [], people: [], trouble: 'old' };
+  R.applyChanges(world(), p, [], { doing: 'The sergeant doubts the voice.' }, null);
+  assert.equal(p.things[0].now, undefined); assert.equal(p.things[0].speed, 0); assert.equal(p.things[1].now, 'lit'); assert.equal(p.trouble, 'The sergeant doubts the voice.');
+  p.things[0].now = 'swinging'; R.applyChanges(world(), p, [], { things: [{ name: 'the gate bolt', now: 'still swinging' }] }, null);
+  assert.equal(p.things[0].now, 'still swinging');
+});
