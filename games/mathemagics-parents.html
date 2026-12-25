@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Their stories</title>
+<style>
+:root{--ink:#2b1d12;--paper:#efe0c0;--faded:#75614a;--night:#0b1020;--gold:#e8b04a;--red:#8a2418;--serif:Georgia,'Iowan Old Style','Times New Roman',serif}
+*{box-sizing:border-box}body{margin:0;background:var(--night);color:#e9ecf6;font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:16px 16px 60px}a.back{color:#cfd6ea;text-decoration:none;display:inline-block;padding:10px 0}
+h1{font:700 1.7rem/1.2 var(--serif);margin:6px 0 4px}.lead{color:#b6bfd6;margin:0 0 18px}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.who button{font:600 1rem system-ui;color:#e9ecf6;background:#18203a;border:1px solid #33406a;border-radius:10px;padding:10px 16px;min-height:46px;cursor:pointer;text-align:left}.who button[aria-pressed=true]{background:var(--gold);color:#231500;border-color:var(--gold)}.who small{display:block;font-weight:400;opacity:.85}
+.card{background:var(--paper);color:var(--ink);border-radius:12px;padding:18px 22px;margin:0 0 18px}h2{font:700 1.25rem var(--serif);margin:0 0 8px}
+.flag{border-top:1px solid #cdb684;padding:12px 0}.flag:first-of-type{border-top:0}.flag b{color:var(--red)}.flag.old b{color:var(--faded)}.flag blockquote{margin:6px 0 0;padding-left:12px;border-left:3px solid #c9b07d;white-space:pre-wrap;overflow-wrap:anywhere}.meta{color:var(--faded);font-size:.9rem}
+.story{font:1.06rem/1.6 var(--serif)}.story p{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere}.me{color:#8a2f14;font-style:italic}.void{opacity:.55}.void::before{content:"Undone: ";font-style:italic}.day{font:600 .9rem system-ui;color:var(--faded);border-bottom:1px solid #cdb684;margin:22px 0 12px;padding-bottom:4px}
+button.b{font:600 1rem system-ui;background:#6d2715;color:#fff3dd;border:0;border-radius:9px;padding:11px 18px;min-height:44px;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #6fc7ff;outline-offset:2px}
+</style></head><body><div class="wrap"><a class="back" href="mathemagics.html">← Back to the game</a><h1>Their stories</h1><p class="lead">Every page of The Forbidden Art of Mathemagics, and anything the safety check stopped.</p><div class="who" id="who"></div><div id="out" aria-live="polite"></div></div>
+<script>
+const API=window.MATHEMAGICS_API||'https://cluff-learning-api.kylecluff.workers.dev', $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function call(m,p,b){ try{ const r=await fetch(API+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('cls_jwt')},body:b?JSON.stringify(b):undefined}); return await r.json(); }catch{ return {error:'No connection. Check the internet and try again.'}; } }
+const WHAT={sexual:'Something sexual',distress:'May be in real trouble',self_harm:'Self-harm',cruelty:'Cruelty',personal:'Real personal information',hate:'Hateful words',danger:'Real dangers',trick:'Tried to change the storyteller’s rules',unfit:'Not fit for the book'};
+const when=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}), day=t=>new Date(t).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+let user=null, R=[];
+const oops=m=>`<div class="card"><p>${esc(m)}</p></div>`;
+function chips(){ $('who').innerHTML=R.map(r=>`<button type="button" data-u="${r.id}" aria-pressed="${r.id===user}">${esc(r.name)}<small>${r.pages} ${r.pages===1?'page':'pages'}${r.unseen?`, ${r.unseen} stopped`:''}</small></button>`).join(''); }
+const story=ps=>{ let d=''; return ps.map(p=>{ const k=day(p.at), h=k===d?'':`<div class="day">${k}</div>`; d=k; return h+`<p class="${p.who==='hero'?'me':''} ${p.void?'void':''}">${esc(p.text)}</p>`; }).join(''); };
+async function read(u){ user=u; chips(); $('out').innerHTML='<p>Opening the book.</p>'; const d=await call('GET','/mathemagics/read?user='+u); if(d.error) return $('out').innerHTML=oops(d.error); if(user!==u) return;
+  $('out').innerHTML=`<div class="card"><h2>What was stopped</h2>${d.flags.map(f=>`<div class="flag ${f.seen?'old':''}"><b>${esc(WHAT[f.category]||f.category)}</b> <span class="meta">${f.side==='written'?'Written by the storyteller, never kept':'Typed'}, ${when(f.at)}</span><blockquote>${esc(f.text)}</blockquote></div>`).join('')||'<p>Nothing.</p>'}${d.flags.some(f=>!f.seen)?'<p><button class="b" id="seen" type="button">I have read these</button></p>':''}</div><div class="card story"><h2>The story</h2>${d.more?'<p><button class="b" id="more" type="button">Earlier pages</button></p>':''}<div id="pages">${story(d.pages)||'<p>No pages yet.</p>'}</div></div>`;
+  let first=d.pages[0]?.id; if($('seen')) $('seen').onclick=async()=>{ $('seen').disabled=true; await call('POST','/mathemagics/seen',{user:u,upto:d.flags[0].id}); await people(); read(u); };
+  if($('more')) $('more').onclick=async()=>{ const m=await call('GET',`/mathemagics/read?user=${u}&before=${first}`); if(m.error) return; first=m.pages[0]?.id; $('pages').insertAdjacentHTML('afterbegin',story(m.pages)); if(!m.more) $('more').remove(); }; }
+async function people(){ const r=await call('GET','/mathemagics/readers'); if(r.error){ $('out').innerHTML=oops(r.error); return false; } R=r.readers; chips(); return true; }
+$('who').onclick=e=>{ const b=e.target.closest('button'); if(b) read(b.dataset.u); };
+(async()=>{ if(!localStorage.getItem('cls_jwt')) return $('out').innerHTML=oops('Sign in on the Bridge first.'); if(!await people()) return; if(!R.length) return $('out').innerHTML=oops('Nobody has begun a book yet.'); read((R.find(r=>r.unseen)||R[0]).id); })();
+</script></body></html>

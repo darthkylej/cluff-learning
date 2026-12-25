@@ -483,9 +483,20 @@ An adventure the player lives inside. They type anything; the story follows.
 - **This repository is public, so the story and its secrets are not in it.** They
   are rows in `mathemage_lore` (`world`, `places`, `start`, `hidden`, `teachers`,
   `later`, `goals`). Never copy them here.
-- **Before opening it to learners**: add a separate safety check on what goes in
-  and out, a page where parents read the log, hide the "Behind the page" numbers
-  (`view` sends them), and let learners through in `route`.
+- **The safety check** (`server/mathemagics-guard.js`, migration 018) is a second AI
+  call that does not know the game. It reads what was typed while the storyteller
+  begins, and each paragraph written before it is shown (`gate`), along with ideas,
+  names and new places. If it cannot answer, nothing goes through. What it stops is a
+  row in `mathemage_flags`; admins are mailed, at most hourly, or within ten minutes for
+  signs of real distress. The word list is the `guard` row of `mathemage_lore`.
+- **Parents** read every page and everything stopped at
+  `games/mathemagics-parents.html`. Beginning a new book closes the old pages but keeps them.
+- **Tests against the real AI**: put cases in `mathemage_trials`, make a user
+  `safety-trial@cluff.invalid`, and add `[triggers] crons = ["* * * * *"]` to
+  `wrangler.toml` until they are done. The cases do not belong in this repository.
+- **To open it to learners**: let them through in `route` (character numbers already go
+  only to admins in `view`), let parents of the same family use the three parent routes,
+  which are admin only now, and change `tools.audience`.
 
 ### Spanish Coach
 
