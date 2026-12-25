@@ -293,5 +293,30 @@ test('hands can lift what hands can lift', () => {
 test('the map grows when the story makes a way', () => {
   const rows = M.rowsFrom([{ id: 'den', name: 'The Den', visited: true, look: '', things: [], people: [], exits: [{ id: 'river', name: 'the light', blocked: 'A grille' }] }, { id: 'river', name: 'The River', look: '', things: [], people: [], exits: [] }]), m = M.makeMap(rows); m.own({ place: 'den', party: [] });
   const again = m.addWay('den', { name: 'the hole Mab dug', to: 'river' }); assert.equal(again.id, 'river'); assert.equal(again.blocked, ''); assert.equal(again.name, 'the hole Mab dug'); assert.equal(m.scene('den').exits.length, 1); assert.equal(m.scene('river').exits[0].blocked, '');
-  const fresh = m.addWay('den', { name: 'a crack behind the shelf', land: 'cave', inside: true }); assert.equal(fresh.id, 'in-den-w1'); assert.equal(m.scene('den').exits.length, 2); assert.equal(m.changes().paths.length, 2); m.addWay('den', { name: 'b' }); m.addWay('den', { name: 'c' }); assert.equal(m.addWay('den', { name: 'd' }), null);
+  const fresh = m.addWay('den', { name: 'a crack behind the shelf', land: 'cave', inside: true }); assert.equal(fresh.id, 'in-den-w1'); assert.equal(m.scene('den').exits.length, 2); assert.equal(m.changes().paths.length, 2); for (let i = 2; i <= 8; i++) assert(m.addWay('den', { name: `way ${i}` })); assert.equal(m.addWay('den', { name: 'one too many' }), null);
 });
+
+/* ── The map follows the story, 2026-12-25 ──────────────────── */
+test('a place keeps the name the story gave it until it is drawn', () => {
+  const m = M.makeMap(M.rowsFrom([{ id: 'out-bank', name: 'The Bank', visited: true, look: '', things: [], people: [], exits: [] }])); m.own({ place: 'out-bank', party: [] });
+  const x = m.addWay('out-bank', { name: 'the road up to the fort', land: 'fort', as: 'The Fort Gate' }); assert.equal(x.as, 'The Fort Gate'); x.spot = { x: 4 }; assert.equal(x.as, 'The Fort Gate'); assert.equal(m.called('the bank').id, 'out-bank'); assert.equal(m.called('the fort'), undefined);
+  assert.equal(R.landOf('The Fort Gate'), 'fort'); assert.equal(R.landOf('the road up to the fort'), null);
+});
+test('someone the page shows by name is noticed, and nobody else is', () => {
+  const page = 'Anselm swings down from his horse. "Fine," he says. Nobody speaks. Smoke lifts from the camp. The Captain looks at Anselm and Berrit nods.';
+  assert.deepEqual(R.strangers(page, 'You see Berrit there.', ['Berrit Vole']).map(p => p.name), []);
+  assert.deepEqual(R.strangers(page + ' Anselm shrugs.', '', ['Berrit Vole']).map(p => p.name), ['Anselm']);
+  assert.deepEqual(R.strangers('Gate looks shut. "Osric nods," she says.', '', []), []);
+});
+test('names are cut between words, not in the middle of a phrase', () => {
+  assert.equal(R.clip('A muddy path climbs toward a small village, with smoke from the chimneys', 60), 'A muddy path climbs toward a small village, with smoke'); assert.equal(R.clip('the gate', 60), 'the gate');
+});
+test('people can be told to stay, learn a name, and things can be found', () => {
+  const who = (id, name) => ({ ...R.newPerson({ name, core: 'x' }, id), with: true }), w = world(), p = { ...place(), people: [who('a', 'Osric'), who('b', 'the young rider')] };
+  const news = R.applyChanges(w, p, p.people, { stay: ['a'], people: [{ id: 'b', name: 'Lute' }], move: [{ name: 'a sealed letter', to: 'hero', from: 'found', mass: 0.02 }, { name: 'a red gem', to: 'hero', from: 'found', held: 'full' }, { name: 'a crown', to: 'hero' }] });
+  assert.deepEqual(p.people.map(q => [q.name, q.with]), [['Osric', false], ['Lute', true]]); assert.deepEqual(w.items.map(i => i.name), ['a sealed letter']); assert.equal(w.gems.length, 1); assert.equal(w.gems[0].held, w.gems[0].cap); assert(news.some(n => /stays behind/.test(n)));
+});
+test('setting out is told from talking', () => {
+  for (const t of ['Lead the riders along the road towards the fort', 'walk around the oak', 'We ride at once']) assert(R.setsOut(t), t); for (const t of ['Ask her name', 'Inspect the gems']) assert(!R.setsOut(t), t);
+});
+test('a fort, a field and a camp can be drawn', () => { for (const art of ['fort', 'field', 'camp']) { const s = P.arrange({ id: `out-${art}`, name: art, art, look: '', things: [], people: [], exits: [] }, world({ sky: 'night', hero: { who: 'boy' } })); assert(s.ground); } });

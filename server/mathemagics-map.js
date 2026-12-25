@@ -8,7 +8,7 @@
    This file turns rows into the scene the hero stands in, and the
    scene back into rows. Pure functions, no database and no AI.
 ============================================================ */
-import { find, slug, line, newPerson } from './mathemagics-core.js';
+import { find, slug, line, exactly, newPerson } from './mathemagics-core.js';
 
 export const HERO = 'hero', AWAY = 'away';
 const POCKET = 15;
@@ -43,6 +43,7 @@ export function wayFrom(p, from, nameOf) {
   prop('known', () => p.known !== false, t => { p.known = t; });
   prop('told', () => !!p.told, t => { p.told = t; });
   prop('land', () => p.land || undefined);
+  prop('as', () => p.look?.as);              // the name the story gave a place nobody has drawn yet
   prop('spot', () => p.look?.[me], t => { p.look = { ...p.look, [me]: t }; });
   return v;
 }
@@ -87,11 +88,11 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     // Rows fetched later, when someone is brought from elsewhere or the hero moves on.
     add(more) { for (const t of more.things || []) if (!was.has(t.id)) all.set(t.id, t); for (const p of more.places || []) if (!P.has(p.id)) { P.set(p.id, { ...p }); wasPlace.set(p.id, JSON.stringify(p)); } for (const p of more.paths || []) if (!W.some(x => x.id === p.id)) { const q = { ...p }; W.push(q); wasPath.set(p.id, JSON.stringify(q)); } },
     // A way the story has truly made or found: dug, broken through, climbed to. One record, like any other.
-    addWay(from, { name, to = '', land = null, blocked = '', inside = false }) {
+    addWay(from, { name, to = '', land = null, blocked = '', inside = false, as = '' }) {
       const known = to && to !== from && (P.has(to) || W.some(x => x.id === pathId(from, to))) ? to : '', old = known && W.find(x => x.id === pathId(from, known));
       if (old) { const me = old.a === from ? 'a' : 'b'; if (old.state !== 'open') { old[`name_${me}`] = name; old.state = blocked ? 'blocked' : 'open'; old.obstacle = blocked; old.key_id = null; } old.known = true; return wayFrom(old, from, nameOf); }
-      const mine = W.filter(x => new RegExp(`-w\\d+$`).test(x.a === from ? x.b : x.b === from ? x.a : '')).length; if (!known && mine >= 3) return null;
-      const id = known || `${inside ? 'in' : 'out'}-${from.replace(/^(out|in)-/, '')}-w${mine + 1}`, [a, b] = [from, id].sort(), w = { id: pathId(from, id), a, b, name_a: '', name_b: '', state: blocked ? 'blocked' : 'open', obstacle: blocked, key_id: null, condition: '', known: true, told: false, land, look: {} };
+      const mine = W.filter(x => new RegExp(`-w\\d+$`).test(x.a === from ? x.b : x.b === from ? x.a : '')).length; if (!known && mine >= 8) return null;
+      const id = known || `${inside ? 'in' : 'out'}-${from.replace(/^(out|in)-/, '')}-w${mine + 1}`, [a, b] = [from, id].sort(), w = { id: pathId(from, id), a, b, name_a: '', name_b: '', state: blocked ? 'blocked' : 'open', obstacle: blocked, key_id: null, condition: '', known: true, told: false, land, look: as && !known ? { as } : {} };
       w[a === from ? 'name_a' : 'name_b'] = name; W.push(w); return wayFrom(w, from, nameOf);
     },
     loaded: id => scenes.has(id),
@@ -117,6 +118,8 @@ export function makeMap({ places = [], things = [], paths = [] }) {
       for (const e of place.exits) { const x = W.find(q => q.id === e.path); if (x) { const v = wayFrom(x, place.id, nameOf); v.blocked = e.blocked; if (e.locked) x.state = 'locked'; v.now = e.now; v.told = !!e.told; } }
       return s;
     },
+    // A place they have been, by the name the story uses for it.
+    called: name => [...P.values()].find(p => p.visited && exactly(p.name, name)),
     visit(id) { const p = P.get(id); if (p) p.visited = true; if (owner && !owner.been.includes(id)) owner.been.push(id); },
     // Where one person or thing is, in words the storyteller can use.
     whereIs(id) {

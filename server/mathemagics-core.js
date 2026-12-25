@@ -25,6 +25,9 @@ export const same = (a, b) => { const x = bare(a), y = bare(b); return !!x && !!
 // portcullis" is the iron portcullis, not its winch), then any likeness.
 const kindOf = s => bare(s).split(/ (?:on|in|at|under|by|of|with|across|behind|to|from|as|fixed|full)\b/)[0].split(' ').at(-1);
 export function find(arr, name) { const y = bare(name); if (!y) return null; return arr.find(t => bare(t.name) === y) || arr.find(t => same(t.name, name) && kindOf(t.name) === kindOf(name)) || arr.find(t => same(t.name, name)) || null; }
+// Shortened between words, never in the middle of a phrase.
+export const clip = (s, n) => { const t = line(s, 400); if (t.length <= n) return t; return t.slice(0, n + 1).replace(/\s+\S*$/, '').replace(/[\s,;:.]+(?:(?:with|and|or|of|the|a|an|to|from|into|by|for|in|on|at|where|that|which|past|toward|towards|under|over)[\s,;:.]*)*$/i, ''); };
+export const exactly = (a, b) => !!bare(a) && bare(a) === bare(b);
 export const slug = s => line(s, 60).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 
 /* ── Health ─────────────────────────────────────────────────── */
@@ -217,6 +220,7 @@ const addLine = (arr, text, cap) => arr.filter(o => !alike(o, text)).concat(text
 const numbered = (v, letter) => new Set(list(v).map(x => parseInt(String(x).replace(new RegExp(`^${letter}`, 'i'), ''), 10) - 1));
 
 const CARRY = 15;                     // kilograms, the heaviest thing a hero can pocket or shoulder
+const GEMLIKE = /\b(gem|gemstone|ruby|emerald|sapphire|diamond|opal|garnet|amethyst|topaz)\b/i;
 const OUT_PAGES = 6;                  // how long someone stays knocked out
 export function passTime(w, people) {  // once for every hero turn
   for (const p of people) if (p.state === 'out' && --p.wakes <= 0) p.state = 'ok';
@@ -251,8 +255,8 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id) || find(here, id);
   // Someone new steps in and is remembered as a person from then on.
-  for (const a of list(c.arrive).slice(0, 2)) {
-    if (!a?.name || who(a.id) || who(a.name) || !a.core || here.length >= 7) continue;
+  for (const a of list(c.arrive).slice(0, 5)) {
+    if (!a?.name || who(a.id) || who(a.name) || !a.core || here.length >= 12) continue;
     const p = newPerson({ ...a, mem: [] }, `x${Date.now().toString(36)}${here.length}`); place.people.push(p); here.push(p);
   }
   for (const ch of list(c.people).slice(0, 6)) {
@@ -266,14 +270,18 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
     for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
     const m = line(ch.remember, 140); if (m) p.mem = addLine(p.mem, m, 8);
+    // "The young rider" turns out to be called something.
+    const real = line(ch.name, 40); if (/^\p{Lu}/u.test(real) && /^(the|a|an) /i.test(p.name) && !here.some(q => q !== p && firstName(q.name) === firstName(real))) p.name = real;
     const since = line(ch.since, 90); if (since) p.since = addLine(list(p.since), since, 4);
     if (ch.joins === true && !p.with && awake(p) && p.feel.trust > -3) { p.with = true; news.push(`${p.name} is with you now.`); }
     if (p.with && ((ch.leaves && awake(p)) || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
     if (ch.leaves && !p.with && awake(p)) p.gone = line(ch.leaves === true ? '' : ch.leaves, 60) || 'away';
   }
+  // Told to wait here, or parting ways: they do not come along at the next door.
+  for (const id of list(c.stay).slice(0, 8)) { const p = who(id); if (p?.with) { p.with = false; news.push(`${p.name} stays behind.`); } const t = !p && find(place.things, id); if (t) delete t.along; }
   let paid = false;
   const moves = list(c.move).concat(list(c.take).map(t => ({ ...t, to: 'hero' })), list(c.lose).map(n => ({ name: n, to: 'gone', mine: true })), list(c.gone).map(n => ({ name: n, to: 'gone', loose: true })));
-  for (const m of moves.slice(0, 6)) {
+  for (const m of moves.slice(0, 8)) {
     if (!m?.name) continue;
     const to = /^(hero|you|me)$/i.test(m.to) ? 'hero' : /^gone$/i.test(m.to) ? 'gone' : who(m.to) || 'here';
     // Where it is now. Each thing is in one place, so it leaves there when it arrives.
@@ -283,9 +291,10 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     if (src && to === 'gone' && box === place.things && src.joules) continue;
     if (!src) {
       // Something new may only come from somebody, and never a second one of what is already known.
-      if (to !== 'hero' || !giver || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
+      const found = /^found$/i.test(m.from) && to !== 'here' && to !== 'gone'; if ((!found && (to !== 'hero' || !giver)) || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
     }
-    const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) }; if (src) box.splice(box.indexOf(src), 1);
+    const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) };
+    if (!src && GEMLIKE.test(got.name)) { if (w.gems.length >= 6) continue; const cap = [100, 150, 200][got.name.length % 3]; Object.assign(got, { mass: 0.05, joules: cap, held: m.held === 'full' ? cap : m.held === 'half' ? cap / 2 : 0 }); } if (src) box.splice(box.indexOf(src), 1);
     if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
     if (to === 'gone') continue;
     delete got.now; delete got.spot; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, ''); w.facts = w.facts.filter(f => !tellsWhere(f, got.name));
@@ -341,16 +350,18 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
 export const LANDS = {
   wood: 'a bright old forest', heartwood: 'a dark, sick forest', road: 'a lonely road', river: 'a riverbank', marsh: 'a marsh', village: 'a small village',
   bridge: 'a bridge and its crossing', foothills: 'high rocky hills', mine: 'an old mine', forge: 'a forge or workshop', city: 'a crowded town', rooftops: 'the rooftops of a town',
-  shore: 'a cold shore', temple: 'a ruin nobody visits', crystal: 'a cave of crystals',
+  shore: 'a cold shore', temple: 'a ruin nobody visits', crystal: 'a cave of crystals', fort: 'the gate or yard of a fort or castle', field: 'open farmland', camp: 'a camp or hideout in the woods',
   cottage: 'the inside of a cottage, one room', tavern: 'the common room of an inn', shop: 'the inside of a small shop', tower: 'a round room in an old tower', hall: 'a grand hall in a great house', cave: 'the inside of a natural cave',
 };
 // The name of a way out says where it leads: "the inn door" opens on an inn. Only the start of the name
 // counts, so "a path past the inn" is still a path.
-const INDOORS = [[/\b(inn|tavern|alehouse|taproom)\b/, 'tavern'], [/\b(forge|smithy|workshop)\b/, 'forge'], [/\b(shop|store|bakery|apothecary)\b/, 'shop'], [/\b(cottage|hut|cabin|farmhouse|house)\b/, 'cottage'], [/\btower\b/, 'tower'], [/\b(great|grand|throne|banquet) (hall|room)\b|\bmanor\b/, 'hall'], [/\b(cave|cavern)\b/, 'cave'], [/\bmine ?(shaft|entrance|mouth)?\b/, 'mine']];
+const INDOORS = [[/\b(inn|tavern|alehouse|taproom)\b/, 'tavern'], [/\b(forge|smithy|workshop)\b/, 'forge'], [/\b(shop|store|bakery|apothecary)\b/, 'shop'], [/\b(cottage|hut|cabin|farmhouse|house)\b/, 'cottage'], [/\btower\b/, 'tower'], [/\b(great|grand|throne|banquet) (hall|room)\b|\bmanor\b/, 'hall'], [/\b(fort|fortress|castle|keep|garrison|stronghold)\b/, 'fort'], [/\b(camp|hideout|lair)\b/, 'camp'], [/\b(cave|cavern)\b/, 'cave'], [/\bmine ?(shaft|entrance|mouth)?\b/, 'mine']];
 export const landOf = name => { const n = String(name || '').toLowerCase(); if (/^back to /.test(n) || /\b(path|road|track|trail|lane|street)\b/.test(n.split(/ (?:to|into|of|toward|towards) /)[0])) return null; const head = n.split(/ (?:toward|towards|past|near|above|below|beyond|by|behind|from|with|under) /)[0]; return INDOORS.find(([re]) => re.test(head))?.[1] || null; };
+export const INDOORS_LAND = new Set(['cottage', 'tavern', 'shop', 'tower', 'hall', 'cave', 'mine', 'forge', 'crystal']);
 const NEAR = { cell: ['mine'], mine: ['mine', 'crystal', 'foothills', 'cave'], wood: ['heartwood', 'road', 'river', 'village', 'temple', 'cottage', 'cave'], heartwood: ['wood', 'marsh', 'temple'], road: ['village', 'bridge', 'wood', 'foothills', 'city'],
   river: ['bridge', 'marsh', 'village', 'wood'], marsh: ['river', 'heartwood', 'temple', 'shore'], village: ['road', 'forge', 'wood', 'river', 'cottage', 'tavern', 'shop'], bridge: ['road', 'river', 'city'], foothills: ['mine', 'road', 'temple', 'cave', 'tower'],
   forge: ['village', 'city'], city: ['rooftops', 'forge', 'road', 'shore', 'tavern', 'shop', 'hall'], rooftops: ['city', 'tower'], shore: ['city', 'marsh', 'temple', 'cave'], temple: ['crystal', 'heartwood', 'foothills', 'tower'],
+  fort: ['road', 'tower', 'hall', 'village'], field: ['road', 'village', 'cottage', 'river'], camp: ['wood', 'river', 'road'],
   cottage: ['village', 'wood', 'road'], tavern: ['village', 'road', 'city'], shop: ['village', 'city'], tower: ['foothills', 'temple', 'wood'], hall: ['city', 'road'], cave: ['foothills', 'wood', 'crystal'], crystal: ['mine', 'temple'] };
 const TROUBLE = ['something here has lost all its friction', 'a thing that should be cold is warm, and getting warmer', 'a bridge, beam or wall was built by someone who could not work out the load', 'someone is being cheated by a merchant and suspects it',
   'a debt is owed and the numbers do not agree', 'someone is cursed and only knows the effect', 'the king\'s guards are searching for someone', 'something heavy has fallen where it must not stay', 'a beast has moved in and it is hungry, not evil',
@@ -378,7 +389,7 @@ export function checkPlace(raw, roll, id, back, taken = []) {
   for (let i = 0; things.length < 5; i++) things.push({ name: STOCK.name[i], mass: STOCK.mass[i], height: 0, speed: 0, fragile: STOCK.fragile[i] });
   if (roll.gem) things.push({ name: line(raw?.gem, 50) || 'a dull blue gem', mass: 0.05, height: 0, speed: 0, fragile: 6, joules: roll.gem });
   const used = new Set([back?.id]);
-  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: landOf(e?.name) || roll.next[i] || roll.land, ...(e?.hidden ? { hidden: true } : {}) })).filter(e => e.name && !used.has(e.id));
+  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: clip(e?.name, 60), blocked: line(e?.blocked, 120), land: landOf(e?.name) || roll.next[i] || roll.land, ...(e?.hidden ? { hidden: true } : {}) })).filter(e => e.name && !used.has(e.id));
   if (!exits.length) exits.push({ id: `${id}-1`, name: 'the path onward', blocked: '', land: roll.next[0] || roll.land });
   if (exits.every(e => e.hidden)) delete exits[0].hidden;
   if (exits.filter(e => !e.hidden).every(e => e.blocked)) exits.find(e => !e.hidden).blocked = '';      // never a dead end
@@ -433,6 +444,21 @@ export function acts(story, name) {
   const told = story.replace(/["“][^"”]*["”]/g, '""'), n = line(name, 40).replace(/^(the|a|an) /i, '').split(' ')[0].replace(/[^\p{L}'-]/gu, ''); if (n.length < 3) return false;
   return new RegExp(`\\b${n}(?: does not| doesn't)? (?:says?|asks?|whispers?|mutters?|calls?|looks?|turns?|lifts?|lets?|leans?|shakes?|nods?|steps?|stares?|smiles?|laughs?|wipes?|reaches|takes?|puts?|stops?|shrugs?|sighs?|snaps?|points?|grins?)\\b`, 'i').test(told);
 }
+
+/* Somebody the page shows by name, though nobody ever put them on record. A name is
+   what acts, and is written with a capital in the middle of a sentence too. */
+const NOBODY = /^(the|a|an|he|she|it|they|you|we|one|nobody|someone|somebody|everyone|anyone|nothing|something|another|neither|both|each|captain|king|queen|lord|lady|sir|god|night|day|north|south|east|west)$/i;
+export function strangers(story, seen, known) {
+  const told = String(story).replace(/["“][^"”]*["”]/g, ' "" '), all = `${seen}\n${story}`, have = new Set(known.flatMap(n => line(n, 80).toLowerCase().split(/[^\p{L}'-]+/u))), out = [];
+  for (const m of told.matchAll(/(?<![\p{L}'-])(\p{Lu}\p{Ll}{2,})(?![\p{L}-])/gu)) {
+    const n = m[1]; if (NOBODY.test(n) || have.has(n.toLowerCase()) || out.some(p => p.name === n) || !acts(story, n) || !new RegExp(`[\\p{Ll},;] ${n}(?![\\p{L}-])`, 'u').test(all)) continue;
+    const line1 = (told.match(new RegExp(`[^.!?\\n]*\\b${n}\\b[^.!?\\n]*[.!?]`)) || [''])[0].replace(/""/g, '').replace(/\s+/g, ' ').trim();
+    out.push({ name: n, core: `First seen like this: ${line(line1, 200)} What they want and fear has not been shown yet. Settle it, and keep to it.` });
+  }
+  return out.slice(0, 4);
+}
+// The hero means to be somewhere else, so it is worth asking where the page left them.
+export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 
 /* Which way did they mean? Going on never means going back where they just came from,
    unless they say so. exits: from the map. picked: what the storyteller chose. */
