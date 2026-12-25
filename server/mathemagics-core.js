@@ -7,6 +7,8 @@
    someone feels and whether a spell works are settled here.
 ============================================================ */
 
+import { nudge as shift } from './mathemagics-scene.js';
+
 export const HEART_LIMIT = 50;        // joules a heart can move and live
 const FELT = 25;                      // below this it is not even felt
 const REST = 12;                      // joules of strain that fade with each calm turn
@@ -246,7 +248,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) }; if (src) box.splice(box.indexOf(src), 1);
     if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
     if (to === 'gone') continue;
-    delete got.now; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, ''); w.facts = w.facts.filter(f => !tellsWhere(f, got.name));
+    delete got.now; delete got.spot; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, ''); w.facts = w.facts.filter(f => !tellsWhere(f, got.name));
     if (to === 'hero') {
       if (got.coins) { w.coins += got.coins; paid = true; news.push(`+${got.coins} coins`); }
       else if (got.joules || got.cap) { w.gems.push({ id: got.id, name: got.name, mass: got.mass, cap: got.joules || got.cap, held: got.held || 0 }); news.push(w.laws.includes('gem') ? `You have ${got.name}. It can hold ${got.joules || got.cap} joules.` : `You have ${got.name}.`); }
@@ -271,7 +273,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     // Never a second copy of a door, a person or something in the hero's pack.
     if (find(here, name)) continue;
     const at = find(w.items, name) || find(place.things, name) || heldBy(here, name)?.t || find(place.exits, name);
-    if (at) at.now = now;
+    if (at) { at.now = now; if (at.spot && at.id) shift(at); }
     else if (Number(t.mass) > 0 && place.things.length < 14 && !oneOfAKind(name) && !fresh++) place.things.push({ name, mass: num(t.mass, 0.001, 500, 1), height: 0, speed: 0, fragile: 3, now });
   }
   // Numbers refer to the lists as they were shown, so drop first, then add.
@@ -283,6 +285,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   const kept = numbered(c.kept, 'P'); w.promises = w.promises.filter((_, i) => !kept.has(i));
   const vow = line(c.promise, 90); if (vow) w.promises = addLine(w.promises, vow, 5);
   const goal = line(c.goal, 90); if (goal) w.goal = goal;
+  if (['day', 'evening', 'night', 'storm'].includes(c.sky)) w.sky = c.sky;
   if (teacher) for (const id of list(c.taught).slice(0, 2)) {
     if (FORMS[id] && !w.book.includes(id)) { w.book.push(id); news.push(`New page in your spellbook: ${FORMS[id].name}`); }
     else if (LAWS[id] && !w.laws.includes(id)) { w.laws.push(id); news.push(`New rule in your spellbook: ${LAWS[id].name}`); }

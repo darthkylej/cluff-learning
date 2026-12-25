@@ -43,6 +43,7 @@ export function wayFrom(p, from, nameOf) {
   prop('known', () => p.known !== false, t => { p.known = t; });
   prop('told', () => !!p.told, t => { p.told = t; });
   prop('land', () => p.land || undefined);
+  prop('spot', () => p.look?.[me], t => { p.look = { ...p.look, [me]: t }; });
   return v;
 }
 
@@ -59,7 +60,7 @@ export function rowsFrom(places) {
       for (const h of holds) out.things.push(row({ ...h, id: uniq(h.id || `${q.id}.${slug(h.name)}`) }, { holder: q.id }));
     });
     for (const e of exits) {
-      const k = pathId(id, e.id), [a, b] = [id, e.id].sort(), w = out.paths.get(k) || { id: k, a, b, name_a: '', name_b: '', state: 'open', obstacle: '', key_id: null, condition: '', known: true, told: false, land: null };
+      const k = pathId(id, e.id), [a, b] = [id, e.id].sort(), w = out.paths.get(k) || { id: k, a, b, name_a: '', name_b: '', state: 'open', obstacle: '', key_id: null, condition: '', known: true, told: false, land: null, look: {} };
       w[a === id ? 'name_a' : 'name_b'] = e.name || '';
       if (e.blocked && w.state === 'open') { w.state = e.key ? 'locked' : 'blocked'; w.obstacle = e.blocked; }
       if (e.key) { w.key_id = e.key; w.state = e.blocked ? 'locked' : w.state; }
@@ -131,7 +132,7 @@ export function makeMap({ places = [], things = [], paths = [] }) {
       for (const [id, s] of scenes) { for (const t of s.things) put(t, { place_id: id }); for (const p of s.people) person(p, id); }
       if (owner) { for (const t of owner.items) put(t, { holder: HERO }); for (const g of owner.gems) put(g, { holder: HERO }); for (const p of owner.party) person(p, owner.place); }
       const things = [...now.values()].filter(r => was.get(r.id) !== JSON.stringify(r)), gone = [...was.keys()].filter(id => !now.has(id));
-      for (const [id, s] of scenes) { const p = P.get(id); if (p) p.body = clean({ ...p.body, noticed: s.noticed }); }
+      for (const [id, s] of scenes) { const p = P.get(id); if (p) p.body = clean({ ...p.body, noticed: s.noticed, scene: s.scene }); }
       return { things, gone, paths: W.filter(p => wasPath.get(p.id) !== JSON.stringify(p)), places: [...P.values()].filter(p => wasPlace.get(p.id) !== JSON.stringify(p)) };
     },
     // After saving, what was saved is what is true.
