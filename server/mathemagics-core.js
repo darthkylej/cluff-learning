@@ -371,7 +371,7 @@ const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
 const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
-const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b/i;
+const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
 // Where the private notes begin: the divider, a code fence, or the notes themselves when the divider was forgotten.
 const NOTES = /(?:^|\n)\s*(?:={3,}|`{3})|(?:^|\n)\s*\{|\{\s*"[a-z]+"\s*:/;
 const END = /[.!?…]+["”’'*)]*(?=\s|$)/g;
@@ -398,6 +398,29 @@ export function acts(story, name) {
   const told = story.replace(/["“][^"”]*["”]/g, '""'), n = line(name, 40).replace(/^(the|a|an) /i, '').split(' ')[0].replace(/[^\p{L}'-]/gu, ''); if (n.length < 3) return false;
   return new RegExp(`\\b${n}(?: does not| doesn't)? (?:says?|asks?|whispers?|mutters?|calls?|looks?|turns?|lifts?|lets?|leans?|shakes?|nods?|steps?|stares?|smiles?|laughs?|wipes?|reaches|takes?|puts?|stops?|shrugs?|sighs?|snaps?|points?|grins?)\\b`, 'i').test(told);
 }
+
+/* Which way did they mean? Going on never means going back where they just came from,
+   unless they say so. exits: from the map. picked: what the storyteller chose. */
+const TURNING = /\b(back|return|retrace|turn around|up (?:the|to|through|into|out)|climb(?: back)? (?:up|out)|re-?enter)\b/i;
+const tokens = t => line(t, 300).toLowerCase().replace(/hobbs/g, 'hobb').match(/[a-z]{4,}/g)?.filter(w => !/^(with|from|that|this|into|towards?|above|below|through|continue|going|keep|walk|them|then|there|here|just|mean|came|come|past|end|and)$/.test(w)) || [];
+export function wayMeant(text, exits, picked, from, nameOf = () => '', been = []) {
+  if (!picked || !from || picked.id !== from || exits.length < 2) return picked;
+  const said = new Set(tokens(text)), fits = x => { const n = new Set([...tokens(x.name), ...tokens(nameOf(x.id))]); return [...n].filter(w => said.has(w)).length; };
+  if (TURNING.test(text) || tokens(nameOf(from)).some(w => said.has(w) )) return picked;
+  const ahead = exits.filter(x => x !== picked).sort((a, b) => been.includes(a.id) - been.includes(b.id)), best = ahead.map(x => [fits(x), x]).sort((a, b) => b[0] - a[0])[0], rival = fits(picked);
+  // Nothing else is named and the way back is: they mean what they said.
+  if (best[0] < rival) return picked; if (best[0] > 0) return best[1];
+  return ahead.find(x => !x.blocked && !been.includes(x.id)) || ahead[0];
+}
+
+/* The start of a page sometimes says over again what the reader has just read. Those sentences go. */
+const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+export function unrepeat(said) {
+  const known = new Set([...String(said || '').matchAll(/[^.!?…]+[.!?…]+["”’'*)]*/g)].map(m => plain(m[0])).filter(s => s.length > 12)); let hold = '', open = !known.size;
+  const cut = all => { for (;;) { const m = /^\s*[^.!?…]+[.!?…]+["”’'*)]*(?=\s|$)/.exec(hold); if (!m || (!all && m[0].length === hold.length)) break; if (!known.has(plain(m[0]))) { open = true; break; } hold = hold.slice(m[0].length); } if (all) open = true; if (!open) return ''; const out = hold.replace(/^\s+/, ''); hold = ''; return out; };
+  return { feed: s => { if (open) return s; hold += s; return cut(false); }, rest: () => open ? '' : cut(true) };
+}
+export const withoutRepeats = (said, story) => { const u = unrepeat(said); return (u.feed(story) + u.rest()) || story; };
 
 export function reader(wantVerdict = true) {
   let full = false, buf = '', sent = 0, start = -1, verdict = null;
