@@ -64,7 +64,7 @@ Then the story.
   Right: "You set your shoulder to the oak. The hinges complain."
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
-const CHANGES = `After the full story write a line with only === and then one JSON object. Leave out anything that did not change:
+const CHANGES = `After the full story write a line with only === and then one JSON object. Never leave out the === line. Leave out anything that did not change:
 {"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words"}],"take":[{"name":"","mass":1,"from":""}],"lose":[""],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"gone":["a thing used up or destroyed"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","ideas":["","",""]}
 - feel and mood are changes, from -4 to 4. A small kindness is 1. Debt up to 6 for something huge. feel is toward the hero.
 - take: only what the hero truly picked up or was given. from is the giver's id.
@@ -77,17 +77,17 @@ const CHANGES = `After the full story write a line with only === and then one JS
 - joins: true when someone starts to walk with the hero from now on. leaves: when someone goes away, and by which exit.
 - ideas: always three different short things the hero could try next, 3 to 8 words, each starting with a verb. One bold, one clever, one kind. Never mention joules or equations.`;
 const TEACH = `- taught: a teacher is here. If they have just clearly explained one of these on this page, name it, one at a time: ${Object.keys(R.LAWS).filter(k => k !== 'burst').join(', ')}, ${Object.keys(R.FORMS).join(', ')}. Example: "taught":["touch"].`;
-const LOOK = `The hero stops and takes a proper look around. No time passes and nothing happens. Write 80 to 140 words.
+const LOOK = `The hero stops and takes a proper look around. No time passes, nothing happens, and whatever the last pages were in the middle of is on hold. Write 80 to 140 words, to "you", in the present tense, as a page of the story. Start with what you see, for example: "You stand still and let the room come to you."
 - First every way out, each one, with what blocks it if anything does.
 - Then who is here and what they are doing.
 - Then what can be smelled, heard and felt, and three or four useful things from the list, with a sense of how heavy, high or fragile they are. Clever people escape with such details.
-- Only what is listed. Do not repeat the last pages. Plain story, no list, no JSON.`;
+- Only what is listed. Do not repeat the last pages. Plain story, no list, no JSON, no planning, nothing about where a way leads unless it can be seen from here.`;
 
 const PLACE_TOOL = {
   name: 'place', description: 'One new place in the story.',
   input_schema: { type: 'object', required: ['name', 'look', 'trouble', 'things', 'people', 'exits'], properties: {
     name: { type: 'string', description: 'A memorable name, 2 to 5 words.' },
-    look: { type: 'string', description: 'Two or three vivid sentences: what is seen, heard, smelled on arrival.' },
+    look: { type: 'string', description: 'Two or three vivid sentences: what is seen, heard, smelled on arrival. The place only, never the people.' },
     trouble: { type: 'string', description: 'For the storyteller only: what is wrong here, why, who knows, and at least two ways it could be put right, one of them without a fight.' },
     things: { type: 'array', minItems: 6, maxItems: 8, items: { type: 'object', required: ['name', 'mass', 'height', 'speed', 'fragile'], properties: { name: { type: 'string' }, mass: { type: 'number', description: 'kg, realistic' }, height: { type: 'number', description: 'meters above the ground' }, speed: { type: 'number', description: 'meters a second, 0 if still' }, fragile: { type: 'integer', description: '0 to 10' }, weapon: { type: 'integer', description: 'only for a usable weapon, 1 to 3' } } } },
     gem: { type: 'string', description: 'Only if told to include a gem: its name and where it is, under 6 words.' },
@@ -182,7 +182,7 @@ export function createMathemagics(lib) {
   // People known from elsewhere who step in are moved, never copied.
   async function bring(env, uid, S, L, changes) {
     const { w, place } = S;
-    for (const a of (Array.isArray(changes?.arrive) ? changes.arrive : []).slice(0, 2)) {
+    for (const a of changes.arrive.slice(0, 4)) {
       const known = S.atlas.people.find(p => p.id === a?.id) || (a?.name && R.find(S.atlas.people, a.name)); if (!known) continue;
       if (known.at === null) { const p = w.away.find(x => x.id === known.id); w.away = w.away.filter(x => x !== p); if (p) place.people.push(p); }
       else { const from = await loadPlace(env, uid, known.at) || wrote({ ...L.places[known.at], id: known.at }), p = from?.people?.find(x => x.id === known.id); if (!p) continue; from.people = from.people.filter(x => x !== p); await savePlace(env, uid, from); place.people.push(p); }
@@ -190,8 +190,11 @@ export function createMathemagics(lib) {
     }
   }
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
-  async function apply(env, uid, S, L, changes, result) {
-    await bring(env, uid, S, L, changes); const here = S.place.people.concat(S.w.party);
+  async function apply(env, uid, S, L, changes, result, story = '') {
+    // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
+    const come = S.atlas.people.filter(p => R.acts(story, p.name)).map(p => ({ id: p.id }));
+    await bring(env, uid, S, L, { arrive: [...(Array.isArray(changes?.arrive) ? changes.arrive : []), ...come] });
+    for (const c of come) { const p = S.place.people.find(x => x.id === c.id); if (p?.state === 'out') p.state = 'ok'; } const here = S.place.people.concat(S.w.party);
     return R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here));
   }
 
@@ -235,7 +238,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
   /* ── What the AI is told ────────────────────────────────────── */
   const nums = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing yet';
   function briefing(S, here, past) {
-    const { w, place, summary, atlas } = S, h = w.hero, onward = id => { const p = atlas.places[id]; return p ? `, leads to ${p.name} (from there: ${p.exits.filter(e => e.id !== place.id).map(e => e.name).join('; ') || 'no other way'})` : ''; };
+    const { w, place, summary, atlas } = S, h = w.hero, onward = id => { const p = !S.justLooking && atlas.places[id]; return p ? `, leads to ${p.name} (from there: ${p.exits.filter(e => e.id !== place.id).map(e => e.name).join('; ') || 'no other way'})` : ''; };
     return `THE HERO: ${h.name}, a ${h.who}. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries: ${w.items.map(i => i.name).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
 After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => `P${i + 1} ${x}`).join(' / ') || 'nothing'}.
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
@@ -249,6 +252,7 @@ ${place.exits.map(e => `[${e.id}] ${e.name}${e.blocked ? `, BLOCKED: ${e.blocked
 
 PEOPLE HERE:
 ${here.map(p => p.state === 'dead' ? `[${p.id}] ${p.name} is DEAD and lies here.` : `[${p.id}] ${p.name}${p.with ? ', traveling with the hero' : ''}${p.state === 'out' ? ', KNOCKED OUT and cannot speak or act' : ''}. ${p.core}\n  Values: ${nums(p.values)}. Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}.${p.mem.length ? `\n  Remembers: ${p.mem.join(' / ')}` : ''}`).join('\n') || 'nobody'}
+Nobody else is here, whatever the description of the place says.
 
 ELSEWHERE, not here: ${atlas.people.map(p => `[${p.id}] ${p.name}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ') || 'nobody known'}
 
@@ -266,12 +270,12 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${l.text}`).join('\n\n')
       const old = await rows(env, `SELECT id, who, text FROM mathemage_log WHERE user_id=$1 AND NOT void AND id > $2 ORDER BY id`, [uid, m.summary_upto || 0]);
       if (old.length < 24) return;
       const take = old.slice(0, old.length - 10), t0 = Date.now();
-      const res = await claude(env, { max_tokens: 500, system: 'Keep the memory of an adventure story. Merge the old memory and the new pages into at most 220 words of plain past-tense notes: what happened, who matters, promises, choices and what they cost. Keep names. Drop chatter. Output only the notes.', messages: [{ role: 'user', content: `The hero is "you" and speaks in the lines marked >. Get who said what to whom right.
+      const res = await claude(env, { max_tokens: 700, system: 'Keep the memory of an adventure story. Merge the old memory and the new pages into at most 220 words of plain past-tense notes: what happened, who matters, promises, choices and what they cost. Keep names. Drop chatter. Output only the notes.', messages: [{ role: 'user', content: `The hero is "you" and speaks in the lines marked >. Get who said what to whom right.
 
 OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'hero' ? '> ' : '') + l.text).join('\n')}` }] });
       const d = await res.json(), text = (d.content || []).map(c => c.text || '').join('').trim();
       await spend(env, uid, 'memory', d.usage || {}, null, Date.now() - t0);
-      if (text) await query(env, `UPDATE mathemage_worlds SET summary=$2, summary_upto=$3 WHERE user_id=$1`, [uid, text.slice(0, 2500), take.at(-1).id]);
+      if (text) await query(env, `UPDATE mathemage_worlds SET summary=$2, summary_upto=$3 WHERE user_id=$1`, [uid, text.slice(0, 2500).replace(/[^.!?]*$/, ''), take.at(-1).id]);
     } catch (e) { console.error('Memory failed', String(e)); }
   }
 
@@ -350,7 +354,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     const pages = past.concat(entries.map(([who, text]) => ({ who, text })));
     if (entries.length) send({ t: 'say', s: '\n\n' });       // a new paragraph after what is already on the page
     const r = await tell(env, uid, 'outcome', systemOf(L, teacherHere(L, here) ? [CHANGES, TEACH] : [CHANGES]), `${briefing(S, here, pages)}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next, then === and the JSON.`, false, s => send({ t: 'say', s }));
-    news.push(...await apply(env, uid, S, L, r.changes, result));
+    news.push(...await apply(env, uid, S, L, r.changes, result, r.story));
     await settle(env, uid, w, place, entries.concat([['story', r.story]]));
     send({ t: 'world', w: view(w, place, L), news }); send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
   }
@@ -374,13 +378,23 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     return async () => { await lookAhead(env, uid, w, next); await remember(env, uid); };
   }
 
+  const cap = t => t[0].toUpperCase() + t.slice(1);
+  function plainLook(w, place, here) {
+    const people = here.filter(p => p.state !== 'dead'), things = place.things.filter(t => !t.joules).slice(0, 4).map(t => t.name);
+    return [`You stand still and take it in. ${place.look}`, `${place.exits.map(e => `${cap(e.name)}${e.blocked ? ` (${(e.see || e.blocked).replace(/\.$/, '')})` : ''}`).join('. ')}.`,
+      people.length ? `${people.map(p => `${cap(p.name)} is here${p.state === 'out' ? ', out cold' : ''}`).join('. ')}.` : 'You are alone.', things.length ? `Within your reach: ${things.join(', ')}.` : ''].filter(Boolean).join('\n\n');
+  }
   /* ── Looking around: free, and no time passes ───────────────── */
   const look = (request, env, ctx, uid) => streamed(request, env, ctx, uid, async send => {
     if (await overCap(env, send)) return;
     const S = await begin(env, uid); if (!S) { send({ t: 'err', m: 'The last page is still being written.' }); return; }
     const { w, place } = S, L = await lore(env), here = place.people.concat(w.party);
     if (w.dead || w.pending) { await free(env, uid); send({ t: 'world', w: view(w, place, L), news: [] }); return; }
-    const r = await tell(env, uid, 'look', systemOf(L, [LOOK]), `${briefing(S, here, await recent(env, uid, 6))}\n\nThe hero looks around. Write what they take in.`, false, s => send({ t: 'say', s }));
+    S.justLooking = true; let r;
+    // Read before it is shown. Twice out of voice, and the map speaks for itself.
+    for (let n = 0; n < 2 && !(r && R.inVoice(r.story)); n++) r = await tell(env, uid, 'look', systemOf(L, [LOOK]), `${briefing(S, here, await recent(env, uid, 4))}\n\nNOW: you stand still and look around ${place.name}.`, false, () => {});
+    if (!R.inVoice(r.story)) r.story = plainLook(w, place, here);
+    send({ t: 'say', s: r.story });
     await settle(env, uid, w, place, [['hero', 'Look around'], ['story', r.story]]);
     send({ t: 'world', w: view(w, place, L), news: [] }); send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
   });
@@ -437,7 +451,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
       await setCheckpoint(env, uid, w, place, at);
       send({ t: 'world', w: view(w, place, L), news: [] }); return;
     }
-    const news = await apply(env, uid, S, L, r.changes, null);
+    const news = await apply(env, uid, S, L, r.changes, null, r.story);
     await settle(env, uid, w, place, entries);
     send({ t: 'world', w: view(w, place, L), news });
     return () => remember(env, uid);
