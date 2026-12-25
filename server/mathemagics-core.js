@@ -302,10 +302,16 @@ export const LANDS = {
   wood: 'a bright old forest', heartwood: 'a dark, sick forest', road: 'a lonely road', river: 'a riverbank', marsh: 'a marsh', village: 'a small village',
   bridge: 'a bridge and its crossing', foothills: 'high rocky hills', mine: 'an old mine', forge: 'a forge or workshop', city: 'a crowded town', rooftops: 'the rooftops of a town',
   shore: 'a cold shore', temple: 'a ruin nobody visits', crystal: 'a cave of crystals',
+  cottage: 'the inside of a cottage, one room', tavern: 'the common room of an inn', shop: 'the inside of a small shop', tower: 'a round room in an old tower', hall: 'a grand hall in a great house', cave: 'the inside of a natural cave',
 };
-const NEAR = { cell: ['mine'], mine: ['mine', 'crystal', 'foothills', 'forge'], wood: ['heartwood', 'road', 'river', 'village', 'temple'], heartwood: ['wood', 'marsh', 'temple'], road: ['village', 'bridge', 'wood', 'foothills', 'city'],
-  river: ['bridge', 'marsh', 'village', 'wood'], marsh: ['river', 'heartwood', 'temple', 'shore'], village: ['road', 'forge', 'wood', 'river'], bridge: ['road', 'river', 'city'], foothills: ['mine', 'road', 'temple'],
-  forge: ['village', 'city'], city: ['rooftops', 'forge', 'road', 'shore'], rooftops: ['city'], shore: ['city', 'marsh', 'temple'], temple: ['crystal', 'heartwood', 'foothills'], crystal: ['mine', 'temple'] };
+// The name of a way out says where it leads: "the inn door" opens on an inn. Only the start of the name
+// counts, so "a path past the inn" is still a path.
+const INDOORS = [[/\b(inn|tavern|alehouse|taproom)\b/, 'tavern'], [/\b(forge|smithy|workshop)\b/, 'forge'], [/\b(shop|store|bakery|apothecary)\b/, 'shop'], [/\b(cottage|hut|cabin|farmhouse|house)\b/, 'cottage'], [/\btower\b/, 'tower'], [/\b(great|grand|throne|banquet) (hall|room)\b|\bmanor\b/, 'hall'], [/\b(cave|cavern)\b/, 'cave'], [/\bmine ?(shaft|entrance|mouth)?\b/, 'mine']];
+export const landOf = name => { const n = String(name || '').toLowerCase(); if (/^back to /.test(n) || /\b(path|road|track|trail|lane|street)\b/.test(n.split(/ (?:to|into|of|toward|towards) /)[0])) return null; const head = n.split(/ (?:toward|towards|past|near|above|below|beyond|by|behind|from|with|under) /)[0]; return INDOORS.find(([re]) => re.test(head))?.[1] || null; };
+const NEAR = { cell: ['mine'], mine: ['mine', 'crystal', 'foothills', 'cave'], wood: ['heartwood', 'road', 'river', 'village', 'temple', 'cottage', 'cave'], heartwood: ['wood', 'marsh', 'temple'], road: ['village', 'bridge', 'wood', 'foothills', 'city'],
+  river: ['bridge', 'marsh', 'village', 'wood'], marsh: ['river', 'heartwood', 'temple', 'shore'], village: ['road', 'forge', 'wood', 'river', 'cottage', 'tavern', 'shop'], bridge: ['road', 'river', 'city'], foothills: ['mine', 'road', 'temple', 'cave', 'tower'],
+  forge: ['village', 'city'], city: ['rooftops', 'forge', 'road', 'shore', 'tavern', 'shop', 'hall'], rooftops: ['city', 'tower'], shore: ['city', 'marsh', 'temple', 'cave'], temple: ['crystal', 'heartwood', 'foothills', 'tower'],
+  cottage: ['village', 'wood', 'road'], tavern: ['village', 'road', 'city'], shop: ['village', 'city'], tower: ['foothills', 'temple', 'wood'], hall: ['city', 'road'], cave: ['foothills', 'wood', 'crystal'], crystal: ['mine', 'temple'] };
 const TROUBLE = ['something here has lost all its friction', 'a thing that should be cold is warm, and getting warmer', 'a bridge, beam or wall was built by someone who could not work out the load', 'someone is being cheated by a merchant and suspects it',
   'a debt is owed and the numbers do not agree', 'someone is cursed and only knows the effect', 'the king\'s guards are searching for someone', 'something heavy has fallen where it must not stay', 'a beast has moved in and it is hungry, not evil',
   'a secret school teaches counting by nursery rhyme', 'two neighbors want the same thing and both are partly right', 'something was taken last night and the wrong person is blamed', 'water is rising a little every hour', 'a lock nobody can open guards something ordinary people need'];
@@ -325,7 +331,7 @@ export function checkPlace(raw, roll, id, back) {
   for (let i = 0; things.length < 5; i++) things.push({ name: STOCK.name[i], mass: STOCK.mass[i], height: 0, speed: 0, fragile: STOCK.fragile[i] });
   if (roll.gem) things.push({ name: line(raw?.gem, 50) || 'a dull blue gem', mass: 0.05, height: 0, speed: 0, fragile: 6, joules: roll.gem });
   const used = new Set([back?.id]);
-  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: roll.next[i] || roll.land, ...(e?.hidden ? { hidden: true } : {}) })).filter(e => e.name && !used.has(e.id));
+  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: landOf(e?.name) || roll.next[i] || roll.land, ...(e?.hidden ? { hidden: true } : {}) })).filter(e => e.name && !used.has(e.id));
   if (!exits.length) exits.push({ id: `${id}-1`, name: 'the path onward', blocked: '', land: roll.next[0] || roll.land });
   if (exits.every(e => e.hidden)) delete exits[0].hidden;
   if (exits.filter(e => !e.hidden).every(e => e.blocked)) exits.find(e => !e.hidden).blocked = '';      // never a dead end

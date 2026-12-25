@@ -18,12 +18,14 @@ const low = s => String(s || '').toLowerCase();
 /* ── Which piece is it? The first line that fits ────────────── */
 // [ words, piece, height, where: floor | small | wall | none ]
 const THINGS = [
+  // Animals. They breathe.
+  [/\b(squirrel)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'squirrel', 62, 'floor'], [/\b(rats?|mouse)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rat', 44, 'floor'], [/\b(cat|kitten|tomcat)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cat', 88, 'floor'], [/\b(crow|raven|rook|jackdaw)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'crow', 80, 'floor'], [/\b(rabbit|hare)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rabbit', 74, 'floor'], [/\b(hedgehog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'hedgehog', 48, 'floor'], [/\b(chicken|hen|rooster)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'chicken', 84, 'floor'], [/\b(horse|mare|pony|stallion|nag)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'horse', 470, 'floor'], [/\b(deer|stag|doe|hart)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'deer', 430, 'floor'], [/\b(hound|wolfhound|dog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'wolfhound', 265, 'floor'], [/\b(cow|ox|bull)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cow', 350, 'floor'], [/\b(donkey|mule|ass)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'donkey', 345, 'floor'], [/\b(bear)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'bear', 340, 'floor'], [/\b(honey)?bees?( swarm)?$|\bswarm of bees\b/, 'bees', 185, 'air'],
   [/\b(shop|gate|inn|hanging|swinging|tavern)[ -]sign\b|\bsignboard\b/, 'shop-sign', 290, 'floor'], [/\b(signpost|sign ?post|crossroads sign|sign)\b/, 'signpost', 280, 'floor'],
   [/\b(door|gate|portcullis|grille|grate|trapdoor|bar across)\b/, null],            // drawn as ways out
   [/\bkey ?ring|ring of keys|keys\b/, 'key-ring', 52, 'small'], [/\bkey\b/, 'key', 46, 'small'], [/\b(winch|windlass)\b/, 'winch', 240, 'floor'],
   [/\b(coins?|money|gold pieces)\b/, 'coins', 44, 'small'], [/\brope\b/, 'rope', 62, 'small'], [/\b(letter|note|envelope|scroll)\b/, 'letter', 40, 'small'], [/\bspoon\b/, 'spoon', 48, 'small'], [/\bnail\b/, 'nail', 40, 'small'],
-  [/\b(tin cup|cup|mug|tankard)\b/, 'tin-cup', 44, 'small'], [/\b(flour|bread|dough|kitchen) table\b/, 'flour-table', 225, 'floor'], [/\btable\b/, 'card-table', 210, 'floor'], [/\bstool\b/, 'stool', 135, 'floor'], [/\bbench\b/, 'bench', 125, 'floor'],
-  [/\b(bed|cot|heap of (damp )?straw|pile of straw)\b/, 'straw-bed', 150, 'floor'], [/\bchains?\b/, 'chains', 190, 'wall'], [/\b(weapon|sword|empty)? ?rack\b/, 'rack', 230, 'floor'], [/\bsoup cart\b/, 'soup-cart', 235, 'floor'],
+  [/\b(tin cup|cup|mug|tankard)\b/, 'tin-cup', 44, 'small'], [/\b(flour|bread|dough|kitchen) table\b/, 'flour-table', 225, 'floor'], [/\bcard table\b/, 'card-table', 210, 'floor'], [/\btable\b/, 'round-table', 215, 'floor'], [/\brocking ?chair\b/, 'rocking-chair', 225, 'floor'], [/\b(chair|armchair)$/, 'chair', 225, 'floor'], [/\b(wardrobe|cupboard|armoire|dresser)$/, 'wardrobe', 430, 'back'], [/\b(book ?case|book ?shelf|shelf of books)\b/, 'bookcase', 430, 'back'], [/\bcounter$/, 'counter', 205, 'floor'], [/\bstool\b/, 'stool', 135, 'floor'], [/\bbench$/, 'plain-bench', 110, 'floor'], [/\bbench\b/, 'bench', 125, 'floor'],
+  [/\b(straw (bed|mattress)|pallet|cot|heap of (damp )?straw|pile of straw)\b/, 'straw-bed', 150, 'floor'], [/\bbed$/, 'bed', 280, 'back'], [/\bchains?\b/, 'chains', 190, 'wall'], [/\b(weapon|sword|empty)? ?rack\b/, 'rack', 230, 'floor'], [/\bsoup cart\b/, 'soup-cart', 235, 'floor'],
   [/\b(hearth|fireplace)\b/, 'hearth', 500, 'back'], [/\b(copper|hanging)( \w+)? (pots?|pans?)\b/, 'copper-pots', 185, 'wall'], [/\b(loaf|loaves|bread)\b/, 'loaves', 78, 'small'], [/\b(sack|bag)\b/, 'flour-sack', 135, 'floor'],
   [/\b(shelf|shelves)\b|\bjars\b/, 'jar-shelf', 230, 'wall'], [/\b(butcher|chopping) ?block\b/, 'butcher-block', 160, 'floor'], [/\b(milk pail|pail of milk|churn)\b/, 'milk-pail', 105, 'floor'], [/\b(bucket|pail)\b/, 'bucket', 100, 'floor'],
   [/\b(keg|cask)\b/, 'keg', 130, 'floor'], [/\bbarrel\b/, 'barrel', 165, 'floor'], [/\b(crate|box)\b/, 'crate', 125, 'floor'], [/\b(chest|strongbox)\b/, 'chest', 125, 'floor'], [/\bbasket\b/, 'basket', 100, 'floor'], [/\b(jug|pitcher|clay pot|urn)\b/, 'jug', 92, 'floor'],
@@ -39,8 +41,9 @@ const THINGS = [
   [/\b(apple|fruit) tree\b/, 'apple-tree', 480, 'back'], [/\b(pine|fir|spruce) tree$|^(an? |the )?([\w-]+ )?(pine|fir|spruce)$/, 'pine', 600, 'back'], [/\bwillow tree$|^(an? |the )?([\w-]+ )?willow$/, 'willow', 560, 'back'], [/\bbirch tree$|^(an? |the )?([\w-]+ )?birch$/, 'birch', 590, 'back'], [/\bdead tree\b/, 'dead-tree', 540, 'back'], [/\btree$|^(an? |the )?([\w-]+ )?oak$/, 'oak', 590, 'back'],
   [/\b(standing stone|menhir)\b/, 'standing-stone', 260, 'floor'], [/\b(boulder|rock)$/, 'boulder', 200, 'floor'], [/\b(pebbles|river stones)\b/, 'pebbles', 62, 'small'], [/\bflat (stone|rock)\b/, 'flat-stone', 70, 'floor'], [/\b(rocks|stones|rubble)$/, 'rock-pile', 115, 'floor'],
 ];
+const BEASTS = new Set(['squirrel', 'rat', 'cat', 'crow', 'rabbit', 'hedgehog', 'chicken', 'horse', 'deer', 'wolfhound', 'cow', 'donkey', 'bear', 'bees']);
 const LAMP = { torch: [0.18, 300], hearth: [0.72, 420], brazier: [0.25, 280], campfire: [0.45, 280], candle: [0.2, 150], 'oil-lamp': [0.2, 130], lantern: [0.6, 210], 'lantern-hanging': [0.75, 260] };
-const OUT = /\b(out|doused|unlit|dead|snuffed|cold|empty|broken)\b/, GONE = /\b(smashed|shattered|destroyed|in pieces|burned up|burnt up|in splinters)\b/, SHOVED = /\b(shoved|pushed|slid|dragged|moved|aside|sideways|knocked|toppled|tipped|kicked|rolled|swung)\b/;
+const OUT = /\b(out|doused|unlit|dead|snuffed|cold|empty|broken)\b/, GONE = /\b(smashed|shattered|destroyed|in pieces|burned up|burnt up|in splinters|fled|flew off|flown|ran off|bolted|scurried off|dead)\b/, SHOVED = /\b(shoved|pushed|slid|dragged|moved|aside|sideways|knocked|toppled|tipped|kicked|rolled|swung)\b/;
 export function pieceOf(t) {
   const n = low(t.name), hit = THINGS.find(([w]) => w.test(n)); if (!hit || !hit[1] || GONE.test(low(t.now))) return null;
   let [, pic, h, where] = hit; if (pic === 'chest' && /\bopen/.test(low(t.now))) { pic = 'chest-open'; h = 155; } if (pic === 'torch' && OUT.test(low(t.now))) pic = 'torch-out';
@@ -59,7 +62,25 @@ const WAYS = [[/\bportcullis|iron gate\b/, 'portcullis', 460], [/\b(cell door|ba
   [/\b(stairs?|steps|stairway)\b.*\bdown\b|\bdown\b.*\b(stairs?|steps)\b|\bcellar\b/, 'stairs-down', 380], [/\b(stairs?|steps|stairway)\b/, 'stairs-up', 400], [/\b(tunnel|drain|pipe|sewer)\b/, 'tunnel', 400], [/\bladder\b/, 'ladder', 440], [/\b(warm|bright|lit)\b.*\b(doorway|arch|passage)\b/, 'arch-warm', 430], [/\b(arch|archway|doorway|passage|corridor|hall|cave|mouth|opening)\b/, 'arch-dark', 430]];
 
 /* ── Places nobody arranged by hand ─────────────────────────── */
-const PAINTED = { bridge: 'bridge', city: 'city', rooftops: 'rooftops', temple: 'temple' }, INSIDE = { mine: 'mine', forge: 'forge', crystal: 'crystal', cell: null };
+const PAINTED = { bridge: 'bridge', city: 'city', rooftops: 'rooftops', temple: 'temple' }, INSIDE = { forge: 'forge', crystal: 'crystal', cell: null };
+// Rooms: wall pieces first, then what stands on the floor. [piece, height, where, how likely]
+const ROOMS = {
+  cottage: { back: [['hearth', 400], ['wardrobe', 420, 0.6], ['bookcase', 400, 0.35], ['bed', 285, 0.8]], wall: [['window-cottage', 215], ['window-cottage', 215, 0.6], ['jar-shelf', 215, 0.5]], floor: [['round-table', 210], ['chair', 225, 0.8], ['rocking-chair', 225, 0.6]] },
+  tavern:  { back: [['hearth', 440]], wall: [['window-shuttered', 215], ['jar-shelf', 225], ['window-shuttered', 215, 0.6]], floor: [['counter', 215], ['round-table', 215], ['chair', 225], ['barrel', 165], ['round-table', 215, 0.6], ['plain-bench', 110, 0.6]] },
+  shop:    { back: [['wardrobe', 420, 0.5], ['bookcase', 410, 0.4]], wall: [['jar-shelf', 235], ['window-cottage', 225], ['jar-shelf', 235, 0.8]], floor: [['counter', 215], ['barrel', 160, 0.7], ['crate', 130, 0.7], ['basket', 100, 0.6]] },
+  tower:   { back: [['bookcase', 430], ['bookcase', 430, 0.5]], wall: [['window-round', 225], ['arrow-slit', 260, 0.7], ['torch', 185]], floor: [['round-table', 215], ['chair', 225], ['chest', 130, 0.6]], cold: true },
+  hall:    { back: [], wall: [['window-arched', 330], ['window-arched', 330], ['window-arched', 330, 0.7], ['torch', 185]], floor: [['plain-bench', 110], ['plain-bench', 110, 0.5], ['brazier', 200]] },
+  cave:    { back: [], wall: [], floor: [['boulder', 210], ['sharp-rocks', 190], ['rock-pile', 115], ['mushrooms', 105, 0.7], ['boulder-mossy', 180, 0.6]], rock: true },
+  mine:    { back: [], wall: [['torch', 185], ['torch', 185]], floor: [['rock-pile', 115], ['crate', 125], ['keg', 125, 0.6], ['sharp-rocks', 180, 0.6], ['bucket', 100, 0.6]], rock: true },
+};
+const INDOOR = { day: '#f4eadb', evening: '#dcb394', night: '#a99cae', storm: '#b9b6c0' }, SLIM = { chair: 0.6, 'rocking-chair': 0.8, bookcase: 0.75, wardrobe: 0.78, hearth: 0.92, 'window-arched': 0.72, 'arrow-slit': 0.5, torch: 0.5, 'plain-bench': 2, counter: 1.45, barrel: 0.8 };
+function furnish(place, taken) {
+  const r = roll(place.id + place.name), R = ROOMS[place.art], there = new Set(place.things.map(t => pieceOf(t)?.pic).filter(Boolean)), out = [], floor = [];
+  const spot = (xs, w, busy) => xs.map(x => [r(), x]).sort((a, b) => a[0] - b[0]).map(v => v[1]).find(x => !clash(x, w, busy));
+  const add = (list, xs, busy, y, where) => { for (const [pic, h, odds = 1] of list) { const lucky = r() < odds, w = h * (SLIM[pic] || 1.05) + 26, x = spot(xs, w, busy); if (!lucky || there.has(pic) || x === undefined) continue; busy.push({ x, w }); out.push({ pic, x, y: y(h), h, wall: where !== 'floor' }); } };
+  const every = Array.from({ length: 24 }, (_, i) => 130 + i * 72); add(R.back, every, taken, () => WALL + 14, 'back'); add(R.wall, every, taken, h => 330 + Math.round(h / 1.15), 'wall');
+  add(R.floor, [230, 390, 860, 1060, 1240, 1430, 1610, 1780], floor, h => 905 + Math.round(r() * 45) + (h < 140 ? 20 : 0), 'floor'); return out;
+}
 const SKY = { day: 'sky-day', evening: 'sky-evening', night: 'sky-night', storm: 'sky-storm' };
 const AMBIENT = { day: '#ffffff', evening: '#eab596', night: '#7c90d6', storm: '#95a3bd' }, HAZE = { day: '#a9cdf0', evening: '#d98a55', night: '#24407f', storm: '#33495f' };
 // Sky, mountains, trees, houses, water and ground: different for every place, but always
@@ -107,13 +128,14 @@ const ROW = [1140, 840, 1400, 1620, 1790, 300, 160, 980, 480], BACK = [700, 1230
 /* place: a scene from the map. w: the world. set: the arrangements made by hand.
    Fills in the spots that are missing and returns what the page draws. */
 export function arrange(place, w, set = {}, back = false) {
-  const own = set[place.id] || {}, here = place.people.concat(w.party || []), pieces = [], lamps = (own.lamps || []).map(l => ({ ...l })), taken = [], inside = !!own.room || place.art in INSIDE;
-  const sky = own.sky || (inside && !own.outside ? null : w.sky || (own.outside ? 'night' : 'day')), outside = !inside || own.outside;
+  const own = set[place.id] || {}, here = place.people.concat(w.party || []), pieces = [], lamps = (own.lamps || []).map(l => ({ ...l })), taken = [], inside = !!own.room || place.art in INSIDE || (place.art in ROOMS && !own.outside);
+  const room = !own.room && !own.outside && ROOMS[place.art], sky = own.sky || (inside && !own.outside ? null : w.sky || (own.outside ? 'night' : 'day')), outside = !inside || own.outside;
   const lit = (pic, x, y, h, on = true) => { const l = LAMP[pic]; if (l && on) lamps.push({ x, y: Math.round(y - h * (1 - l[0])), r: l[1], id: pic }); };
 
   /* What the room is made of */
   const s = { id: place.id, ambient: own.ambient || (outside ? AMBIENT[sky] : '#9a93a0') };
   if (own.room) s.room = own.room; else if (own.outside) Object.assign(s, { sky: SKY[sky], ground: own.ground });
+  else if (room) { s.room = `room-${place.art}`; s.ambient = room.rock || room.cold ? '#a3a7ba' : INDOOR[w.sky] || INDOOR.day; }
   else if (PAINTED[place.art]) { s.room = `typing/img/place-${PAINTED[place.art]}.webp`; if (sky === 'day') s.ambient = '#ffffff'; }
   else if (inside) { s.room = INSIDE[place.art] ? `typing/img/place-${INSIDE[place.art]}.webp` : 'room-dungeon'; s.ambient = '#b9b2c4'; }
   else { place.scene ??= landscape(place); const { gloom, ...land } = place.scene; Object.assign(s, { sky: SKY[sky], ...land }); if (gloom && sky === 'day') s.ambient = gloom;
@@ -125,14 +147,18 @@ export function arrange(place, w, set = {}, back = false) {
   for (const d of own.decor || []) { pieces.push({ ...d, id: `decor-${pieces.length}`, wall: d.wall !== false }); lit(d.pic, d.x, d.y, d.h); }
 
   /* Ways out */
-  const ways = place.exits; ways.forEach((e, i) => {
-    const def = own.exits?.[e.id], field = !def && outside, hit = def || (field ? openAir(e) : WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean)); if (!hit) return;
-    const spot = e.spot || { x: def?.x ?? (field && place.scene?.far.some(f => f.home) ? [940, 1440, 440][i % 3] : Math.round((i + 1) * 1920 / (ways.length + 1))), y: def?.y ?? (field && /^bridge/.test(hit.pic) ? 915 : null) ?? (hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL) }; if (!e.spot) e.spot = spot;
+  const ways = place.exits, light = w.sky || 'day', clear = (e, i) => { const set = ways.filter(q => q !== e && q.spot).map(q => q.spot.x), first = Math.round((i + 1) * 1920 / (ways.length + 1)); return [first, 480, 1440, 960, 1700, 220, 1200, 720].find(x => set.every(q => Math.abs(q - x) > 330)) ?? first; };
+  ways.forEach((e, i) => {
+    const def = own.exits?.[e.id], field = !def && outside, hit = def || (field ? openAir(e) : WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean)) || (room && { pic: room.rock ? 'cave' : 'door-oak', h: room.rock ? 375 : 420 }); if (!hit) return;
+    const spot = e.spot || { x: def?.x ?? (field && place.scene?.far.some(f => f.home) ? [940, 1440, 440][i % 3] : clear(e, i)), y: def?.y ?? (field && /^bridge/.test(hit.pic) ? 915 : null) ?? (hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL) }; if (!e.spot) e.spot = spot;
     const open = !e.blocked, pic = open && OPENS[hit.pic] ? OPENS[hit.pic] : hit.pic, h = hit.h || 430; taken.push({ x: spot.x, w: h * (hit.pic === 'grate' ? 1.8 : 0.95), way: true });
-    pieces.push({ id: `way-${e.id}`, pic, x: spot.x, y: spot.y, h, wall: hit.pic !== 'grate', beyond: def?.beyond || (field && hit.pic !== 'tunnel' ? 'none' : 'dark'), name: e.name, soft: hit.pic === 'block' });
+    pieces.push({ id: `way-${e.id}`, pic, x: spot.x, y: spot.y, h, wall: hit.pic !== 'grate', beyond: def?.beyond || (field && hit.pic !== 'tunnel' ? 'none' : room && !room.rock && /^back to /i.test(e.name) ? light : 'dark'), name: e.name, soft: hit.pic === 'block' });
     if (def?.behind && !open) pieces.push({ id: `shut-${e.id}`, ...def.behind, x: spot.x, y: spot.y, wall: true, z: 29, beyond: 'dark' });
     if (hit.pic === 'arch-warm') lamps.push({ x: spot.x, y: spot.y - 170, r: 330, id: 'warm' });
   });
+
+  /* A room furnishes itself once, around its doors, and stays that way. */
+  if (room) { place.scene ??= { furniture: furnish(place, taken.map(t => ({ ...t, w: t.w + 20 }))) }; const doors = taken.slice(); (place.scene.furniture || []).forEach((f, i) => { if (f.wall && clash(f.x, f.h * 0.6, doors)) return; pieces.push({ ...f, id: `f-${i}`, beyond: light }); lit(f.pic, f.x, f.y, f.h); taken.push({ x: f.x, w: f.h * (SLIM[f.pic] || 1.05), way: f.wall }); }); }
 
   /* Things */
   const table = () => pieces.find(p => /table$/.test(p.pic)); let small = 0;
@@ -145,13 +171,14 @@ export function arrange(place, w, set = {}, back = false) {
       const near = table();
       if (def?.x !== undefined) t.spot = { x: def.x, y: def.y };
       else if (p.where === 'small' && near && small < 3 && !SHOVED.test(low(t.now))) t.spot = { on: near.id, dx: Math.round(near.h * (-0.42 + 0.34 * small++)) };
+      else if (p.where === 'air') t.spot = { x: free(BACK, 60, taken), y: 700 + seed(t.name) % 60 };
       else if (p.where === 'wall') t.spot = { x: free(BACK, wide, taken), y: 590 };
       else if (p.where === 'back') t.spot = { x: free(BACK, wide, taken), y: WALL + 16 };
       else { const x = free(ROW, wide, taken.filter(k => !k.way)); t.spot = p.where === 'small' ? { x: x + seed(t.name) % 60 - 30, y: 960 + seed(t.name) % 80 } : { x, y: (s.water ? 945 : 880) + seed(t.name) % (s.water ? 35 : 60) }; }
     }
     const under = t.spot.on && pieces.find(q => q.id === t.spot.on), x = under ? under.x + t.spot.dx : t.spot.x ?? 960, y = under ? under.y - under.h * 0.86 : t.spot.y ?? 960;
     if (!under) taken.push({ x, w: wide });
-    pieces.push({ id: t.id, pic: p.pic, x, y: Math.round(y), h: p.h, wall: p.where === 'wall' || p.where === 'back' || !!def?.wall, on: !!under, z: under ? under.y + 1 : undefined, name: t.name });
+    pieces.push({ id: t.id, pic: p.pic, x, y: Math.round(y), h: p.h, wall: p.where === 'wall' || p.where === 'back' || p.where === 'air' || !!def?.wall, on: !!under, z: under ? under.y + 1 : undefined, name: t.name });
     lit(p.pic, x, y, p.h, !OUT.test(low(t.now)));
   }
 
@@ -161,9 +188,9 @@ export function arrange(place, w, set = {}, back = false) {
   if (!own.noHero) figure('hero', w.hero?.who === 'girl' ? 'girl' : 'boy', w.pose, hero, { down: !!w.dead });
   for (const p of here) {
     if ((own.hide || []).includes(p.id) && !p.with) continue;
-    const who = cast[p.id] || (/\bcaptain\b/i.test(p.name) ? 'captain' : /\b(guard|soldier|watchman|sentry|guardsman)\b/i.test(p.name) ? ['guard-spear', 'guard-lantern', 'guard-young'][seed(p.id) % 3] : null); if (!who) continue;
+    const who = cast[p.id] || (/\bcaptain\b/i.test(p.name) ? 'captain' : /\b(guard|soldier|watchman|sentry|guardsman)\b/i.test(p.name) ? ['guard-spear', 'guard-lantern', 'guard-young'][seed(p.id) % 3] : null), beast = !who && pieceOf({ name: p.name }), pet = beast && BEASTS.has(beast.pic) ? beast : null; if (!who && !pet) continue;
     if (p.spot?.at !== place.id || used.includes(p.spot.x)) p.spot = { at: place.id, x: (p.with ? own.party || [hero - 170, hero + 190, hero - 330] : []).concat(stand, [380, 200]).find(x => !used.includes(x)) ?? 1400 };
-    used.push(p.spot.x); figure(p.id, who, p.state === 'ok' || !p.state ? p.pose : 'stand', p.spot.x, { name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' });
+    used.push(p.spot.x); if (pet) { people.push({ id: p.id, pic: pet.pic, x: p.spot.x, y: 1036, h: pet.h, flip: p.spot.x < hero, name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' }); continue; } figure(p.id, who, p.state === 'ok' || !p.state ? p.pose : 'stand', p.spot.x, { name: p.name, down: !!p.state && p.state !== 'ok', still: p.state === 'dead' });
   }
   return { ...s, pieces, lamps: outside && sky === 'day' ? [] : lamps.slice(0, 7), people };      // a lamp does not show in daylight
 }

@@ -266,7 +266,7 @@ export function createMathemagics(lib) {
   async function makePlace(env, uid, S, exit) {
     const { w, map, place: from } = S; if (map.places.has(exit.id)) return;
     const L = await lore(env), ways = map.paths, s = { made: [...map.places.values()].filter(p => p.body.gen).length, gem: [...map.places.values()].some(p => p.body.gem) };
-    const roll = R.rollPlace(from.art, { facts: w.facts, threads: w.threads, made: s.made, gemGiven: s.gem }, exit.land);
+    const roll = R.rollPlace(from.art, { facts: w.facts, threads: w.threads, made: s.made, gemGiven: s.gem }, R.landOf(exit.name) || exit.land);
     let raw;
     for (let go = 0; go < 2; go++) {
     const t0 = Date.now();
