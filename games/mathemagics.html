@@ -18,6 +18,7 @@ body.fight #here{display:none}
 /* A scene is 1920 x 1080, scaled to its box and standing on the bottom edge. */
 .scene{position:absolute;left:50%;bottom:0;width:1920px;height:1080px;margin-left:-960px;transform-origin:50% 100%}
 .scene .base{position:absolute;top:0;width:1920px;height:1080px;object-fit:cover;object-position:50% 100%}.scene .band{position:absolute;width:1920px;height:auto}.scene .mir{transform:scaleX(-1)}
+.scene .edge{position:absolute;z-index:3500;height:300px;filter:brightness(.5) saturate(.8) blur(2px)}.scene .edge.l{left:calc(960px - var(--half,960px))}.scene .edge.r{right:calc(960px - var(--half,960px))}.scene .e-branch,.scene .e-vines{top:calc(1080px - var(--tall,1080px))}.scene .e-vines{height:330px}.scene .e-grass{bottom:-40px;height:260px;margin:0 -120px}.scene .e-bushes{bottom:-90px;height:270px;margin:0 -170px}
 .scene .p{position:absolute;display:block;transition:left .9s ease,top .6s ease,opacity .6s}.scene .p>*{position:absolute;bottom:0;left:0;height:100%;width:auto;max-width:none;transform:translateX(-50%)}.scene .p .in{display:block}.scene .in img{height:100%;width:auto;display:block;max-width:none}
 .scene .p.flip .in img,.scene .p.flip .in i{transform:scaleX(-1)}.scene .in i{position:absolute;inset:0;-webkit-mask-size:100% 100%;mask-size:100% 100%}.scene .p.new{opacity:0}
 .scene .wall .in img{filter:drop-shadow(0 0 9px rgba(4,5,10,.75))}.scene .soft .in img{filter:none;-webkit-mask-image:radial-gradient(closest-side,#000 58%,transparent 98%);mask-image:radial-gradient(closest-side,#000 58%,transparent 98%)}
@@ -118,16 +119,18 @@ new ResizeObserver(()=>{ more(); }).observe($('pages'));
 /* ── The picture ──────────────────────────────────────────── */
 // Everything drawn here comes from the saved tables: who is here, what is here, which ways are open.
 const src=n=>n.includes('/')?n:`mathemagics/${n}.webp`, px=n=>Math.round(n)+'px';
-const VIEW={night:'linear-gradient(#091c50,#1b3c86 78%,#3d434f 79%)',day:'linear-gradient(#2f86dc,#a6d4f4 78%,#7f8a5a 79%)',evening:'linear-gradient(#254a7c,#f0953a 78%,#6d5a4a 79%)',dark:'linear-gradient(#030408,#0a0c14)'};
+const VIEW={none:'none',night:'linear-gradient(#091c50,#1b3c86 78%,#3d434f 79%)',day:'linear-gradient(#2f86dc,#a6d4f4 78%,#7f8a5a 79%)',evening:'linear-gradient(#254a7c,#f0953a 78%,#6d5a4a 79%)',dark:'linear-gradient(#030408,#0a0c14)'};
 function makeScene(box){ const root=document.createElement('div'); root.className='scene'; box.replaceChildren(root); const made=new Map(); let base='', view=''; const dark=document.createElement('div'), fire=document.createElement('div'); dark.className='dark'; fire.className='fire';
-  const fit=()=>{ const w=box.clientWidth,h=box.clientHeight; if(!w||!h) return; root.style.transform=`scale(${Math.max(h/1080,Math.min(w/1920,h/800))})`; }; new ResizeObserver(fit).observe(box); fit();
+  const fit=()=>{ const w=box.clientWidth,h=box.clientHeight; if(!w||!h) return; const k=Math.max(h/1080,Math.min(w/1920,h/800)); root.style.transform=`scale(${k})`; root.style.setProperty('--half',px(w/k/2)); root.style.setProperty('--tall',px(h/k)); }; new ResizeObserver(fit).observe(box); fit();
   const img=(n,c)=>{ const i=new Image(); i.alt=''; i.src=src(n); i.className=c||''; i.draggable=false; return i; };
   // A painting is 1920 wide. On a wide screen its sides go on as a mirror of themselves.
   const wide=(n,c,top,z)=>[-1,0,1].map(k=>{ const i=img(n,c+(k?' mir':'')); i.style.left=k*1919+'px'; if(top!==undefined){ i.style.top=px(top); i.style.height=px(1086-top); } i.style.zIndex=z; return i; });
-  function ground(s){ const key=JSON.stringify([s.room,s.sky,s.ground,s.water,s.far]); if(key===base) return; base=key; root.replaceChildren(); made.clear();
+  function ground(s){ const key=JSON.stringify([s.room,s.sky,s.ground,s.water,s.far,s.edge]); if(key===base) return; base=key; root.replaceChildren(); made.clear();
     if(s.room) root.append(...wide(s.room,'base',undefined,0)); else { root.append(...wide(s.sky,'base',undefined,0));
       (s.far||[]).forEach((f,i)=>{ for(const k of [0,-1,1]){ const d=document.createElement('div'); d.className='p'; d.style.cssText=`left:${f.x+k*1980}px;top:${f.y-f.h}px;height:${f.h}px;z-index:${f.front?22:2}`; if(f.front) d.classList.add('gr'); const u=src(f.pic); d.style.setProperty('--w',px(f.h*.8)); d.innerHTML=(f.front?'<span class="sh"></span>':'')+`<span class="in"><img alt="" src="${u}" style="position:relative">${f.haze?`<i style="background:${s.haze};opacity:${f.haze};-webkit-mask-image:url(${u});mask-image:url(${u})"></i>`:''}</span>`; root.append(d); } });
       if(s.water) root.append(...wide(s.water,'band',s.water==='sea'?790:s.water==='lake'?770:762,20)); root.append(...wide(s.ground,'band',s.water?884:806,21)); }
+    // Branches and grass close to the eye, held to the edges of the frame whatever its shape.
+    for(const e of s.edge||[]){ const [n,side]=e.split('-'), i=img('front-'+n+(n==='branch'?'-'+side:''),`edge e-${n} ${side==='right'?'r':'l'}`); root.append(i); }
     root.append(dark,fire); }
   function put(p,who,s,first){ let d=made.get(p.id); if(!d){ d=document.createElement('div'); d.innerHTML='<span class="in"></span>'; if(!first) d.classList.add('new'); root.append(d); made.set(p.id,d); requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('new'))); }
     const fresh=d.classList.contains('new'); d.className=['p',who?'who':'',p.wall?'wall':'',p.soft?'soft':'',p.flip?'flip':'',p.down?'down':'',who&&s.wade&&!p.down?'wade':'',fresh?'new':''].join(' ');
