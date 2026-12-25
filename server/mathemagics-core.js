@@ -55,48 +55,41 @@ export const LAWS = {
   adds:   { name: 'It adds up', say: 'Your heart still carries the last spell until you have rested.' },
   home:   { name: 'Say where it goes', say: 'Energy always goes somewhere. If you do not say where, it chooses, and it chooses badly.' },
   gem:    { name: 'Gems', say: 'A gem carries energy so your heart does not have to. Each holds only so much, and it can give only what is inside it.' },
+  wave:   { name: 'A wave can cross a gap', say: 'When nothing joins you to a thing, shape the energy as a sine wave that matches it. Upside down, the wave pulls instead of pushing.' },
   burst:  { name: 'A gem can burst', say: 'Push too much through a gem and it breaks. What was inside leaps to the most fragile thing nearby.' },
   wobble: { name: 'Nearly right', say: 'A number that is almost true works, but badly.' },
 };
 export function learn(w, id) { if (!LAWS[id] || w.laws.includes(id)) return null; w.laws.push(id); return `You have worked something out: ${LAWS[id].name}`; }
 
 // Can the hero put a hand on it? They may step up to anything that stays still.
+const WAVE = /\b(sine|sin|waves?|ripples?|frequency|wavelength|amplitude|hertz|pulse|resonan\w*)\b/i;
+export const wantsWave = text => WAVE.test(text);
+export const heldBy = (here, name) => { for (const p of here) { const t = find(list(p.holds), name); if (t) return { t, p }; } return null; };
 export function reachOf(v, text, w, place, here) {
   if (find([...w.items, ...w.gems], v.thing)) return true;
-  if (/\b(touch|touching|hold|holding|grip|palm|palms|hand|hands|fist|press|grab|lean)\b/i.test(text) && !find(here, v.thing)) return true;
-  const person = find(here, v.thing); if (person) return person.with || !['ok', undefined].includes(person.state) || v.reach === 'near';
+  const theirs = heldBy(here, v.thing), person = !theirs && find(here, v.thing);
+  if (/\b(touch(ing)?|hold(ing)?|grip(ping)?|grab(bing)?|press(ing)?|lean(ing)?)\b|\b(hands?|palms?|fist|fingers?)\s+(is |are )?(on|against|to|flat|around|over)\b/i.test(text) && !person && !theirs) return true;
+  if (theirs) return !awake(theirs.p) || theirs.p.with || v.reach === 'near';
+  if (person) return person.with || !['ok', undefined].includes(person.state) || v.reach === 'near';
   const t = find(place.things, v.thing); if (t) return (t.height || 0) <= 2.5 && !(t.speed > 0 && v.reach === 'far');
   if (find(place.exits, v.thing)) return true;
   return v.reach !== 'far';
 }
 const kgIn = t => { const m = /([\d.,]+)\s*kg/i.exec(t || ''); return m ? Number(m[1].replace(',', '')) : null; };
 
+// What is being moved, from the record of it. The steps to solve are made in mathemagics-sums.js.
 export function spellOf(v, place, w, here = []) {
   const form = FORMS[v.form] ? v.form : null; if (!form) return null;
-  const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing), person = !thing && find(here, v.thing), exit = !thing && !person && find(list(place?.exits), v.thing);
-  const s = { form, thing: line(thing?.name || person?.name || v.thing, 60) || 'it', from: line(v.from, 60), to: line(v.to, 60) };
-  s.mass = nice(num(thing?.mass ?? (person ? 70 : kgIn(exit?.blocked) ?? v.mass), 0.01, 10000, 1));
+  const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing) || heldBy(here, v.thing)?.t, person = !thing && find(here, v.thing), exit = !thing && !person && find(list(place?.exits), v.thing);
+  const s = { form, flow: FORMS[form].flow, id: thing?.id, exit: exit?.id, thing: line(thing?.name || person?.name || exit?.name || v.thing, 60).replace(/^an? /i, 'the ') || 'it', from: line(v.from, 60), to: line(v.to, 60) };
+  const real = thing?.mass ?? (person ? 70 : kgIn(exit?.blocked)); s.mass = real > 0 ? Number(Number(real).toPrecision(2)) : nice(num(v.mass, 0.01, 10000, 1));
+  // Its weight is news to the hero unless they have weighed it or can see it written on the way out.
+  s.unweighed = !!thing && !thing.weighed && !list(place?.exits).some(e => kgIn(e.blocked) === thing.mass);
   if (form === 'lift') { s.height = Math.max(0.5, Math.round(num(v.height, 0.1, 100, 1) * 2) / 2); s.energy = s.mass * 10 * s.height; }
-  if (form === 'push' || form === 'stop') { s.speed = int(form === 'stop' ? thing?.speed || v.speed : v.speed, 1, 100, 4); s.energy = 0.5 * s.mass * s.speed ** 2; }
+  if (form === 'push' || form === 'stop') { s.real = form === 'stop' && thing?.speed > 0; s.speed = int(form === 'stop' ? thing?.speed || v.speed : v.speed, 1, 100, 4); s.energy = 0.5 * s.mass * s.speed ** 2; }
   if (form === 'heat' || form === 'cool') { s.stuff = HEAT[v.stuff] ? v.stuff : 'other'; s.c = HEAT[s.stuff]; s.change = Math.max(1, int(v.change, 1, 500, 10)); s.energy = s.mass * s.c * s.change; }
-  s.energy = tidy(s.energy);
+  s.stuff ||= line(v.stuff, 20); s.energy = tidy(s.energy);
   return s;
-}
-
-// What the kid is shown. The answer itself never leaves the server.
-export function spellAsk(s, known) {
-  const kg = `${s.mass} kg`;
-  const facts = s.form === 'lift' ? [`${s.thing}: ${kg}`, `Rise: ${s.height} m`, 'Pull of the earth: 10']
-    : s.speed ? [`${s.thing}: ${kg}`, `Speed: ${s.speed} m each second`]
-    : [`${s.thing}: ${kg}`, `Heat number for ${s.stuff}: ${s.c}`, `Change: ${s.change} degrees`];
-  return { facts, eq: known ? FORMS[s.form].eq : null, say: known ? FORMS[s.form].say : 'You can feel there is one true number here. You were never taught how to find it.', ask: 'How many joules?' };
-}
-
-// Close enough counts: 5% is clean, so 9.8 and 10 both work. 20% wobbles.
-export function judgeAnswer(s, answer) {
-  const a = Number(answer); if (!Number.isFinite(a)) return 'wrong';
-  const off = Math.abs(a - s.energy) / s.energy;
-  return off <= 0.05 ? 'true' : off <= 0.2 ? 'close' : 'wrong';
 }
 
 export const gemRoom = g => g.cap - g.held;
@@ -208,7 +201,12 @@ export function fadeMoods(people) { for (const p of people) for (const k of MOOD
 /* w: the world. place: where the hero is. here: the people present.
    outcome: 'won' when a challenge was just passed, 'lost' when failed, else null.
    teacher: true when someone who may explain the laws is here and awake. */
-export function applyChanges(w, place, here, raw, outcome, teacher = false) {
+// The lists say where things are, so a fact that says it too would only go stale.
+const tellsWhere = (fact, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '')}\\b`, 'iu').test(fact) && /\b(has|have|holds?|keeps?|carr(?:y|ies)|wears?|hangs?|lies|sits|pocket|belt|apron|cord|string|hook|rack)\b/i.test(fact);
+export const keyHeld = (w, here, x) => !!x.key && (w.items.some(i => i.id === x.key) || here.some(p => p.with && awake(p) && list(p.holds).some(i => i.id === x.key)));
+export const inTheWay = (x, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '') || '~'}\\b`, 'iu').test(x.blocked);
+export function openWay(w, x) { x.blocked = ''; w.tries = 0; w.facts = w.facts.filter(f => !(f.toLowerCase().includes(bare(x.name)) && /\b(lock|block|shut|barred|closed)/i.test(f))); return `The way is open: ${x.name}.`; }
+export function applyChanges(w, place, here, raw, outcome, teacher = false, oneOfAKind = () => false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id) || find(here, id);
   // Someone new steps in and is remembered as a person from then on.
@@ -232,40 +230,54 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false) {
     if (ch.leaves && !p.with && awake(p)) p.gone = line(ch.leaves === true ? '' : ch.leaves, 60) || 'away';
   }
   let paid = false;
-  for (const t of list(c.take).slice(0, 4)) {
-    const src = find(place.things, t?.name), giver = who(t?.from);
-    if (src ? src.mass > CARRY : !giver) continue;
-    if (!src && (find(w.items, t.name) || find(place.exits, t.name) || find(here, t.name))) continue;
-    const got = src || { name: line(t.name, 40), mass: num(t.mass, 0.01, CARRY, 0.5) };
-    if (src) place.things.splice(place.things.indexOf(src), 1);
-    if (got.coins) { w.coins += got.coins; paid = true; news.push(`+${got.coins} coins`); }
-    else if (got.joules) { w.gems.push({ name: got.name, cap: got.joules, held: 0 }); news.push(w.laws.includes('gem') ? `You have ${got.name}. It can hold ${got.joules} joules.` : `You have ${got.name}.`); }
-    else { w.items.push({ name: got.name.replace(/ (on|in|at|under|by) the .*$/, ''), mass: got.mass, ...(got.weapon ? { weapon: got.weapon } : {}) }); news.push(`You have ${w.items.at(-1).name}.`); }
+  const moves = list(c.move).concat(list(c.take).map(t => ({ ...t, to: 'hero' })), list(c.lose).map(n => ({ name: n, to: 'gone', mine: true })), list(c.gone).map(n => ({ name: n, to: 'gone', loose: true })));
+  for (const m of moves.slice(0, 6)) {
+    if (!m?.name) continue;
+    const to = /^(hero|you|me)$/i.test(m.to) ? 'hero' : /^gone$/i.test(m.to) ? 'gone' : who(m.to) || 'here';
+    // Where it is now. Each thing is in one place, so it leaves there when it arrives.
+    const spots = [m.loose || to === 'hero' ? null : w.items, m.loose || to === 'hero' ? null : w.gems, m.mine || to === 'here' ? null : place.things, ...(m.mine || m.loose ? [] : here.filter(p => p !== to).map(p => (p.holds ||= [])))].filter(Boolean);
+    const box = spots.find(b => find(b, m.name)), src = box && find(box, m.name), giver = who(m.from);
+    if (src && to !== 'gone' && src.mass > CARRY && to !== 'here') continue;
+    if (src && to === 'gone' && box === place.things && src.joules) continue;
+    if (!src) {
+      // Something new may only come from somebody, and never a second one of what is already known.
+      if (to !== 'hero' || !giver || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
+    }
+    const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) }; if (src) box.splice(box.indexOf(src), 1);
+    if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
+    if (to === 'gone') continue;
+    delete got.now; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, ''); w.facts = w.facts.filter(f => !tellsWhere(f, got.name));
+    if (to === 'hero') {
+      if (got.coins) { w.coins += got.coins; paid = true; news.push(`+${got.coins} coins`); }
+      else if (got.joules || got.cap) { w.gems.push({ id: got.id, name: got.name, mass: got.mass, cap: got.joules || got.cap, held: got.held || 0 }); news.push(w.laws.includes('gem') ? `You have ${got.name}. It can hold ${got.joules || got.cap} joules.` : `You have ${got.name}.`); }
+      else { w.items.push({ ...got, height: 0, speed: 0 }); news.push(`You have ${got.name}.`); }
+    } else { const t = got.cap ? { id: got.id, name: got.name, mass: got.mass, joules: got.cap, held: got.held, height: 0, speed: 0, fragile: 6 } : got; if (to === 'here') place.things.push({ fragile: 3, ...t, height: 0, speed: 0 }); else (to.holds ||= []).push(t); }
   }
-  for (const n of list(c.lose).slice(0, 4)) { const i = w.items.findIndex(x => same(x.name, n)); if (i >= 0) news.push(`You no longer have ${w.items.splice(i, 1)[0].name}.`); }
   const coins = int(c.coins, -500, 15, 0); if (coins && !(paid && coins > 0)) { const was = w.coins; w.coins = Math.max(0, w.coins + coins); if (w.coins !== was) news.push(w.coins > was ? `+${w.coins - was} coins` : `−${was - w.coins} coins`); }
   // The AI can bruise, never kill.
   const hurt = int(c.hurt, 0, 10, 0); if (hurt) w.health = Math.max(5, w.health - hurt);
   for (const id of list(c.open).slice(0, 3)) {
     const x = place.exits.find(e => e.id === id) || find(place.exits, id); if (!x?.blocked) continue;
-    const helper = here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7));
-    if (outcome === 'won' || helper) { x.blocked = ''; delete x.see; w.tries = 0; news.push(`The way is open: ${x.name}.`); }
+    const helper = !x.key && here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7));
+    if (outcome === 'won' || helper || keyHeld(w, here, x)) news.push(openWay(w, x));
   }
+  // Somebody said where a way leads, or a hidden one was found.
+  for (const id of list(c.told).slice(0, 3)) { const x = place.exits.find(e => e.id === id); if (x) x.told = true; }
+  for (const id of list(c.found).slice(0, 1)) { const x = list(place.hidden).find(e => e.id === id) || find(list(place.hidden), id); if (x) { x.known = true; news.push(`You have found a way: ${x.name}.`); } }
   // Things remember what happened to them. One new thing a page may come to light.
   let fresh = 0;
   for (const t of list(c.things).slice(0, 5)) {
     const name = line(t?.name, 50), now = line(t?.now, 120); if (!name || !now) continue;
     // Never a second copy of a door, a person or something in the hero's pack.
-    if (find(here, name) || find(w.items, name)) continue;
-    const at = find(place.things, name) || find(place.exits, name);
+    if (find(here, name)) continue;
+    const at = find(w.items, name) || find(place.things, name) || heldBy(here, name)?.t || find(place.exits, name);
     if (at) at.now = now;
-    else if (Number(t.mass) > 0 && place.things.length < 14 && !fresh++) place.things.push({ name, mass: num(t.mass, 0.001, 500, 1), height: 0, speed: 0, fragile: 3, now });
+    else if (Number(t.mass) > 0 && place.things.length < 14 && !oneOfAKind(name) && !fresh++) place.things.push({ name, mass: num(t.mass, 0.001, 500, 1), height: 0, speed: 0, fragile: 3, now });
   }
-  for (const n of list(c.gone).slice(0, 3)) { const i = place.things.indexOf(find(place.things.filter(x => !x.joules), n)); if (i >= 0) place.things.splice(i, 1); }
   // Numbers refer to the lists as they were shown, so drop first, then add.
   const untrue = numbered(c.untrue, 'F'), closed = numbered(c.closed, 'Q');
   w.facts = w.facts.filter((_, i) => !untrue.has(i)); w.threads = w.threads.filter((_, i) => !closed.has(i));
-  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t) w.facts = addLine(w.facts, t, 24); }
+  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t && ![...w.items, ...place.things, ...here.flatMap(p => list(p.holds))].some(x => tellsWhere(t, x.name))) w.facts = addLine(w.facts, t, 24); }
   const th = line(c.thread, 160); if (th) w.threads = addLine(w.threads, th, 5);
   // What the hero is after, and what they have promised.
   const kept = numbered(c.kept, 'P'); w.promises = w.promises.filter((_, i) => !kept.has(i));
@@ -310,9 +322,10 @@ export function checkPlace(raw, roll, id, back) {
   for (let i = 0; things.length < 5; i++) things.push({ name: STOCK.name[i], mass: STOCK.mass[i], height: 0, speed: 0, fragile: STOCK.fragile[i] });
   if (roll.gem) things.push({ name: line(raw?.gem, 50) || 'a dull blue gem', mass: 0.05, height: 0, speed: 0, fragile: 6, joules: roll.gem });
   const used = new Set([back?.id]);
-  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: roll.next[i] || roll.land })).filter(e => e.name && !used.has(e.id));
+  const exits = list(raw?.exits).slice(0, 3).map((e, i) => ({ id: `${id}-${i + 1}`, name: line(e?.name, 60), blocked: line(e?.blocked, 120), land: roll.next[i] || roll.land, ...(e?.hidden ? { hidden: true } : {}) })).filter(e => e.name && !used.has(e.id));
   if (!exits.length) exits.push({ id: `${id}-1`, name: 'the path onward', blocked: '', land: roll.next[0] || roll.land });
-  if (exits.every(e => e.blocked)) exits[0].blocked = '';      // never a dead end
+  if (exits.every(e => e.hidden)) delete exits[0].hidden;
+  if (exits.filter(e => !e.hidden).every(e => e.blocked)) exits.find(e => !e.hidden).blocked = '';      // never a dead end
   if (back) exits.push({ id: back.id, name: `back to ${back.name}`, blocked: '' });
   return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(raw?.look, 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 2).filter(p => p?.name && p?.core).map((p, i) => newPerson(p, `${id}-p${i + 1}`)) };
 }
