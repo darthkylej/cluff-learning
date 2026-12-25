@@ -21,6 +21,7 @@ import * as R from './mathemagics-core.js';
 import * as M from './mathemagics-map.js';
 import * as Q from './mathemagics-sums.js';
 import * as G from './mathemagics-guard.js';
+import * as P from './mathemagics-scene.js';
 
 const MODEL = 'claude-haiku-5-5';
 const MONTHLY_CAP = 10;                 // dollars a month, everyone together
@@ -76,7 +77,7 @@ Then the story.
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
 const CHANGES = `After the full story write a line with only === and then one JSON object. Never leave out the === line. Leave out anything that did not change:
-{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","ideas":["","",""]}
+{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
 - feel and mood are changes, from -4 to 4. A small kindness is 1. Debt up to 6 for something huge. feel is toward the hero.
 - where: always say it. It is "here" unless the hero is on the far side of a way out when the page ends.
 - move: every time something changes hands, is picked up, put down, thrown or used up. here means lying in this place, gone means destroyed or used up. Leave out what stayed where it was.
@@ -204,7 +205,7 @@ export function createMathemagics(lib) {
   // The world's own record. What is carried, who follows and where the hero has been are in the tables.
   const lean = ({ items, gems, party, been, away, ...w }) => w;
   const free = (env, uid) => query(env, `UPDATE mathemage_worlds SET busy_until=NULL WHERE user_id=$1`, [uid]);
-  const THINGS = `id text, kind text, name text, place_id text, holder text, condition text, weight double precision, body jsonb`, PATHS = `id text, a text, b text, name_a text, name_b text, state text, obstacle text, key_id text, condition text, known boolean, told boolean, land text`, PLACES = `id text, name text, visited boolean, body jsonb`;
+  const THINGS = `id text, kind text, name text, place_id text, holder text, condition text, weight double precision, body jsonb`, PATHS = `id text, a text, b text, name_a text, name_b text, state text, obstacle text, key_id text, condition text, known boolean, told boolean, land text, look jsonb`, PLACES = `id text, name text, visited boolean, body jsonb`;
   const fields = t => t.split(', ').map(f => f.split(' ')[0]);
   const put = (table, cols, n, how) => `INSERT INTO ${table} (user_id, ${fields(cols).join(', ')}) SELECT $1, ${fields(cols).map(f => 'x.' + f).join(', ')} FROM jsonb_to_recordset($${n}::jsonb) AS x(${cols}) ${how}`;
   const over = (cols, more = '') => `ON CONFLICT (user_id, id) DO UPDATE SET ${fields(cols).filter(f => f !== 'id').map(f => `${f}=EXCLUDED.${f}`).join(', ')}${more}`;
@@ -238,7 +239,7 @@ export function createMathemagics(lib) {
   }
   // Books begun with an older version get what newer ones start with.
   function upToDate(w, L) {
-    w.laws ??= w.book.length ? ['exact'] : []; w.promises ??= []; w.goal ??= L.start.goal || ''; w.tries ??= 0; w.missed ??= 0; w.sums ??= []; w.math ??= [];
+    w.laws ??= w.book.length ? ['exact'] : []; w.promises ??= []; w.goal ??= L.start.goal || ''; w.tries ??= 0; w.missed ??= 0; w.sums ??= []; w.math ??= []; w.sky ??= w.outside ? 'day' : 'night';
     return w;
   }
   // People known from elsewhere who step in are moved, never copied.
@@ -255,7 +256,10 @@ export function createMathemagics(lib) {
     const come = S.map.elsewhere().filter(p => R.acts(story, p.name)).map(p => ({ id: p.id }));
     await bring(env, uid, S, { arrive: [...(Array.isArray(changes?.arrive) ? changes.arrive : []), ...come] });
     for (const c of come) { const p = S.place.people.find(x => x.id === c.id); if (p?.state === 'out') p.state = 'ok'; } const here = S.place.people.concat(S.w.party);
-    return R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here), S.map.oneOfAKind);
+    const before = new Map(here.map(p => [p.id, p.mood.fear])), said = R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here), S.map.oneOfAKind);
+    // How everyone stands in the picture follows from what they just did.
+    for (const p of S.place.people.concat(S.w.party)) p.pose = P.poseOf(story, p.name, p.mood.fear - (before.get(p.id) ?? p.mood.fear));
+    S.w.pose = result === 'lost' || said.some(t => /^−\d+ health/.test(t)) ? 'startled' : /^(i )?(say|tell|ask|talk|answer|shout|whisper|beg|thank|offer|explain|promise|greet|lie)\b|["“]/i.test(S.aim || '') ? 'talk' : 'stand'; return said;
   }
 
   /* ── A place that has never been seen ───────────────────────── */
@@ -303,6 +307,7 @@ Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 
 Laws they have NOT worked out, never say these: ${Object.keys(R.LAWS).filter(l => !w.laws.includes(l)).map(l => R.LAWS[l].say).join(' ') || 'none'}
 
 THE PLACE: ${place.name}. ${place.look}
+Outside it is ${w.sky || 'night'}.
 What is going on here (yours to use, never to announce): ${place.trouble || 'nothing special'}
 Things here, as they are now: ${place.things.map(t => `${t.name} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ')}
 WAYS OUT, the whole map from here:
@@ -351,7 +356,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     return { hero: w.hero, health: R.healthNow(w), strain: Math.round(w.strain), coins: w.coins, items: w.items, gems: w.gems.map(g => w.laws.includes('gem') ? g : { name: g.name }), deaths: w.deaths, dead: w.dead,
       book: w.book.map(f => R.FORMS[f] ? { name: R.FORMS[f].name, eq: R.FORMS[f].eq, say: R.FORMS[f].say } : (L.hidden || []).find(h => h.form === f)?.page).filter(Boolean),
       laws: w.laws.map(l => R.LAWS[l]), math: w.math.map(m => Q.TOOLS[m]).filter(Boolean), goal: w.goal, promises: w.promises,
-      place: { id: place.id, name: place.name, art: place.art, things: place.things.map(t => t.name), exits: place.exits.map(e => ({ id: e.id, name: e.name, to: M.leadsTo(map, w, e), blocked: M.shutText(w, e), been: w.been.includes(e.id) })) },
+      place: { id: place.id, name: place.name, art: place.art, scene: P.arrange(place, w, L.scenes), things: place.things.map(t => t.name), exits: place.exits.map(e => ({ id: e.id, name: e.name, to: M.leadsTo(map, w, e), blocked: M.shutText(w, e), been: w.been.includes(e.id) })) },
       admin: map.admin, people: here.filter(p => p.state !== 'dead').map(p => ({ name: p.name, state: p.state || 'ok', with: p.with, ...(map.admin ? { values: p.values, mood: p.mood, feel: p.feel, mem: p.mem, holds: (p.holds || []).map(x => x.name) } : {}) })), ideas: (w.ideas || []).slice(0, 3).concat(w.tries && w.party.some(R.awake) ? `Ask ${w.party.find(R.awake).name} which way to go` : []), challenge: challengeView(w) };
   }
 
@@ -389,6 +394,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     place.people = place.people.filter(p => !p.with);
     for (const p of w.party.filter(p => !p.with)) place.people.push(p);
     w.party = w.party.filter(p => p.with);
+    P.arrange(place, w, (await lore(env)).scenes);          // every new thing gets its spot, and keeps it
     return save(env, uid, S, entries);
   }
   const setCheckpoint = (env, uid, S, at, w = S.w) => query(env, `UPDATE mathemage_worlds SET checkpoint=$2::jsonb WHERE user_id=$1`, [uid, JSON.stringify({ state: w, place: S.place, log: at })]);

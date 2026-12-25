@@ -465,6 +465,15 @@ An adventure the player lives inside. They type anything; the story follows.
   takes it once the challenge is won, and `where` in the AI's notes lets the map follow
   the story if the way is open. If it is not, the reader is told and the next page is
   corrected.
+- **The picture is drawn from the tables** (`server/mathemagics-scene.js`, migration 019).
+  `arrange` gives every person, thing and way out a painted piece and a spot. A spot is
+  chosen once and kept in the record (`spot`, or `look` on a path), so a room looks the
+  same on every visit and changes only when something moves. The castle rooms are laid
+  out by hand in the `scenes` row of `mathemage_lore`. Invented places get a landscape
+  from `LAND`, saved in the place. The page (`makeScene`) stacks the pieces from
+  `games/mathemagics/` and adds shadow, lamplight, haze and breathing. Pieces with a
+  `.hole.webp` have an opening that shows what lies beyond. To add a piece: cut it out,
+  save it there, and add a line to `THINGS`, `WAYS` or `LAND`.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and
   the code prints every known way from the paths table under it.
 - **Spell math** (`server/mathemagics-sums.js`) is one or more steps: measure and weigh a

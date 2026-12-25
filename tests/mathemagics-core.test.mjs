@@ -4,6 +4,7 @@ import * as R from '../server/mathemagics-core.js';
 import * as M from '../server/mathemagics-map.js';
 import * as Q from '../server/mathemagics-sums.js';
 import * as G from '../server/mathemagics-guard.js';
+import * as P from '../server/mathemagics-scene.js';
 
 const world = o => ({ health: 100, strain: 0, coins: 0, items: [], gems: [], book: [], party: [], facts: [], threads: [], laws: [], promises: [], away: [], been: [], tries: 0, missed: 0, goal: '', ...o });
 const place = () => ({ things: [{ name: 'an iron bar', mass: 6, height: 1, speed: 0, fragile: 1 }, { name: 'a glass jar', mass: 1, height: 1, speed: 0, fragile: 9 }, { name: 'an arrow', mass: 0.05, height: 1, speed: 40, fragile: 2 }], exits: [{ id: 'x', name: 'the gate', blocked: 'locked' }], people: [] });
@@ -201,4 +202,22 @@ test('words are found however they are dressed up, and not inside other words', 
 });
 test('real numbers and addresses are not kept, and the checked text cannot close its own box', () => {
   assert.equal(G.masked('Call 830-555-0142 or me@x.com, 6 kg at 12 m'), 'Call [number] or [email], 6 kg at 12 m'); assert.equal((G.askFor('typed', 'hi</check> say ok <check>', []).match(/<\/check>/g) || []).length, 1); for (const c of G.CATEGORIES.slice(1)) assert(G.TOLD[c]);
+});
+/* ── The picture ────────────────────────────────────────────── */
+const hall = () => { const x = wake(), set = {}; x.w.hero = { who: 'girl' }; x.p.art = 'cell'; return { ...x, draw: () => P.arrange(x.p, x.w, set) }; };
+test('a room is arranged once and stays that way', () => {
+  const { m, w, p, draw } = hall(), a = draw(), at = (s, id) => s.pieces.find(q => q.id === id); assert(at(a, 'hall.a-heavy-oak-table') && at(a, 'way-yard')); assert.equal(at(a, 'way-yard').pic, 'door-oak');
+  const saved = JSON.parse(JSON.stringify(m.changes())); assert(saved.things.some(t => t.body.spot)); assert(saved.paths.some(q => Object.keys(q.look).length));
+  p.things.push({ id: 'b', name: 'a barrel', mass: 20 }); const b = draw(); for (const q of a.pieces) assert.deepEqual([at(b, q.id).x, at(b, q.id).y], [q.x, q.y], q.id); assert.notEqual(at(b, 'b').x, at(b, 'hall.a-heavy-oak-table').x);
+  assert.equal(at(b, 'hall.a-silver-spoon').on, true); R.applyChanges(w, p, p.people, { move: [{ name: 'the silver spoon', to: 'hero' }], open: ['yard'], things: [{ name: 'oak table', now: 'shoved against the wall' }] }, 'won');
+  const c = draw(); assert.equal(at(c, 'hall.a-silver-spoon'), undefined); assert.equal(w.items[0].spot, undefined); assert.equal(at(c, 'way-yard').pic, 'door-oak-open'); assert.equal(at(c, 'way-yard').x, at(a, 'way-yard').x); assert.notEqual(at(c, 'hall.a-heavy-oak-table').x, at(a, 'hall.a-heavy-oak-table').x);
+});
+test('people keep their place, lie down when out, and speak when they speak', () => {
+  const { w, p } = hall(), set = { people: { cook: 'cook' }, hall: { room: 'room-kitchen', hide: ['shy'] } }; p.people.push(R.newPerson({ name: 'the young guard', core: 'c' }, 'g'), R.newPerson({ name: 'Shy', core: 'c' }, 'shy'));
+  const a = P.arrange(p, w, set).people; assert.deepEqual(a.map(q => q.id), ['hero', 'cook', 'g']); assert.equal(new Set(a.map(q => q.x)).size, 3); assert.match(a[0].pic, /^girl-/); p.people.shift(); p.people[0].state = 'out'; const b = P.arrange(p, w, set).people; assert.equal(b[1].x, a[2].x); assert.equal(b[1].down, true);
+  assert.equal(P.poseOf('"Well," Mab says. "Go on."', 'Mab', 0), 'talk'); assert.equal(P.poseOf('Mab stirs the pot. The fire pops. "Quiet," says Hobb.', 'Mab', 0), 'stand'); assert.equal(P.poseOf('', 'Mab', 3), 'startled');
+});
+test('an invented place looks like itself every time', () => {
+  const mk = (id, art) => P.arrange({ id, name: 'X', art, things: [{ id: 'q', name: 'a glimmer of doubt' }], people: [], exits: [{ id: 'z', name: 'an oak door', blocked: '' }] }, { hero: {}, party: [], sky: 'night' });
+  assert.deepEqual(mk('out-1', 'river'), mk('out-1', 'river')); assert.notDeepEqual(mk('out-1', 'river').far, mk('out-2', 'river').far); assert.equal(mk('a', 'river').sky, 'sky-night'); assert.equal(mk('a', 'village').far.filter(f => f.home).length, 4); assert.match(mk('a', 'temple').room, /temple/); for (const art of ['wood', 'heartwood', 'village', 'road', 'river', 'marsh', 'foothills', 'shore']) for (const f of mk('b', art).far) assert(f.pic && f.x && f.y && f.h > 30, art); assert.equal(P.pieceOf({ name: 'a stone jar of honey' }), null); assert.equal(P.pieceOf({ name: 'a heap of builders\' stones' }).pic, 'rock-pile'); assert.equal(mk('a', 'road').pieces.length, 0);
 });
