@@ -487,6 +487,10 @@ An adventure the player lives inside. They type anything; the story follows.
   darkness, sound, silence, smoothing, gripping, bending, sparks, wind and shaping. Any one
   part of an equation can be the unknown. Joules, watts, seconds and the like that the hero
   names are kept. `SCALE` tells the storyteller how big an effect that is.
+- **The map grows with the story.** When the hero digs, breaks or finds a way, the page adds
+  it as `newway` and `addWay` puts it in the paths table, so its button appears.
+- **Muscle.** `strengthOf` is what the hero and companions can lift, `SLIDE` how much more they
+  can shove. What blocks a way and is light enough gives way to hands (`handsOn`), no magic needed.
 - **"That's not what I meant"** takes back the last turn (`undo`, migration 020). It is
   gone once the math of a challenge has begun, so a bad result cannot be taken back.
 - **Look around** tells one useful new thing, remembered in the place's `noticed`, and

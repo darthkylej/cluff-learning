@@ -90,16 +90,16 @@ export function reachOf(v, text, w, place, here) {
   if (theirs) return !awake(theirs.p) || theirs.p.with || v.reach === 'near';
   if (person) return person.with || !['ok', undefined].includes(person.state) || v.reach === 'near';
   const t = find(place.things, v.thing); if (t) return (t.height || 0) <= 2.5 && !(t.speed > 0 && v.reach === 'far');
-  if (find(place.exits, v.thing)) return true;
+  if (find(place.exits, v.thing) || list(place.exits).some(x => x.blocked && inTheWay(x, v.thing))) return true;      // what stands in the way can be walked up to
   return v.reach !== 'far';
 }
-const kgIn = t => { const m = /([\d.,]+)\s*kg/i.exec(t || ''); return m ? Number(m[1].replace(',', '')) : null; };
+export const kgIn = t => { const m = /([\d.,]+)\s*(?:kg|kilo(?:gram)?s?)\b/i.exec(t || ''); return m ? Number(m[1].replace(',', '')) : null; };
 
 // What is being moved, from the record of it. The steps to solve are made in mathemagics-sums.js.
 export function spellOf(v, place, w, here = []) {
   const form = FORMS[v.form] ? v.form : null; if (!form) return null;
-  const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing) || heldBy(here, v.thing)?.t, person = !thing && find(here, v.thing), exit = !thing && !person && find(list(place?.exits), v.thing);
-  const s = { form, flow: FORMS[form].flow, id: thing?.id, exit: exit?.id, thing: line(thing?.name || person?.name || exit?.name || v.thing, 60).replace(/^an? /i, 'the ') || 'it', from: line(v.from, 60), to: line(v.to, 60) };
+  const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing) || heldBy(here, v.thing)?.t, person = !thing && find(here, v.thing), exit = !thing && !person && (find(list(place?.exits), v.thing) || list(place?.exits).find(x => x.blocked && inTheWay(x, v.thing)));
+  const s = { form, flow: FORMS[form].flow, id: thing?.id, exit: exit?.id, thing: line(thing?.name || person?.name || (exit && find([exit], v.thing) ? exit.name : '') || v.thing, 60).replace(/^an? /i, 'the ') || 'it', from: line(v.from, 60), to: line(v.to, 60) };
   const real = thing?.mass ?? (person ? 70 : kgIn(exit?.blocked)); s.mass = real > 0 ? Number(Number(real).toPrecision(2)) : nice(num(v.mass, 0.01, 10000, 1));
   // Its weight is news to the hero unless they have weighed it or can see it written on the way out.
   s.unweighed = !!thing && !thing.weighed && !list(place?.exits).some(e => kgIn(e.blocked) === thing.mass);
@@ -232,6 +232,20 @@ export function fadeMoods(people) { for (const p of people) for (const k of MOOD
 const tellsWhere = (fact, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '')}\\b`, 'iu').test(fact) && /\b(has|have|holds?|keeps?|carr(?:y|ies)|wears?|hangs?|lies|sits|pocket|belt|apron|cord|string|hook|rack)\b/i.test(fact);
 export const keyHeld = (w, here, x) => !!x.key && (w.items.some(i => i.id === x.key) || here.some(p => p.with && awake(p) && list(p.holds).some(i => i.id === x.key)));
 export const inTheWay = (x, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '') || '~'}\\b`, 'iu').test(x.blocked);
+// What the hero and those with them can lift or shift with their hands, in kilograms.
+export const strengthOf = party => 25 + list(party).filter(awake).reduce((n, p) => n + (/^(child|trickster)/.test(p.looks || '') ? 15 : 45), 0);
+// Sliding a thing along the floor takes far less than lifting it.
+export const SLIDE = 3.5, slides = text => /\b(push|pull|shove|move|drag|roll|slide|shift|shoulder|haul|tug)\w*\b/i.test(text) && !/\b(lift|raise|hoist)\w*\b/i.test(text);
+// Nobody can put a hand on what sits on the far side of a door.
+const inReach = x => x.blocked && !x.key && kgIn(x.blocked) && !/\b(far|other) side\b/i.test(x.blocked);
+const HEAVE = /\b(lift|raise|heave|hoist|push|pull|shove|pry|force|swing|move|drag|roll|haul|tear|wrench|kick|shoulder|tug|yank)\w*\b/i, BYMAGIC = /\b(magic\w*|mathemagic\w*|spells?|joules?|cast|numbers?|count\w*|energy|wave|friction)\b/i;
+const BULK = /\b(grille|grate|stone|block|slab|trunk|log|oak|bar|beam|boulder|rock|rocks|rubble|cart|wagon|barrel|table|crate|plank|door|gate|portcullis|branch|tree|chest|bench|wheel|net|chain)s?\b/gi;
+// Is this plain muscle on whatever blocks a way out? Then no mathemagics is needed.
+export function handsOn(text, place, been = []) {
+  if (!HEAVE.test(text) || BYMAGIC.test(text)) return null; const said = new Set((text.match(BULK) || []).map(s => s.toLowerCase().replace(/s$/, '')));
+  for (const x of list(place.exits).slice().sort((a, b) => been.includes(a.id) - been.includes(b.id))) if (inReach(x)) { const b = [...(x.blocked.match(BULK) || []), ...(x.name.match(BULK) || [])].map(b => b.toLowerCase().replace(/s$/, '')).find(b => said.has(b)); if (b) return { x, kg: kgIn(x.blocked), thing: b }; }
+  return null;
+}
 export function openWay(w, x) { x.blocked = ''; w.tries = 0; w.facts = w.facts.filter(f => !(f.toLowerCase().includes(bare(x.name)) && /\b(lock|block|shut|barred|closed)/i.test(f))); return `The way is open: ${x.name}.`; }
 export function applyChanges(w, place, here, raw, outcome, teacher = false, oneOfAKind = () => false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
@@ -252,6 +266,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
     for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
     const m = line(ch.remember, 140); if (m) p.mem = addLine(p.mem, m, 8);
+    const since = line(ch.since, 90); if (since) p.since = addLine(list(p.since), since, 4);
     if (ch.joins === true && !p.with && awake(p) && p.feel.trust > -3) { p.with = true; news.push(`${p.name} is with you now.`); }
     if (p.with && ((ch.leaves && awake(p)) || p.feel.trust <= -4)) { p.with = false; news.push(`${p.name} has left you.`); }
     if (ch.leaves && !p.with && awake(p)) p.gone = line(ch.leaves === true ? '' : ch.leaves, 60) || 'away';
@@ -285,7 +300,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   const hurt = int(c.hurt, 0, 10, 0); if (hurt) w.health = Math.max(5, w.health - hurt);
   for (const id of list(c.open).slice(0, 3)) {
     const x = place.exits.find(e => e.id === id) || find(place.exits, id); if (!x?.blocked) continue;
-    const helper = !x.key && here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7));
+    const helper = !x.key && ((inReach(x) && kgIn(x.blocked) <= strengthOf(here.filter(p => p.with))) || here.some(p => awake(p) && (p.feel.trust >= 3 || p.feel.debt >= 5 || p.feel.fear >= 7)));
     if (outcome === 'won' || helper || keyHeld(w, here, x)) news.push(openWay(w, x));
   }
   // Somebody said where a way leads, or a hidden one was found.
@@ -403,7 +418,7 @@ function ownWords(text) {
 function tidyStory(text, all) {
   const ls = text.split('\n');
   if (!all) { const last = ls.pop(); let end = 0; for (const m of last.matchAll(/[.!?…]+["”’'*)]*(?=\s)/g)) end = m.index + m[0].length; ls.push(last.slice(0, end)); }   // the sentence still being written waits
-  return ls.filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
+  return ls.filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, '').replace(/<\/?[a-z][\w-]*[^<>\n]{0,60}>(?:[^<>\n]{0,40}<\/[a-z][\w-]*>)?/gi, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
 }
 // The first sentences only, so the result cannot be given away before it is decided.
 function opening(text) {

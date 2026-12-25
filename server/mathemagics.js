@@ -42,7 +42,7 @@ HOW TO WRITE
 - Use the real things in the place. Their weights and heights are true.
 - The lists you are given are the truth, even where an older page says otherwise. Each thing is in one place only: if the hero carries it, nobody else has it and it is not hanging or lying anywhere.
 - The hero is in THE PLACE until a way out is taken. Never carry them through a way out unless you are told they went.
-- The WAYS OUT list is the map. Never invent a door, stair or room that is not on it. If the hero asks anyone the way, they name a real way from the list and what is hard about it, as well as they would know it.
+- The WAYS OUT list is the map. Never send the hero toward a door, stair, crack or room that is not on it, and never let anyone in the story do so. There is one exception: when the hero, or someone with them, truly makes or finds a new way by digging, breaking, climbing or searching, let it be real, and add it as newway in the JSON of that same page. If the hero asks anyone the way, they name a real way from the list and what is hard about it, as well as they would know it.
 - The list of people is who is here. Nobody else speaks or acts here unless they arrive, and then you must say so in the JSON.
 - If the hero asks for a fact the story has not settled, settle it sensibly.
 
@@ -63,13 +63,13 @@ SUITABLE FOR THE FAMILY
 const VERDICT = `ANSWER IN THIS ORDER
 First one line of JSON, the verdict. Pick one kind:
 {"kind":"free"} talking, looking, searching, listening, asking, thinking, waiting, or anything that would simply work. Most turns are free. Looking for something is always free.
-{"kind":"reflex","what":"slip the keys off his belt","risk":"easy|fair|hard|desperate","through":""} a quick physical risk with something to lose if it fails: sneaking past someone, snatching, climbing, dodging, forcing a door.
+{"kind":"reflex","what":"slip the keys off his belt","risk":"easy|fair|hard|desperate","through":""} a quick physical risk with something to lose if it fails: sneaking past someone, snatching, climbing, dodging, forcing a door. Lifting, shoving or prying something by hand is this too, never a spell, unless they speak of mathemagics.
    For reflex, fight and spell: through is the id of the way out they are trying to get past and go through right now, or empty.
 {"kind":"fight","foe":{"name":"the kennel wolf","art":"rat|wolf|bat|spider|bandit|thief|golem|serpent|lurker","toughness":1}} the hero attacks someone who can fight back, or is attacked. Toughness 1 to 5, a guard is 3.
 {"kind":"spell","form":"one of the KINDS below","thing":"the iron bar","mass":6,"height":0.5,"speed":0,"stuff":"iron|water|wood|stone|air|cloth|flesh|other","change":0,"reach":"near|far","from":"","to":"","through":""} the hero tries mathemagics with some exactness: a number, an amount, weighing, measuring or working it out. If they name a weight, a height, a speed or an energy for the thing they move, it is a spell and never a reflex, also when they lay a hand on it. mass in kg, height in meters, speed in meters a second, change in degrees. reach is near if the hero is touching or holding it, or could simply step up and lay a hand on it. It is far if it is across a gap, too high, moving away, or a person who is not letting the hero close. If the hero throws or shoots something they hold, the thing is what they hold, and that is near. from and to are where the hero said the energy comes from and goes to, empty if they didn't say.
    KINDS, by what the energy does: lift raise a thing. fall catch or soften a thing coming down. push throw, slide or start a thing moving. stop take the motion out of a thing. heat, cool change how hot it is. melt, freeze ice, water or wax. light make a glow, a flash or a glare. dark drink the light of a lamp or fire. sound a bang, a voice from nowhere, a hum. hush swallow a noise. slick make a thing slide as if on ice. grip make a slipping thing hold. spring bend a bow, a latch, a bar or a branch. spark lightning, a jolt. wind a gust of air. shape carve, split off or move a piece of stone, wood or earth. Choose by what they want to happen, never force light, sound, wind or a spark into push. For light, sound, wind and spark the thing is that light, sound, wind or spark, and reach is near.
-{"kind":"hum"} the hero wishes for magic with no exactness at all. The air hums and nothing moves, as if waiting for them to say it properly.
-{"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following.
+{"kind":"hum"} the hero wishes for magic with no exactness at all, and "It only listens to a true number" is not yet among the Laws they KNOW. Once they know it, a wish with a clear target and a clear effect is a spell, even with no number in it: they will be asked for the numbers. The air hums and nothing moves, as if waiting for them to say it properly.
+{"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Never for a way they only wish were there. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following.
 {"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
 Then the story.
 - For free and hum: tell all of it.
@@ -78,12 +78,14 @@ Then the story.
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
 const CHANGES = `After the full story write a line with only === and then one JSON object. Never leave out the === line. Leave out anything that did not change:
-{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","here":["ids of everyone now standing in the same place as the hero"],"arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words","looks":"for someone new, the closest of: ${Object.keys(R.LOOKS).join(', ')}"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
+{"people":[{"id":"","state":"ok|out|dead","feel":{"trust":0,"affection":0,"respect":0,"fear":0,"debt":0},"mood":{"fear":0,"anger":0,"joy":0,"sadness":0},"values":{},"remember":"one short line, why","joins":false,"leaves":"exit id or empty"}],"where":"here, or the id of the way out the hero went through on this page","here":["ids of everyone now standing in the same place as the hero"],"arrive":[{"id":"id if they are listed ELSEWHERE","name":"","core":"for someone new: who they are, how they talk, what they want and fear, under 40 words","looks":"for someone new, the closest of: ${Object.keys(R.LOOKS).join(', ')}"}],"move":[{"name":"the iron key","to":"hero, here, gone or a person's id","from":"id of who had it, or empty","mass":1}],"coins":0,"hurt":0,"open":["exit id"],"things":[{"name":"the oak door","now":"torn off its hinges, lying in the passage"}],"told":["exit id"],"newway":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty for somewhere new","land":"one of the LANDS","blocked":"what still blocks it, with its weight in kg, or empty"},"facts":["something new, true for good"],"untrue":["F2"],"thread":"one new promise or question","closed":["Q1"],"coming":{"what":"the captain and two men arrive","in":3},"averted":false,"promise":"something the hero just promised","kept":["P1"],"goal":"only if the hero now has a new main aim","sky":"day, evening, night or storm, only if it has just changed","ideas":["","",""]}
 - feel and mood are changes, from -4 to 4. A small kindness is 1. Debt up to 6 for something huge. feel is toward the hero.
 - where: always say it. It is "here" unless the hero is on the far side of a way out when the page ends.
 - move: every time something changes hands, is picked up, put down, thrown or used up. here means lying in this place, gone means destroyed or used up. Leave out what stayed where it was.
 - open: only an exit that has truly become passable. told: a way out whose far end somebody has just named for the hero.
 - state: only if someone was just knocked out, killed or woken.
+- newway: only on the page where the hero or a companion has really made or found a way that is not in WAYS OUT, and it can be used now or once its block is gone. LANDS: ${Object.keys(R.LANDS).join(', ')}.
+- since, inside people: only when something about who they are has changed for good, such as "his knee is healed".
 - things: whenever something here is moved, broken, opened, lit or soaked, say how it is now, using its name from the list. A new thing needs a true mass in kg. Never list people or exits as things.
 - facts: at most one, only if it will matter later, and never what things or feelings already say. Never who has something or where it is: that is what move is for. untrue: the numbers of facts that have stopped being true. closed: the numbers of questions this page answered.
 - coming: only when a danger has just been set in motion, with how many pages until it arrives, 2 to 6. averted: true if the hero has just stopped the one already coming.
@@ -264,6 +266,11 @@ export function createMathemagics(lib) {
       from.people = from.people.filter(x => x !== p); S.place.people.push(p);
     }
   }
+  function newWay(S, v) {
+    const name = R.line(v?.name, 60), land = R.LANDS[v?.land] ? v.land : R.landOf(name); if (!name || R.find(S.place.exits, name)) return null;
+    const beside = S.place.exits.find(e => e.id === v.to) || (v.to && R.find(S.place.exits, String(v.to)));
+    return S.map.addWay(S.place.id, { name, to: beside?.id || '', land: land || null, blocked: R.line(v.blocked, 120), inside: !S.w.outside && /^(cell|mine|forge|crystal|cottage|tavern|shop|tower|hall|cave)$/.test(land || '') });
+  }
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
   async function apply(env, uid, S, L, changes, result, story = '') {
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
@@ -272,6 +279,8 @@ export function createMathemagics(lib) {
     await bring(env, uid, S, { arrive: [...(Array.isArray(changes?.arrive) ? changes.arrive : []), ...come] });
     for (const c of come) { const p = S.place.people.find(x => x.id === c.id); if (p?.state === 'out') p.state = 'ok'; } const here = S.place.people.concat(S.w.party);
     const before = new Map(here.map(p => [p.id, { ...p.mood }])), said = R.applyChanges(S.w, S.place, here, changes, result, teacherHere(L, here), S.map.oneOfAKind);
+    // The map grows when the story truly makes a way.
+    if (changes?.newway && result !== 'lost') { const x = newWay(S, changes.newway); if (x) said.push(`A new way: ${x.name}`); }
     // How everyone stands in the picture follows from what they just did.
     for (const p of S.place.people.concat(S.w.party)) p.pose = P.poseOf(story, p.name, before.get(p.id) || p.mood, p.mood);
     S.w.pose = said.some(t => /^−\d+ health/.test(t)) || (result === 'lost' && S.did) ? 'hurt' : result === 'lost' ? 'startled' : result === 'won' && S.did === 'spell' ? 'cast' : result === 'won' ? 'happy' : /^(i )?(say|tell|ask|talk|answer|shout|whisper|beg|thank|offer|explain|promise|greet|lie)\b|["“]/i.test(S.aim || '') ? 'talk' : 'stand'; return said;
@@ -329,8 +338,10 @@ Things here, as they are now: ${place.things.map(t => `${t.name} (${t.mass} kg${
 WAYS OUT, the whole map from here:
 ${place.exits.map(e => `[${e.id}] ${e.name}${lock(e)}${e.now ? ` NOW ${e.now}` : ''}${onward(e.id)}${e.id === w.from ? ', THEY JUST CAME FROM THERE' : w.been.includes(e.id) ? ', been there' : ', not been there yet'}`).join('\n')}${place.hidden?.length && !S.justLooking ? `\nHIDDEN, the hero has not found it. Only if they search right there, show it and add "found":["${place.hidden[0].id}"]: ${place.hidden[0].name}` : ''}
 
+By hand, the hero and those with them can lift about ${R.strengthOf(w.party)} kg together, and shove about ${Math.round(R.strengthOf(w.party) * R.SLIDE)} kg along the ground. Anything lighter that they can reach gives way to them.
+
 PEOPLE HERE:
-${here.map(p => p.state === 'dead' ? `[${p.id}] ${p.name} is DEAD and lies here.` : `[${p.id}] ${p.name}${p.with ? ', traveling with the hero' : ''}${p.state === 'out' ? ', KNOCKED OUT and cannot speak or act' : ''}. ${p.core}\n  Values: ${nums(p.values)}. Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}.${p.state === 'dead' ? '' : `\n  Holding: ${(p.holds || []).map(desc).join(', ') || 'nothing that matters'}.`}${p.mem.length ? `\n  Remembers: ${p.mem.join(' / ')}` : ''}`).join('\n') || 'nobody'}
+${here.map(p => p.state === 'dead' ? `[${p.id}] ${p.name} is DEAD and lies here.` : `[${p.id}] ${p.name}${p.with ? ', traveling with the hero' : ''}${p.state === 'out' ? ', KNOCKED OUT and cannot speak or act' : ''}. ${p.core}\n  Values: ${nums(p.values)}. ${p.since?.length ? `CHANGED SINCE, truer than the above: ${p.since.join('; ')}. ` : ''}Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}.${p.state === 'dead' ? '' : `\n  Holding: ${(p.holds || []).map(desc).join(', ') || 'nothing that matters'}.`}${p.mem.length ? `\n  Remembers: ${p.mem.join(' / ')}` : ''}`).join('\n') || 'nobody'}
 Nobody else is here, whatever the description of the place says.
 
 ELSEWHERE, not here: ${far.map(p => `[${p.id}] ${p.name}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ') || 'nobody known'}
@@ -562,6 +573,16 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     if (kind === 'reflex' && /^(i\s+)?(try to\s+)?(look|search|find|see|examine|inspect|listen|ask|say|tell|think|figure out|read|check|study|watch|wonder|remember|where|what|who|how|which|why)\b/i.test(text) && !/\b(and|then)\b/i.test(text))
       return outcome(env, uid, S, L, 'This is only looking, asking or thinking, so it simply works. Give them something true and useful for it.', null, entries, send);
 
+    // Plain muscle needs no mathemagics. What they can lift together, they lift; what they cannot, they are told.
+    const hands = /^(spell|hum|reflex)$/.test(kind) && R.handsOn(text, place, w.been);
+    if (hands) {
+      const { x, kg, thing } = hands, can = Math.round(R.strengthOf(w.party) * (R.slides(text) ? R.SLIDE : 1));
+      if (kg > can) return outcome(env, uid, S, L, `They put their backs into it, and it does not give. It weighs ${kg} kg, and together they can ${R.slides(text) ? 'shove' : 'lift'} about ${can}. Say so plainly through what they feel, and show one thing about it that a clever person could use.`, null, kind === 'hum' ? hero : entries, send);
+      const lead = kind === 'hum' ? `You set your hands to it and brace your feet.` : r.story; if (kind === 'hum') { send({ t: 'again' }); send({ t: 'say', s: lead }); }
+      w.pending = { kind: 'reflex', what: kind === 'reflex' && v.what ? R.line(v.what, 80) : `heave the ${thing} out of the way`, risk: kg > can * 0.6 ? 'fair' : 'easy', aim: text, ...(/\b(through|out|escape|leave|past|go|get|climb)\b/i.test(text) ? { through: x.id } : { opens: x.id }) };
+      w.ideas = []; const at = await settle(env, uid, S, hero.concat([['story', lead]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
+    }
+
     if (kind === 'reflex' || kind === 'fight') {
       w.pending = kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick', risk: R.RISK[v.risk] ? v.risk : 'fair' };
     } else if (kind === 'spell') {
@@ -576,7 +597,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
       }
       else return outcome(env, uid, S, L, 'The air hums. The world is listening but has not been told anything exact.', null, entries, send);
     } else if (kind === 'go') {
-      const picked = place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
+      const made = v.to === 'new' && v.way ? newWay(S, v.way) : null, picked = made || place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
       // Whoever comes along is on the move now, wherever the map had them.
       const along = (Array.isArray(v.with) ? v.with : []).map(i => R.line(i, 40)).slice(0, 5); await bring(env, uid, S, { arrive: along.map(id => ({ id, name: id })) });
       for (const p of place.people) if (R.awake(p) && p.feel.trust > -4 && along.some(i => i === p.id || i.toLowerCase() === p.name.toLowerCase())) p.with = true;
@@ -606,6 +627,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     // Past the obstacle, and through it if that is what they were after.
     const done = (note, result, news = []) => {
       const x = p.through && place.exits.find(e => e.id === p.through);
+      const o = p.opens && result === 'won' && place.exits.find(e => e.id === p.opens); if (o?.blocked) { news.push(R.openWay(w, o)); note += ` ${o.name} is open now. The hero is still on this side of it.`; }
       return result === 'won' && x ? goTo(env, uid, S, L, x, [], send, note, news) : outcome(env, uid, S, L, note, result, [], send, news);
     };
     if (p.kind === 'reflex') {
