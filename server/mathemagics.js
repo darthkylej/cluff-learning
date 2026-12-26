@@ -280,7 +280,7 @@ export function createMathemagics(lib) {
     }
     return r;
   }
-  const lastSaid = pages => pages.filter(l => l.who === 'story').slice(-3).map(l => M.withoutWays(l.text));
+  const lastSaid = pages => pages.filter(l => l.who === 'story').slice(-9).map(l => M.withoutWays(l.text));
 
   /* ── The world, loaded and saved ────────────────────────────── */
   let loreCache = null, loreAt = 0;
@@ -465,7 +465,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     const mine = about('hero', 8, f => f.fact_type === 'event' || f.status === 'settled' || f.fact_type === 'condition'), spot = about(place.id, 6, () => true).filter(x => !mine.some(y => y.fact === x.fact)), settled = [...mine, ...spot].filter(x => x.fact.status === 'settled'), live = [...mine, ...spot].filter(x => x.fact.status !== 'settled');
     const moving = K.motionsNear(rec, place.id, map.nameOf); if (forKeeper) for (const x of moving) ids.motions.push(x.m.id);
     const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
-    const text = `THE PLACE: ${place.name}. ${S.first ? 'How it looks on arriving' : 'How it looked when the hero first came. The walls and the ground are still so, but whatever was happening in it is long over'}: ${place.look}
+    const text = `THE PLACE: ${place.name}. How it ${S.first ? 'looks' : 'looked'} on arriving: ${place.look}${S.came && !S.first ? ' They have been here before. Whatever was happening here then is long over: show it as it is now, quiet unless the lists say otherwise.' : ''}
 Outside it is ${w.sky || 'night'}. What is going on here, for you alone: ${place.trouble || 'nothing special'}${live.length ? `\nTrue now: ${live.map(F).join(' / ')}` : ''}${settled.length ? `\nSETTLED, over and done, never news again: ${settled.map(F).join(' / ')}` : ''}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ') || 'nothing that matters'}
 WAYS OUT, the whole map from here:
@@ -705,7 +705,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // Horses, carts and boats they took along. Not under a roof.
     if (!R.INDOORS_LAND.has(next.art) && !next.id.startsWith('in-')) for (const t of place.things.filter(t => t.along)) { place.things = place.things.filter(q => q !== t); delete t.spot; next.things.push(t); }
     w.from = place.id; w.place = next.id; w.strain = 0; w.health = Math.min(100, w.health + 15); w.tries = 0; S.map.visit(next.id);
-    if (!first && next.trouble) next.trouble = `When the hero was last here: ${next.trouble.replace(/^When the hero was last here: | Much of that may be over\. Nothing found or seen then is news now\.$/g, '')} Much of that may be over. Nothing found or seen then is news now.`;
+    if (!first) { const row = S.map.places.get(next.id); next.look = R.lasting(next.look) || 'It is as they remember it.'; row.body = { ...row.body, look: next.look }; }
+    if (!first) next.trouble = '';      // what was going on here then is over, or is in the facts
     if (next.id.startsWith('out') && !w.outside && L.goals?.out) { w.outside = true; w.goal = L.goals.out; }
     S.place = next; return { next, first, from: place };
   }
@@ -851,6 +852,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const bad = await page.done(), first = await typed;
     if (first && first.category !== 'ok') throw new Stopped(first); if (bad) throw new Stopped(bad);
     const named = w.outside && R.placeNamed(text, [...S.map.places.values()].filter(p => p.visited && p.id !== place.id && p.id.startsWith('out')));
+    if (w.outside && R.placeNamed(text, [place]) && R.onlyGoing(text, place.name)) { send({ t: 'again' }); return outcome(env, uid, S, L, `The hero is already at ${place.name} and stays there. Show what is before them now, and who wants what.`, null, hero, send); }
+    if (r.verdict.kind === 'go' && !/\byou\b/i.test(r.story)) { r.story = ''; send({ t: 'again' }); }      // no beginning at all, only thinking
     if (named && r.verdict.kind === 'free' && R.onlyGoing(text, named.name)) { r.verdict = { kind: 'go', to: 'new' }; r.story = ''; send({ t: 'again' }); }
     const v = r.verdict, kind = v.kind, entries = hero.concat(r.story ? [['story', r.story]] : []);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });

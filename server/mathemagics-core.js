@@ -479,7 +479,7 @@ const ALOUD = /\bthe verdict (?:below|above|is|follows|says)\b|\bfacts as given\
 const LISTED = /(?:^|\n)[ \t]*(?:ideas|options|choices|you could)[ \t]*:[\s\S]*$/i;
 const STRAY = /^\s*(>.*|(HERO|PAGE|PEOPLE HERE|WAYS OUT|THE PLACE|THINGS HERE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
-const AUTHOR = /\bname is not (?:among|on|in)\b|\bnot (?:among|on) (?:the|your) lists?\b|\b(?:I(?: will|['’]ll| should| must| need to| am going to|['’]m going to)|let me) (?:keep|leave|stay|stick|have|make|bring|treat|use|write|show|let|put|end|start|begin|focus)\b[^.!?]*\b(?:page|scene|story|present|lists?|hero|reader|beat|moment)\b|\b(?:alone )?speaks next\b|\bwhat is actually (?:present|here)\b|\bthe next beat\b|\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bI(?:['’]ll| will)? stop here\b|\bthe story (?:itself )?is (?:still )?open\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
+const AUTHOR = /\blisted (?:way|back|exit|place)|\bto a named place\b|^\s*no,? (?:that|this) is (?:wrong|not right)\b|\byou have not been here before\b|\bname is not (?:among|on|in)\b|\bnot (?:among|on) (?:the|your) lists?\b|\b(?:I(?: will|['’]ll| should| must| need to| am going to|['’]m going to)|let me) (?:keep|leave|stay|stick|have|make|bring|treat|use|write|show|let|put|end|start|begin|focus)\b[^.!?]*\b(?:page|scene|story|present|lists?|hero|reader|beat|moment)\b|\b(?:alone )?speaks next\b|\bwhat is actually (?:present|here)\b|\bthe next beat\b|\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bI(?:['’]ll| will)? stop here\b|\bthe story (?:itself )?is (?:still )?open\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
 // Where the private notes begin: the divider, a code fence, or the notes themselves when the divider was forgotten.
 const NOTES = /(?:^|\n)\s*(?:={3,}|`{3})|(?:^|\n)\s*\{|\{\s*"[a-z]+"\s*:/;
 const END = /[.!?…]+["”’'*)]*(?=\s|$)/g;
@@ -534,6 +534,9 @@ export function notTheirs(text, place, folk) {
   const up = t => t[0].toUpperCase() + t.slice(1).toLowerCase(); return `The ${up(who)}'s ${up(m[2])}`;
 }
 // "Go back to the riverbank below the thicket" names a place they know. places: { id, name }.
+// What stays of a place when the hero comes back: the walls, not the fire that burned or the man who shouted.
+const PASSING = /\b(smoke|smoking|fire|flames?|burn\w*|scorched|shout\w*|voices?|run(?:s|ning)?|man|woman|men|women|boy|girl|child(?:ren)?|soldiers?|guards?|riders?|someone|somebody|blood|still|just now|bark\w*|scream\w*|loud)\b/i;
+export const lasting = look => (String(look || '').match(SENTENCE) || []).map(s => s.trim()).filter(s => !PASSING.test(s)).join(' ');
 const flat = t => ` ${String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\d]+/gu, ' ').trim()} `, flatName = t => flat(t).replace(/^ (?:the|a|an) /, ' ');
 export function placeNamed(text, places) {
   const t = flat(text); if (!setsOut(text)) return null;
