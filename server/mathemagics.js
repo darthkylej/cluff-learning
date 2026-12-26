@@ -620,7 +620,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     }
     for (const f of (todo.facts || []).slice(0, 10)) if (f.status === 'ended') rec.end(f.id); else rec.settle(f.id, f.status);
     const them = v => (Array.isArray(v) ? v : []).map(a => map.people().find(p => p.id === a || p.name === a)?.id || (map.places.has(a) || a === 'hero' ? a : null)).filter(Boolean);
-    for (const [some, secret] of [[(todo.tell || []).slice(0, 4), false], [(todo.secrets || []).slice(0, 3), true]]) for (const f of some) rec.addFact({ statement: f.statement, secret, links: them(f.about).map(entity => ({ entity, core: true, importance: secret ? 6 : 8 })) });
+    for (const [some, secret] of [[(todo.tell || []).slice(0, 4), false], [(todo.secrets || []).slice(0, 3), true]]) for (const f of some) rec.addFact({ statement: f.statement, secret, links: them(f.about).map(entity => (secret ? { entity, core: true, importance: 6 } : { entity, importance: 7, fade: 0.15 })) });
     for (const m of (todo.end || []).slice(0, 4)) rec.finish(m.id, m.how);
     for (const m of (todo.motion || []).slice(0, 2)) rec.start({ ...m, where: m.where === 'coming' || !m.where ? null : spot(m.where), by: 'director' });
   }
