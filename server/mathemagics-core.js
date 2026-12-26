@@ -250,7 +250,7 @@ export function newPerson(p, id) {
   const pick = (src, keys, lo, hi, d) => Object.fromEntries(keys.map(k => [k, int(src?.[k], lo, hi, d)]));
   const mood = pick(p.mood, MOOD, 0, 10, 2);
   return { id, name: line(p.name, 40), core: line(p.core, 900), values: pick(p.values, VALUES, 0, 10, 5), mood, rest: { ...mood }, feel: pick(p.feel, FEEL, -10, 10, 0),
-    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), with: false, state: 'ok', roam: list(p.roam), ...(LOOKS[p.looks] ? { looks: p.looks } : {}) };
+    mem: list(p.mem).map(m => line(m, 140)).filter(Boolean).slice(0, 4), ...Object.fromEntries([['wants', 200], ['can', 160], ['loyal', 60]].map(([k, n]) => [k, line(p[k], n)]).filter(([, v]) => v)), ...(Number(p.count) > 1 ? { count: Math.round(Number(p.count)) } : {}), ...(p.prov ? { prov: true } : {}), with: false, state: 'ok', roam: list(p.roam), ...(LOOKS[p.looks] ? { looks: p.looks } : {}) };
 }
 // Two lines saying nearly the same thing: the newer one replaces the older.
 const words = s => new Set(line(s, 200).toLowerCase().match(/[a-z]{4,}/g) || []);
@@ -264,7 +264,7 @@ const GEMLIKE = /\b(gem|gemstone|ruby|emerald|sapphire|diamond|opal|garnet|ameth
 const OUT_PAGES = 6;                  // how long someone stays knocked out
 export function passTime(w, people) {  // once for every hero turn
   for (const p of people) if (p.state === 'out' && --p.wakes <= 0) p.state = 'ok';
-  if (w.clock) w.clock.left--;
+  w.turn = (w.turn || 0) + 1;
 }
 export const awake = p => (p.state || 'ok') === 'ok';
 export function fadeMoods(people) { for (const p of people) for (const k of MOOD) p.mood[k] += Math.sign((p.rest?.[k] ?? 2) - p.mood[k]); }
@@ -273,7 +273,7 @@ export function fadeMoods(people) { for (const p of people) for (const k of MOOD
    outcome: 'won' when a challenge was just passed, 'lost' when failed, else null.
    teacher: true when someone who may explain the laws is here and awake. */
 // The lists say where things are, so a fact that says it too would only go stale.
-const tellsWhere = (fact, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '')}\\b`, 'iu').test(fact) && /\b(has|have|holds?|keeps?|carr(?:y|ies)|wears?|hangs?|lies|sits|pocket|belt|apron|cord|string|hook|rack)\b/i.test(fact);
+export const tellsWhere = (fact, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '')}\\b`, 'iu').test(fact) && /\b(has|have|holds?|keeps?|carr(?:y|ies)|wears?|hangs?|lies|sits|pocket|belt|apron|cord|string|hook|rack)\b/i.test(fact);
 export const keyHeld = (w, here, x) => !!x.key && (w.items.some(i => i.id === x.key) || here.some(p => p.with && awake(p) && list(p.holds).some(i => i.id === x.key)));
 export const inTheWay = (x, name) => new RegExp(`\\b${kindOf(name).replace(/[^\p{L}\p{N}-]/gu, '') || '~'}\\b`, 'iu').test(x.blocked);
 // What the hero and those with them can lift or shift with their hands, in kilograms.
@@ -290,7 +290,7 @@ export function handsOn(text, place, been = []) {
   for (const x of list(place.exits).slice().sort((a, b) => been.includes(a.id) - been.includes(b.id))) if (inReach(x)) { const b = [...(x.blocked.match(BULK) || []), ...(x.name.match(BULK) || [])].map(b => b.toLowerCase().replace(/s$/, '')).find(b => said.has(b)); if (b) return { x, kg: kgIn(x.blocked), thing: b }; }
   return null;
 }
-export function openWay(w, x) { x.blocked = ''; w.tries = 0; w.facts = w.facts.filter(f => !(f.toLowerCase().includes(bare(x.name)) && /\b(lock|block|shut|barred|closed)/i.test(f))); return `The way is open: ${x.name}.`; }
+export function openWay(w, x) { x.blocked = ''; w.tries = 0; return `The way is open: ${x.name}.`; }
 const MOTION = /\b(?:grinding|swinging|rolling|falling|toppling|rattling|creaking|closing|opening|sliding|spinning|tumbling|rising|dropping|swaying|slamming|splintering|cracking|moving|lifting)\b/i;
 export function applyChanges(w, place, here, raw, outcome, teacher = false, oneOfAKind = () => false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
@@ -306,11 +306,9 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     if (ch.state === 'out' || (ch.state === 'dead' && (outcome === 'won' || p.state === 'out'))) {
       if (ch.state === 'dead') { p.state = 'dead'; p.with = false; news.push(`${p.name} is dead.`); continue; }
       if (p.state !== 'out') { p.state = 'out'; p.wakes = OUT_PAGES; news.push(`${p.name} is out cold.`); }
-    } else if (ch.state === 'ok') p.state = 'ok';
-    for (const k of FEEL) nudge(p.feel, k, ch.feel?.[k], k === 'debt' ? 6 : 4, -10, 10);
+    } else if (ch.state === 'ok') { p.state = 'ok'; delete p.hurt; } else if (ch.state === 'hurt' && awake(p)) p.hurt = true;
     for (const k of MOOD) nudge(p.mood, k, ch.mood?.[k], 4, 0, 10);
     for (const k of VALUES) nudge(p.values, k, ch.values?.[k], 1, 0, 10);
-    const m = line(ch.remember, 140); if (m) p.mem = addLine(p.mem, m, 8);
     // "The young rider" turns out to be called something.
     const real = line(ch.name, 40); if (/^\p{Lu}/u.test(real) && /^(the|a|an) /i.test(p.name) && !here.some(q => q !== p && firstName(q.name) === firstName(real))) p.name = real;
     const since = line(ch.since, 90); if (since) p.since = addLine(list(p.since), since, 4);
@@ -344,7 +342,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     if (!src && GEMLIKE.test(got.name)) { if (w.gems.length >= 6) continue; const cap = [100, 150, 200][got.name.length % 3]; Object.assign(got, { mass: 0.05, joules: cap, held: m.held === 'full' ? cap : m.held === 'half' ? cap / 2 : 0 }); } if (src) box.splice(box.indexOf(src), 1);
     if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
     if (to === 'gone') continue;
-    delete got.now; delete got.spot; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, ''); w.facts = w.facts.filter(f => !tellsWhere(f, got.name));
+    delete got.now; delete got.spot; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, '');
     if (to === 'hero') {
       if (got.coins) { w.coins += got.coins; paid = true; news.push(`+${got.coins} coins`); }
       else if (got.joules || got.cap) { w.gems.push({ id: got.id, name: got.name, mass: got.mass, cap: got.joules || got.cap, held: got.held || 0 }); news.push(w.laws.includes('gem') ? `You have ${got.name}. It can hold ${got.joules || got.cap} joules.` : `You have ${got.name}.`); }
@@ -377,25 +375,27 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     if (at) { at.now = now; if (at.spot && at.id) shift(at); }
     else if (Number(t.mass) > 0 && place.things.length < 14 && !oneOfAKind(name) && !fresh++) place.things.push({ name, mass: num(t.mass, 0.001, 500, 1), height: 0, speed: 0, fragile: 3, now });
   }
-  // Numbers refer to the lists as they were shown, so drop first, then add.
-  const untrue = numbered(c.untrue, 'F'), closed = numbered(c.closed, 'Q');
-  w.facts = w.facts.filter((_, i) => !untrue.has(i)); w.threads = w.threads.filter((_, i) => !closed.has(i));
-  for (const f of list(c.facts).slice(0, 2)) { const t = line(f, 160); if (t && ![...w.items, ...place.things, ...here.flatMap(p => list(p.holds))].some(x => tellsWhere(t, x.name))) w.facts = addLine(w.facts, t, 24); }
-  const th = line(c.thread, 160); if (th) w.threads = addLine(w.threads, th, 5);
-  // What the hero is after, and what they have promised.
+  // What the hero has promised.
   const kept = numbered(c.kept, 'P'); w.promises = w.promises.filter((_, i) => !kept.has(i));
   const vow = line(c.promise, 90); if (vow) w.promises = addLine(w.promises, vow, 5);
-  const goal = line(c.goal, 90); if (goal) w.goal = goal;
   if (['day', 'evening', 'night', 'storm'].includes(c.sky)) w.sky = c.sky;
   if (teacher) for (const id of list(c.taught).slice(0, 2)) {
     if (FORMS[id] && !w.book.includes(id)) { w.book.push(id); news.push(`New page in your spellbook: ${FORMS[id].name}`); }
     else if (LAWS[id] && !w.laws.includes(id)) { w.laws.push(id); news.push(`New rule in your spellbook: ${LAWS[id].name}`); }
   }
-  // A danger on its way. It has now been told if its time was up.
-  if (w.clock && (w.clock.left <= 0 || c.averted === true)) w.clock = null;
-  else if (!w.clock && c.coming?.what) w.clock = { what: line(c.coming.what, 120), left: int(c.coming.in, 2, 6, 3) };
-  w.ideas = list(c.ideas).map(i => line(i, 70)).filter(Boolean).slice(0, 3);
   return news;
+}
+
+/* ── Somebody or something the story needs at once ────────────
+   The storyteller says only what it is. The numbers and the usual belongings come from here. */
+const TRADES = [[/\b(smith|forge)\w*/i, 'blacksmith', ['a smithing hammer', 2]], [/\b(guard|soldier|watch\w*|sentry)\b/i, 'guard', ['a spear', 2.5]], [/\b(innkeeper|baker|cook)\b/i, 'shopkeeper', ['a flour-dusted cloth', 0.2]], [/\b(fish\w*|ferry\w*)\b/i, 'fisherman', ['a coil of line', 1]], [/\b(farm\w*|shepherd|miller)\b/i, 'farmer', ['a wooden staff', 1.5]], [/\b(clerk|scribe|official)\b/i, 'clerk', ['a ledger', 1]], [/\b(peddler|trader|merchant)\b/i, 'peddler', ['a pack of small goods', 8]]];
+const LOADS = [[/\b(coin|ring|key|nail|needle|letter|paper|feather|button)s?\b/i, 0.05], [/\b(knife|cup|bowl|book|candle|apple|bottle|jar|cloth)s?\b/i, 0.5], [/\b(rope|lantern|hammer|axe|pot|bucket|stool|spade|shovel)s?\b/i, 3], [/\b(chair|ladder|sack|crate|basket|plank)s?\b/i, 9], [/\b(table|barrel|chest|bench|door|bed)s?\b/i, 40], [/\b(boat|cart|wagon|boulder|horse|cow|log|tree)s?\b/i, 250]];
+export function fromTemplate(want, id) {
+  const all = `${want.name || ''} ${want.what}`;
+  if (want.kind === 'thing') return { id, name: line(want.name || want.what, 50), mass: LOADS.find(([re]) => re.test(all))?.[1] ?? 1, height: 0, speed: 0, fragile: 3, prov: true };
+  const t = TRADES.find(([re]) => re.test(all)), she = isWoman({ name: want.name, core: want.what }), kid = /\b(child|boy|girl|kid)\b/i.test(all), old = /\bold|elderly\b/i.test(all);
+  const looks = LOOKS[want.looks] ? want.looks : kid ? (she ? 'child-girl' : 'child-boy') : she ? (old ? 'old-woman' : 'farmer-woman') : t?.[1] || (old ? 'old-man' : 'farmer');
+  const p = newPerson({ name: want.name || want.what.split(/[,.]| who | with /)[0], core: want.what, looks, count: want.kind === 'group' ? want.count || 6 : 0, prov: true }, id); if (t && want.kind === 'person') p.holds = [{ id: `${id}.gear`, name: t[2][0], mass: t[2][1], height: 0, speed: 0, fragile: 2 }]; return p;
 }
 
 /* ── Places that make themselves ────────────────────────────── */
@@ -425,7 +425,7 @@ const STOCK = { name: ['a loose stone', 'a coil of rope', 'a wooden bucket', 'a 
 export function rollPlace(from, w, toward, rand = Math.random) {
   const pick = a => a[Math.floor(rand() * a.length)];
   const near = (NEAR[from] || Object.keys(LANDS)).filter(l => l !== from), land = LANDS[toward] ? toward : pick(near);
-  const known = [...w.facts, ...w.threads];
+  const known = list(w.facts);
   return { land, trouble: pick(TROUBLE), want: pick(WANT), twist: pick(TWIST), link: known.length ? pick(known) : '', gem: w.made >= 1 && !w.gemGiven ? 100 : rand() < 0.12 ? pick([150, 250, 500]) : 0, next: [pick(NEAR[land] || near), pick(NEAR[land] || near)] };
 }
 
@@ -446,7 +446,7 @@ export function checkPlace(raw, roll, id, back, taken = []) {
   if (exits.every(e => e.hidden)) delete exits[0].hidden;
   if (exits.filter(e => !e.hidden).every(e => e.blocked)) exits.find(e => !e.hidden).blocked = '';      // never a dead end
   if (back) exits.push({ id: back.id, name: `back to ${back.name}`, blocked: '' });
-  return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(raw?.look, 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 2).filter(p => p?.name && p?.core).map((p, i) => newPerson(p, `${id}-p${i + 1}`)) };
+  return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(raw?.look, 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 1).filter(p => p?.name && p?.core && !roll.met?.some(q => q.core && alike(q.core, p.core))).map((p, i) => newPerson({ ...p, prov: true }, `${id}-p${i + 1}`)) };
 }
 
 /* ── Reading the AI's reply as it streams ───────────────────────
@@ -517,6 +517,9 @@ export function strangers(story, seen, known) {
 }
 // The hero means to be somewhere else, so it is worth asking where the page left them.
 export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
+
+// Do these words mean that very way? Hauling on a rope beside a road is not taking the road.
+export const meansToGo = (text, x, nameOf = () => '') => { const said = new Set(tokens(text)); return /\b(through|out|past|away|escape|leave|up|down|into|inside|across|over|cross|enter)\b/i.test(text) && ([...tokens(x.name), ...tokens(nameOf(x.id))].some(w => said.has(w)) || /\b(through|out|away|escape|leave|past)\b/i.test(text)); };
 
 /* Which way did they mean? Going on never means going back where they just came from,
    unless they say so. exits: from the map. picked: what the storyteller chose. */

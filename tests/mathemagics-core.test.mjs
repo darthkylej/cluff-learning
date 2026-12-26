@@ -36,10 +36,10 @@ test('reflexes reward speed and truth', () => {
   const g = (right, wrong, ms) => R.gradeReflex({ right, wrong, ms, pace: 2000 }, 6);
   assert.deepEqual([g(6, 0, 9000), g(6, 0, 15000), g(4, 2, 12000), g(2, 4, 9000)], ['brilliant', 'good', 'rough', 'fail']);
 });
-test('the AI cannot invent treasure, open locks, kill, or change a heart too fast', () => {
+test('the AI cannot invent treasure, open locks, kill, or change a heart by saying so', () => {
   const w = world(), p = place(), hobb = R.newPerson({ name: 'Hobb', core: 'c', feel: { trust: 0 } }, 'hobb');
   R.applyChanges(w, p, [hobb], { take: [{ name: 'crown of gold' }], coins: 9999, hurt: 500, open: ['x'], people: [{ id: 'hobb', feel: { trust: 99 }, values: { greed: 9 }, joins: true }] }, null);
-  assert.equal(w.items.length, 0); assert.equal(w.coins, 15); assert.equal(w.health, 90); assert.equal(hobb.feel.trust, 4); assert.equal(hobb.values.greed, 6); assert.equal(hobb.with, true);
+  assert.equal(w.items.length, 0); assert.equal(w.coins, 15); assert.equal(w.health, 90); assert.equal(hobb.feel.trust, 0); assert.equal(hobb.values.greed, 6); assert.equal(hobb.with, true);
   const q = place(); R.applyChanges(world(), q, [], { open: ['x'] }, null); assert.equal(q.exits[0].blocked, 'locked');
   R.applyChanges(world(), q, [], { open: ['x'] }, 'won'); assert.equal(q.exits[0].blocked, '');
 });
@@ -63,22 +63,16 @@ test('the result cannot slip out before the math, and stray lines never reach th
     assert.equal(b.shown.replace(/\n+/g, '|'), 'The rivet moves.|*Quiet*, he says.'); assert.doesNotMatch(b.story, /Press|---/);
   }
 });
-test('the world keeps up with itself: things change, old truths go, questions close', () => {
+test('the world keeps up with itself: things change', () => {
   const w = world({ facts: ['The rivet is loose in its socket', 'Hobb has a daughter called Tilly'], threads: ['Will the rivet come free', 'What happened to the cart'] }), p = place(), hobb = R.newPerson({ name: 'Hobb', core: 'c', mem: ['Heard the prisoner counting numbers'] }, 'hobb');
   R.applyChanges(w, p, [hobb], { things: [{ name: 'iron bar', now: 'bent on the floor' }, { name: 'a rivet', now: 'on the straw', mass: 0.02 }, { name: 'a cannon', now: 'loaded', mass: 400 }, { name: 'a ghost', now: 'weightless' }], gone: ['glass jar'], untrue: ['F1'], closed: ['Q1'], facts: ['The rivet fell out'], people: [{ id: 'hobb', remember: 'Heard the prisoner counting numbers again' }] }, 'won');
   assert.equal(p.things.find(t => t.name === 'an iron bar').now, 'bent on the floor'); assert(p.things.some(t => t.name === 'a rivet')); assert(!p.things.some(t => t.name === 'a cannon')); assert(!p.things.some(t => t.name === 'a glass jar'));
-  assert.deepEqual(w.facts, ['Hobb has a daughter called Tilly', 'The rivet fell out']); assert.deepEqual(w.threads, ['What happened to the cart']); assert.deepEqual(hobb.mem, ['Heard the prisoner counting numbers again']);
 });
 test('people can be knocked out or killed, but only by something that happened', () => {
   const mk = () => R.newPerson({ name: 'Hobb', core: 'c', feel: { trust: 9 } }, 'hobb'), hit = (h, state, o, w = world(), p = place()) => (R.applyChanges(w, p, [h], { open: ['x'], people: [{ id: 'hobb', state }] }, o), p);
   const a = mk(); hit(a, 'dead', null); assert.equal(a.state, 'ok');
   const b = mk(); hit(b, 'out', null); assert.equal(b.state, 'out'); for (let i = 0; i < 6; i++) R.passTime(world(), [b]); assert.equal(b.state, 'ok');
   const c = mk(); hit(c, 'dead', 'won'); const p = hit(c, 'ok', null); assert.equal(c.state, 'dead'); assert.equal(p.exits[0].blocked, 'locked');
-});
-test('a danger on its way arrives', () => {
-  const w = world(), p = place(); R.applyChanges(w, p, [], { coming: { what: 'the captain', in: 2 } }, null); assert.equal(w.clock.left, 2);
-  R.applyChanges(w, p, [], { coming: { what: 'a dragon', in: 5 } }, null); assert.equal(w.clock.what, 'the captain');
-  R.passTime(w, []); R.passTime(w, []); assert.equal(w.clock.left, 0); R.applyChanges(w, p, [], {}, null); assert.equal(w.clock, null);
 });
 test('the map is one map: no copies of doors, people or packed things, and true weights', () => {
   const w = world({ items: [{ name: 'the key ring', mass: 0.5 }] }), hobb = R.newPerson({ name: 'Hobb Tarrant', core: 'c' }, 'hobb');
@@ -90,7 +84,7 @@ test('the map is one map: no copies of doors, people or packed things, and true 
 test('people arrive, follow, leave, and are remembered', () => {
   const w = world(), p = place(), pell = R.newPerson({ name: 'Pell', core: 'c', feel: { trust: 0 } }, 'pell'), here = [pell]; p.people = here.slice();
   R.applyChanges(w, p, here, { arrive: [{ name: 'the captain', core: 'Tall and tired.' }, { name: 'Pell', core: 'again' }], people: [{ id: 'pell', joins: true }, { id: 'the captain', state: 'out', remember: 'A coin' }] }, null);
-  assert.equal(p.people.length, 2); assert.equal(pell.with, true); const cap = p.people[1]; assert.equal(cap.state, 'out'); assert.deepEqual(cap.mem, ['A coin']);
+  assert.equal(p.people.length, 2); assert.equal(pell.with, true); const cap = p.people[1]; assert.equal(cap.state, 'out');
   R.applyChanges(w, p, here, { people: [{ id: 'pell', leaves: 'x' }] }, null); assert.equal(pell.with, false); assert.equal(pell.gone, 'x');
 });
 test('hands reach what stands still, not what is across the room', () => {
@@ -106,7 +100,7 @@ test('laws are discovered, not announced', () => {
 });
 test('goals and promises are kept track of', () => {
   const w = world({ goal: 'Get out', promises: ['Help Wick leave the debtors house'] });
-  R.applyChanges(w, place(), [], { promise: 'Bring medicine to Tilly', goal: 'Find Ambrose' }, null); assert.equal(w.goal, 'Find Ambrose'); assert.equal(w.promises.length, 2);
+  R.applyChanges(w, place(), [], { promise: 'Bring medicine to Tilly', goal: 'Find Ambrose' }, null); assert.equal(w.goal, 'Get out'); assert.equal(w.promises.length, 2);
   R.applyChanges(w, place(), [], { kept: ['P1'] }, null); assert.deepEqual(w.promises, ['Bring medicine to Tilly']);
 });
 test('the author stays behind the page, but people in it may say no', () => {
@@ -141,10 +135,10 @@ const written = () => [
 const wake = (rows = M.rowsFrom(written())) => { const m = M.makeMap(JSON.parse(JSON.stringify(rows))), w = world({ place: 'hall' }); return { m, w, p: m.own(w) }; };
 test('one record each: a key leaves the cook when it reaches the hero, and opens its own door', () => {
   const { m, w, p } = wake(), door = () => p.exits.find(e => e.id === 'yard'); assert.equal(p.people[0].holds[0].name, 'the brass key'); assert.equal(m.whereIs('k'), 'Mab has it'); assert.equal(R.keyHeld(w, w.party, door()), false);
-  w.facts = ['Mab keeps the brass key on her belt', 'Mab is afraid of rats'];
+  assert(R.tellsWhere('Mab keeps the brass key on her belt', 'the brass key')); assert(!R.tellsWhere('Mab is afraid of rats', 'the brass key'));
   R.applyChanges(w, p, p.people, { open: ['yard'] }, null); assert(door().blocked);
   R.applyChanges(w, p, p.people, { move: [{ name: 'the key', to: 'hero', from: 'cook' }], facts: ['The brass key hangs on her belt'] }, 'won', false, m.oneOfAKind);
-  assert.equal(p.people[0].holds.length, 0); assert.deepEqual(w.items.map(i => i.id), ['k']); assert.equal(w.items[0].now, undefined); assert.deepEqual(w.facts, ['Mab is afraid of rats']); assert.equal(m.whereIs('k'), 'the hero carries it');
+  assert.equal(p.people[0].holds.length, 0); assert.deepEqual(w.items.map(i => i.id), ['k']); assert.equal(w.items[0].now, undefined); assert.equal(m.whereIs('k'), 'the hero carries it');
   assert.equal(M.shutText(w, door()), 'Locked. You have the key.'); R.applyChanges(w, p, p.people, { open: ['yard'] }, null); assert.equal(door().blocked, '');
   R.applyChanges(w, p, p.people, { move: [{ name: 'the brass key', to: 'hero', from: 'cook' }], things: [{ name: 'a brass key', mass: 0.05, now: 'on a hook' }] }, null, false, m.oneOfAKind); assert.equal(w.items.length, 1); assert(!p.things.some(t => /key/.test(t.name)));
   const c = m.changes(); assert.deepEqual(c.things.map(t => [t.id, t.place_id, t.holder]), [['k', null, 'hero']]); assert.equal(c.gone.length, 0); assert.deepEqual(c.paths.map(x => x.state), ['open']);
@@ -243,7 +237,7 @@ test('strangers look like who they are, and never share a name', () => {
   assert.equal(look('Wren', 'She sings.', 'bard'), 'bard'); assert.equal(P.foePic('the brown bear'), 'bear'); assert.equal(P.foePic('a masked robber'), 'robber'); assert.equal(P.foePic('the shadow'), null);
   const a = P.lookOf(R.newPerson({ name: 'Ann', core: 'She waits.' }, 'a'), new Set()), b = P.lookOf(R.newPerson({ name: 'Ann', core: 'She waits.' }, 'a'), new Set([a])); assert.notEqual(a, b);
   const raw = { name: 'Mill', look: 'x', trouble: 'Pell hides the key from Hobb.', people: [{ name: 'Pell', core: 'A clerk. Pell counts. He is afraid.' }, { name: 'Ida Moss', core: 'She waits for Pell.' }], things: [], exits: [] };
-  const p = R.checkPlace(raw, R.rollPlace('wood', { facts: [], threads: [] }), 'q', null, ['Pell', 'Hobb Tarrant']); assert.notEqual(p.people[0].name, 'Pell'); assert(!/Pell/.test(JSON.stringify([p.people, p.trouble]))); assert(p.trouble.includes('Hobb')); assert.equal(p.people[1].name, 'Ida Moss');
+  const p = R.checkPlace(raw, R.rollPlace('wood', { facts: [], threads: [] }), 'q', null, ['Pell', 'Hobb Tarrant']); assert.notEqual(p.people[0].name, 'Pell'); assert(!/Pell/.test(JSON.stringify([p.people, p.trouble]))); assert(p.trouble.includes('Hobb')); assert.equal(p.people.length, 1); assert.equal(p.people[0].prov, true);
 });
 
 test('going on does not mean going back', () => {

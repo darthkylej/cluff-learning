@@ -1,17 +1,16 @@
 /* ============================================================
    The map of The Forbidden Art of Mathemagics, kept in tables.
 
-   mathemage_things  one row for each person, item and thing
-   mathemage_places  one row for each place
-   mathemage_paths   one row for each way between two places
+   mathemage_entities  one row for each person, group, place and thing
+   mathemage_paths     one row for each way between two places
 
    This file turns rows into the scene the hero stands in, and the
    scene back into rows. Pure functions, no database and no AI.
 ============================================================ */
 import { find, slug, line, exactly, newPerson } from './mathemagics-core.js';
+import { feelOf, tellFact, SHOWN } from './mathemagics-record.js';
 
 export const HERO = 'hero', AWAY = 'away';
-const POCKET = 15;
 let made = 0; const newId = () => `n${Date.now().toString(36)}${(made = (made + 1) % 1296).toString(36)}`;
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 export const pathId = (x, y) => [x, y].sort().join('~');
@@ -19,14 +18,15 @@ export const pathId = (x, y) => [x, y].sort().join('~');
 /* ── One thing: row to object and back ──────────────────────── */
 function live(r) {
   const b = r.body || {};
-  if (r.kind === 'person') return { ...b, id: r.id, name: r.name, state: r.condition || 'ok', holds: [] };
+  if (r.kind === 'person') { const base = b.base || b.feel || {}; return { core: '', values: {}, mood: {}, ...b, base, feel: { ...base }, mem: [], id: r.id, name: r.name, state: r.condition === 'hurt' ? 'ok' : r.condition || 'ok', ...(r.condition === 'hurt' ? { hurt: true } : {}), holds: [] }; }
   return clean({ height: 0, speed: 0, fragile: 3, ...b, id: r.id, name: r.name, mass: r.weight ?? 1, now: r.condition || undefined });
 }
 function row(x, home) {
   const { id, name, state, holds, mass, now, cap, held, ...body } = x;
-  if (x.core !== undefined) return { id, kind: 'person', name, place_id: null, holder: null, ...home, condition: state || 'ok', weight: null, body };
+  // What somebody feels is added up from the facts they carry, so only where it began is kept.
+  if (x.core !== undefined) { const { feel, mem: _, hurt, base, ...more } = body; return { id, kind: 'person', name, place_id: null, holder: null, ...home, condition: hurt && (state || 'ok') === 'ok' ? 'hurt' : state || 'ok', weight: null, body: { ...more, base: base || feel || {} } }; }
   if (cap) { body.joules = cap; body.held = held; } else if (held) body.held = held;
-  return { id, kind: home.holder || (mass ?? 1) <= POCKET ? 'item' : 'thing', name, place_id: null, holder: null, ...home, condition: now || '', weight: mass ?? 0.05, body: clean(body) };
+  return { id, kind: 'thing', name, place_id: null, holder: null, ...home, condition: now || '', weight: mass ?? 0.05, body: clean(body) };
 }
 export const asGem = t => ({ id: t.id, name: t.name, mass: t.mass, cap: t.joules, held: t.held || 0, ...(t.ench ? { ench: t.ench } : {}) });
 
@@ -84,7 +84,9 @@ export function makeMap({ places = [], things = [], paths = [] }) {
   const withHolds = o => { o.holds = [...all.values()].filter(r => r.holder === o.id && r.body && !was.has(r.id)).map(pull); return o; };
 
   const map = {
-    places: P, paths: W, nameOf,
+    places: P, paths: W, nameOf, rec: null,
+    // What everybody here feels and remembers now, from the record.
+    tint(people) { const rec = map.rec; if (rec) for (const p of people) { p.feel = feelOf(p.base ??= { ...p.feel }, rec.linksOf(p.id), rec.turn); p.mem = rec.of(p.id).slice(0, SHOWN).map(x => tellFact(rec, x)); } return people; },
     // Rows fetched later, when someone is brought from elsewhere or the hero moves on.
     add(more) { for (const t of more.things || []) if (!was.has(t.id)) all.set(t.id, t); for (const p of more.places || []) if (!P.has(p.id)) { P.set(p.id, { ...p }); wasPlace.set(p.id, JSON.stringify(p)); } for (const p of more.paths || []) if (!W.some(x => x.id === p.id)) { const q = { ...p }; W.push(q); wasPath.set(p.id, JSON.stringify(q)); } },
     // A way the story has truly made or found: dug, broken through, climbed to. One record, like any other.
@@ -100,7 +102,7 @@ export function makeMap({ places = [], things = [], paths = [] }) {
       if (scenes.has(id)) return scenes.get(id);
       const p = P.get(id) || (id === AWAY ? { id, name: 'somewhere near', body: {} } : null); if (!p) return null;
       const mine = [...all.values()].filter(r => r.place_id === id && r.body && !was.has(r.id));
-      const s = { ...p.body, id, name: p.name, things: mine.filter(r => r.kind !== 'person').map(pull), people: mine.filter(r => r.kind === 'person').map(pull).map(withHolds) };
+      const s = { ...p.body, id, name: p.name, things: mine.filter(r => r.kind !== 'person').map(pull), people: mine.filter(r => r.kind === 'person').map(pull).map(withHolds) }; map.tint(s.people);
       Object.defineProperty(s, 'exits', { enumerable: true, get: () => W.filter(x => (x.a === id || x.b === id) && x.known !== false).map(x => wayFrom(x, id, nameOf)) });
       Object.defineProperty(s, 'hidden', { enumerable: false, get: () => W.filter(x => (x.a === id || x.b === id) && x.known === false).map(x => wayFrom(x, id, nameOf)) });
       scenes.set(id, s); return s;
@@ -121,6 +123,8 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     // A place they have been, by the name the story uses for it.
     called: name => [...P.values()].find(p => p.visited && exactly(p.name, name)),
     visit(id) { const p = P.get(id); if (p) p.visited = true; if (owner && !owner.been.includes(id)) owner.been.push(id); },
+    // One turned out to be the other. The record keeps who they were.
+    merged(from, to) { const r = all.get(from); if (r) { all.delete(from); (map.joined ||= []).push([from, to]); } },
     // Where one person or thing is, in words the storyteller can use.
     whereIs(id) {
       if (owner?.items.some(x => x.id === id) || owner?.gems.some(x => x.id === id)) return 'the hero carries it';
@@ -132,9 +136,10 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     oneOfAKind(name) { const keys = new Set(W.map(p => p.key_id).filter(Boolean)); return !!find([...all.values()].filter(r => keys.has(r.id)), name); },
     // People known to be elsewhere.
     names: () => [...all.values()].filter(r => r.kind === 'person').map(r => r.name),
+    people: () => [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead').map(r => ({ id: r.id, name: r.name, core: r.body?.core || r.core || '', aka: r.body?.aka || r.aka || [], prov: !!(r.body?.prov || r.prov) })),
     elsewhere() {
       const here = new Set([...(owner?.party || []), ...(scenes.get(owner?.place)?.people || [])].map(p => p.id)), moved = new Map([...scenes].flatMap(([id, s]) => s.people.map(p => [p.id, id])));
-      return [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead' && !here.has(r.id)).map(r => ({ id: r.id, name: r.name, state: r.condition || 'ok', at: moved.get(r.id) || r.place_id }))
+      return [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead' && !here.has(r.id)).map(r => ({ id: r.id, name: r.name, state: r.condition || 'ok', prov: !!(r.prov || r.body?.prov), core: r.core || r.body?.core || '', aka: r.aka || r.body?.aka || [], at: moved.get(r.id) || r.place_id }))
         .filter(r => { const p = P.get(r.at); return r.at === AWAY || (p && (p.visited || !(p.body.gen || p.body.back))); }).map(r => ({ ...r, where: r.at === AWAY ? 'somewhere near' : nameOf(r.at) }));
     },
     // Only what changed. Anything that was here and is nowhere now is gone.
@@ -144,8 +149,9 @@ export function makeMap({ places = [], things = [], paths = [] }) {
       for (const [id, s] of scenes) { for (const t of s.things) put(t, { place_id: id }); for (const p of s.people) person(p, id); }
       if (owner) { for (const t of owner.items) put(t, { holder: HERO }); for (const g of owner.gems) put(g, { holder: HERO }); for (const p of owner.party) person(p, owner.place); }
       const things = [...now.values()].filter(r => was.get(r.id) !== JSON.stringify(r)), gone = [...was.keys()].filter(id => !now.has(id));
-      for (const [id, s] of scenes) { const p = P.get(id); if (p) p.body = clean({ ...p.body, noticed: s.noticed, scene: s.scene }); }
-      return { things, gone, paths: W.filter(p => wasPath.get(p.id) !== JSON.stringify(p)), places: [...P.values()].filter(p => wasPlace.get(p.id) !== JSON.stringify(p)) };
+      for (const [id, s] of scenes) { const p = P.get(id); if (p) p.body = clean({ ...p.body, noticed: s.noticed, scene: s.scene, trouble: s.trouble }); }
+      const conds = things.filter(r => r.kind !== 'person').map(r => ({ id: r.id, name: r.name, now: r.condition || '', was: JSON.parse(was.get(r.id) || '{}').condition || '' })).filter(x => x.now !== x.was);
+      return { conds, things, gone, paths: W.filter(p => wasPath.get(p.id) !== JSON.stringify(p)), places: [...P.values()].filter(p => wasPlace.get(p.id) !== JSON.stringify(p)) };
     },
     // After saving, what was saved is what is true.
     saved(c) { for (const r of c.things) was.set(r.id, JSON.stringify(r)); for (const id of c.gone) was.delete(id), all.delete(id); for (const p of c.paths) wasPath.set(p.id, JSON.stringify(p)); for (const p of c.places) wasPlace.set(p.id, JSON.stringify(p)); },
@@ -164,3 +170,12 @@ export function waysText(map, w, place) {
   return `${WAYS}\n${place.exits.map(x => { const to = /^back to /.test(x.name) ? '' : leadsTo(map, w, x), shut = shutText(w, x); return `• ${cap(x.name)}${to ? `, to ${to}` : ''}${shut ? `. ${shut}` : ''}`; }).join('\n')}`;
 }
 export const withoutWays = t => t.split(`\n\n${WAYS}`)[0];
+
+/* ── Between these rows and the table of entities ──────────── */
+export function toEntity(r, page = 0) {
+  const none = { is_hero: false, aliases: [], description: '', wants: '', abilities: '', loyal_to_id: null, health: null, member_count: null, part_of_id: null, location_id: null, held_by_id: null, mass_kg: null, height_m: null, speed_m_s: null, visited: false, status: 'active', merged_into_id: null, from_page: page };
+  if (r.kind === 'place' || r.visited !== undefined) { const { look = '', ...body } = r.body || {}; return { ...none, id: r.id, kind: 'place', name: r.name || r.id, description: look || '', visited: !!r.visited, body }; }
+  const { core = '', wants = '', can = '', loyal = null, count = null, part = null, aka = [], prov, height, speed, ...body } = r.body || {}, home = { location_id: r.holder ? null : r.place_id, held_by_id: r.holder || null, status: prov ? 'provisional' : 'active' };
+  if (r.kind === 'person') return { ...none, ...home, id: r.id, kind: count ? 'group' : 'person', name: r.name, aliases: aka, description: core || '', wants: wants || '', abilities: can || '', loyal_to_id: loyal, health: r.condition || 'ok', member_count: count, part_of_id: part, body };
+  return { ...none, ...home, id: r.id, kind: 'thing', name: r.name, mass_kg: r.weight ?? null, height_m: height ?? null, speed_m_s: speed ?? null, body };
+}

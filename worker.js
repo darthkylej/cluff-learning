@@ -96,6 +96,7 @@
 
 import { createFamily } from './server/family.js';
 import { createMathemagics } from './server/mathemagics.js';
+import { createMathemagics as createBefore } from './server/before/mathemagics.js';      // the engine of 0.9, until every book has moved
 import { appears, cleanMisspellings, publicWords, replaceWord, sameSpelling, settleEdited } from './server/essay-core.js';
 import { MISSIONS } from './data/missions.js';
 
@@ -3823,7 +3824,13 @@ async function alertStory(env, { name, side, category, urgent }) {
     html: MAIL_SHELL(`<p style="font-size:1.05rem;line-height:1.5">${side === 'written' ? `The storyteller wrote ${what} in ${escMail(name)}'s book. It was thrown away before it was shown in full.` : `${escMail(name)} typed ${what}. It did not go into the story.`}</p>${urgent ? '<p style="line-height:1.5">It may only be part of the story, but please read it and talk with them.</p>' : ''}<p><a style="color:#4fd1e0" href="https://darthkylej.github.io/cluff-learning/games/mathemagics-parents.html">Read it on the parent page</a></p>`) });
 }
 const escMail = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const mathemagics = createMathemagics({ query, json, err, getSession, corsHeaders, alertAdmins: alertStory });
+const mathemagics = createMathemagics({ query, json, err, getSession, corsHeaders, alertAdmins: alertStory }), mathemagicsBefore = createBefore({ query, json, err, getSession, corsHeaders, alertAdmins: alertStory });
+// Which engine the books are on. One row decides for everybody, so the move takes a moment and can be undone.
+let moved = null, movedAt = 0;
+async function storyEngine(env) {
+  if (Date.now() - movedAt > 20000) { moved = (await query(env, `SELECT body->>'engine' AS e FROM mathemage_lore WHERE key='limits'`)).rows?.[0]?.e === 'record'; movedAt = Date.now(); }
+  return moved ? mathemagics : mathemagicsBefore;
+}
 const family = createFamily({ query, json, err, withUser, getMembership, requireParentSession, resolveTimeZone });
 
 // ── Router ─────────────────────────────────────────────────────
@@ -3941,7 +3948,7 @@ export default {
       const parentStudentMatch = path.match(/^\/parents\/students\/([0-9a-fA-F-]{36})$/);
       if (parentStudentMatch && method === 'GET') return await handleParentsStudent(request, env, parentStudentMatch[1]);
 
-      const story = await mathemagics(request, env, ctx, path, method);
+      const story = path.startsWith('/mathemagics') ? await (await storyEngine(env))(request, env, ctx, path, method) : null;
       if (story) return story;
 
       const shared = await family.route(request, env, path, method);
