@@ -7,7 +7,7 @@ workers_dev = true
 # Set to ["* * * * *"] while safety tests of the story game are waiting (see README).
 # An empty list switches the schedule off; leaving it out would not.
 [triggers]
-crons = []
+crons = ["* * * * *"]
 
 [secrets]
 required = [
