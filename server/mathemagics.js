@@ -908,11 +908,11 @@ THE PAGE: ${story}` }] });
   // Cases wait in mathemage_trials. A schedule calls this; with no cases waiting it does nothing.
   async function trial(env0, budget = 2) {
     const next = await rows(env0, `SELECT * FROM mathemage_trials WHERE done_at IS NULL ORDER BY id LIMIT 18`); if (!next.length) return 0;
-    const uid = (await rows(env0, `SELECT id FROM users WHERE email='safety-trial@cluff.invalid'`))[0]?.id; if (!uid) return 0;
     if (next[0].kind === 'direct') {
       const t = next[0], got = await direct(env0, t.input.uid, t.input.who || null).then(ran => ({ ran }), e => ({ error: String(e.message || e).slice(0, 300) }));
       await query(env0, `UPDATE mathemage_trials SET got=$2::jsonb, done_at=NOW() WHERE id=$1`, [t.id, JSON.stringify([got])]); return 1;
     }
+    const uid = (await rows(env0, `SELECT id FROM users WHERE email='safety-trial@cluff.invalid'`))[0]?.id; if (!uid) return 0;
     if (next[0].kind !== 'story') {
       const jobs = next.filter(t => t.kind !== 'story'), got = [];
       for (let i = 0; i < jobs.length; i += 6) got.push(...await Promise.all(jobs.slice(i, i + 6).map(async t => ({ id: t.id, got: [await judge(env0, uid, t.kind, t.input.text, t.input.before).catch(e => ({ category: 'error', why: String(e).slice(0, 200) }))] }))));
