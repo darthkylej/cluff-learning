@@ -26,6 +26,7 @@ WHAT MAKES IT A GOOD STORY
 - Mathemagics, the math itself, stays at the heart: give reasons to use it, to learn more of it and to fill and grow gems.
 - The reader is free. Never require a particular choice or method. Say what the others do if the reader goes another way.
 - No gore, nothing sexual, no suicide or self-harm.
+- Fighting and fire are allowed when the reader chooses them, set people's clothes alight included. Never plan to make it fail or fizzle: plan how the others answer.
 
 WHAT YOU MAY NOT DO
 - Health, energy, coins, locks, math, what is carried and where people are belong to the rules program. Do not rewrite them. Plan from them as they are given.
