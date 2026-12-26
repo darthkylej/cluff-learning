@@ -45,9 +45,9 @@ export function finish(w, job) {
   const thing = (job.gem ? w.gems : w.items).find(x => x.id === job.id); if (!thing) return { story: 'The thing you were working on is no longer in your hands, and the lines fade.', news: [] };
   const o = job.order; thing.ench = (thing.ench || 0) + 1; w.lastEnch = { id: thing.id, order: o };
   if (job.gem) {
-    // A fixed step each time: a share of the whole would double and redouble without end.
-    const gained = 50 * o, cap = thing.cap + gained; thing.cap = cap;
-    return { story: `The last line settles into ${line(thing.name, 40)} and stays there. The stone looks no different, but there is more room inside it than there was.`, news: [`${thing.name} can now hold ${cap} joules (${gained} more).`] };
+    // Compound interest: a share of what it holds now, so each one adds more than the last. No ceiling.
+    const was = thing.cap, gained = Math.max(10, Math.round(was * o / 10)), cap = was + gained; thing.cap = cap;
+    return { story: `The last line settles into ${line(thing.name, 40)} and stays there. The stone looks no different, but there is more room inside it than there was.`, news: [`${thing.name} grew by ${10 * o}%: ${was} + ${gained} = ${cap} joules.`] };
   }
   if (WEAPON.test(thing.name)) {
     thing.weapon = (thing.weapon || 0) + o;
