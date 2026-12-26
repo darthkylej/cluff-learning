@@ -244,7 +244,7 @@ const nudge = (box, key, d, cap, lo, hi) => { const n = Number(d); if (Number.is
 // Every painted stranger, and what the storyteller is told about them.
 export const LOOKS = { 'child-boy': 'a boy', 'child-girl': 'a girl', trickster: 'a grinning freckled boy of about fourteen', 'old-woman': 'a kind old woman', 'old-man': 'an old man', grandmother: 'a stern old woman', farmer: 'a farmer or working man', 'farmer-woman': 'a farm woman', blacksmith: 'a smith or strong man', fisherman: 'a fisherman or ferryman', 'baker-woman': 'a baker or innkeeper, woman', weaver: 'a weaver or craftswoman', shopkeeper: 'a shopkeeper or innkeeper, man', peddler: 'a peddler or traveling man', 'rich-woman': 'a rich merchant woman', king: 'the king', clerk: 'a clerk or official, man', lady: 'a noble lady', robber: 'a masked robber', brute: 'a big rough man', 'robber-woman': 'a hooded woman with a knife', 'mage-woman': 'an old woman mathemage', 'wounded-man': 'a wounded young man in a gray robe', bard: 'a wandering bard', guard: 'a soldier or guard', fairy: 'a bright fairy', 'dark-fairy': 'a dark fairy', gnome: 'a gnome or dwarf', ogre: 'an ogre', troll: 'a troll', giant: 'a giant' };
 const FRESH = { f: ['Wren', 'Bettany', 'Sorrel', 'Nessa', 'Ida', 'Linnet', 'Orla', 'Greta', 'Thea', 'Juniper', 'Mabel', 'Rosalind'], m: ['Corin', 'Bram', 'Alder', 'Jory', 'Wat', 'Osric', 'Fenn', 'Gareth', 'Ned', 'Rufus', 'Silas', 'Dunstan'] };
-export const firstName = n => line(n, 40).replace(/^(the|a|an|old|young|little|big|mother|father|brother|sister|master|mistress|captain|lady|lord|sir) /i, '').split(/[ ,]/)[0].toLowerCase();
+export const firstName = n => line(n, 40).replace(/^(the|a|an|old|young|little|big|mother|father|brother|sister|master|mistress|captain|sergeant|lieutenant|lady|lord|sir) /i, '').split(/[ ,]/)[0].toLowerCase();
 export const isWoman = p => { const t = ` ${line(p?.name, 40)} ${line(p?.core, 900)} `.toLowerCase(), n = re => (t.match(re) || []).length; const head = t.slice(0, 150).match(/\b(woman|girl|widow|lady|queen|grandmother|sister|aunt|mother|man|boy|son|father|king|brother|uncle)\b/)?.[1]; const she = n(/\b(she|her|hers)\b/g), he = n(/\b(he|his|him)\b/g); return she === he ? /woman|girl|widow|lady|queen|mother|sister|aunt/.test(head || '') : she > he; };
 export function newPerson(p, id) {
   const pick = (src, keys, lo, hi, d) => Object.fromEntries(keys.map(k => [k, int(src?.[k], lo, hi, d)]));
@@ -469,6 +469,8 @@ const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
 // The storyteller thinking aloud about its orders instead of telling the story.
 const ALOUD = /\bthe verdict (?:below|above|is|follows|says)\b|\bfacts as given\b|\bthe wording says\b|\b(?:the|this|my) (?:JSON|prompt|briefing|instructions?)\b|\bas (?:the )?storyteller\b|\b(?:I|let me) (?:need|have|will|should|must)(?: to)? (?:write|tell|follow|continue|output)\b/i, HELD = 240;
+// A list of suggestions is the game's to show, never part of the page.
+const LISTED = /(?:^|\n)[ \t]*(?:ideas|options|choices|you could)[ \t]*:[\s\S]*$/i;
 const STRAY = /^\s*(>.*|(HERO|PAGE|PEOPLE HERE|WAYS OUT|THE PLACE|THINGS HERE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
 const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
@@ -485,7 +487,7 @@ function tidyStory(text, all) {
   if (!all) { const last = ls.pop(); let end = 0; for (const m of last.matchAll(/[.!?…]+["”’'*)]*(?=\s)/g)) end = m.index + m[0].length; ls.push(last.slice(0, end)); }   // the sentence still being written waits
   // The first paragraph is read before any of it is shown.
   const first = ls.findIndex(l => l.trim()); if (!all && first >= 0 && !ls.slice(first + 1).length && ls[first].length < HELD) return ''; if (first >= 0 && ALOUD.test(ls[first])) ls[first] = '';
-  return ls.filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, '').replace(/<\/?[a-z][\w-]*[^<>\n]{0,60}>(?:[^<>\n]{0,40}<\/[a-z][\w-]*>)?/gi, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
+  return ls.join('\n').replace(LISTED, '').split('\n').filter(l => !STRAY.test(l)).map(l => ownWords(l.replace(/ ?\[[a-z0-9-]+\]/g, '').replace(/<\/?[a-z][\w-]*[^<>\n]{0,60}>(?:[^<>\n]{0,40}<\/[a-z][\w-]*>)?/gi, ''))).join('\n').replace(/\n+$/, all ? '$&' : '');
 }
 // The first sentences only, so the result cannot be given away before it is decided.
 function opening(text) {
