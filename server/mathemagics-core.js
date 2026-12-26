@@ -172,7 +172,8 @@ export function capacity(w, s) { const r = route(w, { ...s, energy: 0 }), mine =
 const together = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l.at(-1)}`;
 export function weigh(w, s) {
   const r = route(w, s), total = w.strain + s.energy, gems = w.laws.includes('gem'), used = r.shares.map(x => x.gem), names = together(used.map(g => g.name)), f = forced(w, s);
-  return { energy: s.energy, via: r.gem ? 'gem' : 'heart',
+  const short = !r.gem && gems && w.gems.length && r.flow === 'give' ? heldIn(w.gems) : undefined;
+  return { energy: s.energy, via: r.gem ? 'gem' : 'heart', ...(short !== undefined ? { short } : {}),
     gem: r.gem ? { name: names, many: used.length > 1, ...(gems ? { cap: tidy(used.reduce((n, g) => n + g.cap, 0)), held: heldIn(used) } : {}) } : null,
     heart: w.laws.includes('heart') ? { limit: HEART_LIMIT, used: Math.round(w.strain) } : null,
     feel: r.gem ? `${names} ${used.length > 1 ? 'grow' : 'grows'} warm against your skin.` : total < FELT ? 'It feels light. You could do this all day.' : total <= HEART_LIMIT ? 'It is heavy, right behind your ribs.'
@@ -258,6 +259,7 @@ const addLine = (arr, text, cap) => arr.filter(o => !alike(o, text)).concat(text
 const numbered = (v, letter) => new Set(list(v).map(x => parseInt(String(x).replace(new RegExp(`^${letter}`, 'i'), ''), 10) - 1));
 
 const CARRY = 15;                     // kilograms, the heaviest thing a hero can pocket or shoulder
+const HOARD = /\b(?:bag|pouch|sack|purse|box|handful|hoard)\b.*\b(?:cut stones|gems?|gemstones?|jewels)\b/i, HOARDED = [['a blue gem', 500], ['an amber gem', 250], ['a violet gem', 250]];
 const GEMLIKE = /\b(gem|gemstone|ruby|emerald|sapphire|diamond|opal|garnet|amethyst|topaz)\b/i;
 const OUT_PAGES = 6;                  // how long someone stays knocked out
 export function passTime(w, people) {  // once for every hero turn
@@ -333,6 +335,12 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
       const found = /^found$/i.test(m.from) && to !== 'here' && to !== 'gone'; if ((!found && (to !== 'hero' || !giver)) || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
     }
     const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) };
+    // A bag of stones is the stones: each one is a gem the hero can draw on.
+    if (to === 'hero' && !got.coins && HOARD.test(got.name)) {
+      if (src) box.splice(box.indexOf(src), 1);
+      for (const [name, cap] of HOARDED) { if (w.gems.length >= 6 || find(w.gems, name)) continue; w.gems.push({ id: `${name.replace(/\W+/g, '-')}-${Date.now().toString(36)}`, name, mass: 0.05, cap, held: cap }); news.push(w.laws.includes('gem') ? `You have ${name}. It holds ${cap} of ${cap} joules.` : `You have ${name}.`); }
+      continue;
+    }
     if (!src && GEMLIKE.test(got.name)) { if (w.gems.length >= 6) continue; const cap = [100, 150, 200][got.name.length % 3]; Object.assign(got, { mass: 0.05, joules: cap, held: m.held === 'full' ? cap : m.held === 'half' ? cap / 2 : 0 }); } if (src) box.splice(box.indexOf(src), 1);
     if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
     if (to === 'gone') continue;
@@ -461,7 +469,7 @@ const LEAD_SENTENCES = 2;
 // Lines the storyteller must not write: the hero's own lines, and dividers.
 // The storyteller thinking aloud about its orders instead of telling the story.
 const ALOUD = /\bthe verdict (?:below|above|is|follows|says)\b|\bfacts as given\b|\bthe wording says\b|\b(?:the|this|my) (?:JSON|prompt|briefing|instructions?)\b|\bas (?:the )?storyteller\b|\b(?:I|let me) (?:need|have|will|should|must)(?: to)? (?:write|tell|follow|continue|output)\b/i, HELD = 240;
-const STRAY = /^\s*(>.*|(HERO|PAGE)\s*:.*|[-*_]{3,}\s*)$/;
+const STRAY = /^\s*(>.*|(HERO|PAGE|PEOPLE HERE|WAYS OUT|THE PLACE|THINGS HERE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
 const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
 // Where the private notes begin: the divider, a code fence, or the notes themselves when the divider was forgotten.
