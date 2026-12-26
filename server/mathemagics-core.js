@@ -429,6 +429,8 @@ export function rollPlace(from, w, toward, rand = Math.random) {
   return { land, trouble: pick(TROUBLE), want: pick(WANT), twist: pick(TWIST), link: known.length ? pick(known) : '', gem: w.made >= 1 && !w.gemGiven ? 100 : rand() < 0.12 ? pick([150, 250, 500]) : 0, next: [pick(NEAR[land] || near), pick(NEAR[land] || near)] };
 }
 
+// Sentences sometimes come back as a list instead of as one text.
+export function prose(v) { if (typeof v === 'string' && /^\s*\[\s*"/.test(v)) try { v = JSON.parse(v); } catch { /* leave it */ } return Array.isArray(v) ? v.join(' ') : v; }
 export function checkPlace(raw, roll, id, back, taken = []) {
   // Two people with one name confuse everybody, the storyteller most of all. A newcomer gets a fresh one.
   const known = new Set(taken.map(firstName)), text = ['name', 'look', 'trouble'];
@@ -446,7 +448,7 @@ export function checkPlace(raw, roll, id, back, taken = []) {
   if (exits.every(e => e.hidden)) delete exits[0].hidden;
   if (exits.filter(e => !e.hidden).every(e => e.blocked)) exits.find(e => !e.hidden).blocked = '';      // never a dead end
   if (back) exits.push({ id: back.id, name: `back to ${back.name}`, blocked: '' });
-  return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(raw?.look, 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 1).filter(p => p?.name && p?.core && !roll.met?.some(q => q.core && alike(q.core, p.core))).map((p, i) => newPerson({ ...p, prov: true }, `${id}-p${i + 1}`)) };
+  return { id, name: line(raw?.name, 60) || LANDS[roll.land], art: roll.land, look: line(prose(raw?.look), 600), trouble: line(raw?.trouble, 400), things, exits, people: list(raw?.people).slice(0, 1).filter(p => p?.name && p?.core && !roll.met?.some(q => q.core && alike(q.core, p.core))).map((p, i) => newPerson({ ...p, prov: true }, `${id}-p${i + 1}`)) };
 }
 
 /* ── Reading the AI's reply as it streams ───────────────────────
