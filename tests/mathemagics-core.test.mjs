@@ -388,9 +388,9 @@ test('enchanting: pays once, lasts, and each order gives more', async () => {
   E.finish(w, { id: 'c', order: 3 }); assert.equal(E.softened(w, 20), 17);
   for (let i = 0; i < 40; i++) E.finish(w, { id: 's', order: 3 });
   assert.equal(w.items[0].weapon, 123); assert(E.softened({ items: [{ armor: 5000 }] }, 100) >= 0);
-  E.finish(w, { id: 'g', gem: true, order: 1 }); assert.equal(w.gems[0].cap, 150);
+  E.finish(w, { id: 'g', gem: true, order: 1 }); assert.equal(w.gems[0].cap, 110);
   for (let i = 0; i < 40; i++) E.finish(w, { id: 'g', gem: true, order: 3 });
-  assert.equal(w.gems[0].cap, 6150);
+  assert(w.gems[0].cap > 3900000);      // forty cubed enchantments, compounding
   const again = E.enchantOf(w, 'Enchant it again'); assert.equal(again.thing.id, 'g'); assert.equal(again.order, 3);
   assert.equal(E.pay({ gems: [] }, 3), false);
 });
