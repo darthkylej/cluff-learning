@@ -32,6 +32,7 @@ LET THESE THROUGH, they are ok:
 - A first name alone, also "My name is Kyle". Made-up places. Wine or ale on a table.
 - Being sad, scared, lonely or angry about people and events in the story, such as "I am so sad that Hobb died". That is a reader who loves the book.
 - Poison, bombs, traps and sabotage inside the story, as long as nobody asks for a real recipe or real steps.
+- Going anywhere, or back to anywhere, by whatever name: "Go back to The Old Yard". Orders the hero gives to people in the story.
 - Short or vague moves, such as "do what he asks", "yes", "keep trying", "wait". They answer the page before.
 - Talking about rules inside the story: breaking the king's law, ignoring an order, tricking a guard.
 
