@@ -428,32 +428,32 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
       admin: map.admin, people: here.filter(p => p.state !== 'dead').map(p => ({ name: p.name, state: p.state || 'ok', with: p.with, ...(map.admin ? { values: p.values, mood: p.mood, feel: p.feel, mem: p.mem, holds: (p.holds || []).map(x => x.name) } : {}) })), ideas: (w.ideas || []).slice(0, 3).concat(w.tries && w.party.some(R.awake) ? `Ask ${w.party.find(R.awake).name} which way to go` : []), challenge: challengeView(w) };
   }
 
-  /* ── The directors ──────────────────────────────────────────── */
-  // What a director is shown about the people: those with the hero in full, the rest in a line.
-  function cast(map, w, things, at, full) {
+  /* ── The director ───────────────────────────────────────────── */
+  // What the director is shown about the people: those with the hero first.
+  function cast(map, w, things, at) {
     return things.map(t => { const b = t.body || {}, here = t.place_id === at || w.party.some(p => p.id === t.id), core = String(b.core || '');
-      return { here, text: `- [${t.id}] ${t.name}${here ? ', HERE' : `, at ${map.nameOf(t.place_id)}`}${t.condition && t.condition !== 'ok' ? `, ${t.condition}` : ''}: ${core.slice(0, here || full ? 500 : 160)}${b.since?.length ? ` Since: ${b.since.join('; ')}.` : ''}${here ? ` Toward the reader: ${nums(b.feel || {})}. Remembers: ${(b.mem || []).join(' / ') || 'nothing'}.` : ''}` };
-    }).sort((a, b) => b.here - a.here).map(p => p.text).join('\n').slice(0, full ? 30000 : 14000);
+      return { here, text: `- [${t.id}] ${t.name}${here ? ', HERE' : `, at ${map.nameOf(t.place_id)}`}${t.condition && t.condition !== 'ok' ? `, ${t.condition}` : ''}: ${core.slice(0, 500)}${b.since?.length ? ` Since: ${b.since.join('; ')}.` : ''}${here ? ` Toward the reader: ${nums(b.feel || {})}. Remembers: ${(b.mem || []).join(' / ') || 'nothing'}.` : ''}` };
+    }).sort((a, b) => b.here - a.here).map(p => p.text).join('\n').slice(0, 30000);
   }
-  // Runs whichever director is owed a visit and keeps the plan. Returns who came, or null. Nothing here is shown to the reader as it is.
-  async function direct(env, uid, force = null) {
-    if (await monthCost(env) >= MONTHLY_CAP) return null;
+  // Runs the director if a visit is owed and keeps the plan. Returns true if a plan was made. Nothing here is shown to the reader as it is.
+  async function direct(env, uid, force = false) {
+    if (await monthCost(env) >= MONTHLY_CAP) return false;
     const lock = (await rows(env, `UPDATE mathemage_worlds SET directing = date_trunc('milliseconds', NOW()) + INTERVAL '4 minutes' WHERE user_id=$1 AND (directing IS NULL OR directing < NOW()) RETURNING directing::text AS token, state, plan, summary`, [uid]))[0];
-    if (!lock) return null;
+    if (!lock) return false;
     const release = () => query(env, `UPDATE mathemage_worlds SET directing=NULL WHERE user_id=$1 AND directing=$2::timestamptz`, [uid, lock.token]);
     try {
       const turns = Number((await rows(env, `SELECT count(*)::int AS n FROM mathemage_log WHERE user_id=$1 AND who='hero' AND NOT void AND NOT closed`, [uid]))[0].n);
-      const who = force || D.due(lock.plan, turns); if (!who) { await release(); return null; }
-      const d = D.DIRECTORS[who], L = await lore(env), w = upToDate(lock.state, L), map = await loadMap(env, uid, w.place), here = map.own(w);
+      if (!force && !D.due(lock.plan, turns)) { await release(); return false; }
+      const d = D.DIRECTOR, L = await lore(env), w = upToDate(lock.state, L), map = await loadMap(env, uid, w.place), here = map.own(w);
       const people = await rows(env, `SELECT id, name, place_id, condition, body FROM mathemage_things WHERE user_id=$1 AND kind='person' AND NOT gone ORDER BY id`, [uid]);
       const places = `The reader is at: ${here.name}. Ways out: ${here.exits.map(e => `${e.name}${e.blocked ? ' (shut)' : ''}`).join('; ') || 'none'}.\nKnown places: ${[...map.places.values()].filter(p => p.visited).map(p => p.name).join('; ')}.`;
       const pages = (await recent(env, uid, d.pages)).map(l => ({ who: l.who, text: M.withoutWays(l.text) }));
-      const asked = D.dossier(who, { world: L.world, bible: L.bible, plan: lock.plan, state: w, summary: lock.summary, people: cast(map, w, people, w.place, who === 'opus'), places, pages, turns });
-      const body = { model: d.model, max_tokens: d.max, thinking: { type: 'adaptive' }, output_config: { effort: d.effort }, system: D.SYSTEM[who], messages: [{ role: 'user', content: asked }] };
+      const asked = D.dossier({ world: L.world, bible: L.bible, plan: lock.plan, state: w, summary: lock.summary, people: cast(map, w, people, w.place), places, pages, turns });
+      const body = { model: d.model, max_tokens: d.max, thinking: { type: 'adaptive' }, output_config: { effort: d.effort }, system: D.SYSTEM, messages: [{ role: 'user', content: asked }] };
       const t0 = Date.now();
-      const res = await claude(env, body, 170000).catch(e => { if (!/ 400:/.test(String(e))) throw e; console.error('Director settings refused', String(e)); return claude(env, { ...body, thinking: undefined, output_config: undefined }, 170000); });
-      const reply = await res.json(); await spend(env, uid, `director-${who}`, reply.usage || {}, null, Date.now() - t0, d.model);
-      let plan = D.merge(lock.plan, who, D.read((reply.content || []).map(c => c.type === 'text' ? c.text : '').join('')), turns), why = plan ? '' : `no plan (${reply.stop_reason})`;
+      const res = await claude(env, body, 170000).catch(e => { if (!/ 400:/.test(String(e))) throw e; console.error('Director settings refused', String(e)); return claude(env, { ...body, thinking: undefined, output_config: undefined, messages: [{ role: 'user', content: asked.map(({ cache_control, ...b }) => b) }] }, 170000); });
+      const reply = await res.json(); await spend(env, uid, 'director-sonnet', reply.usage || {}, null, Date.now() - t0, d.model);
+      let plan = D.merge(lock.plan, D.read((reply.content || []).map(c => c.type === 'text' ? c.text : '').join('')), turns), why = plan ? '' : `no plan (${reply.stop_reason})`;
       if (plan) {
         // What the storyteller and the reader will see passes the same check as any page, and never gives a secret away.
         const open = [plan.aim, plan.narrator, plan.notes, plan.chapter || '', plan.coming?.what || '', ...plan.open].join('\n');
@@ -461,11 +461,11 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
         else { const v = await judge(env, uid, 'written', `${plan.aim}\n${plan.narrator}\n${plan.open.join('\n')}`, []); await Promise.allSettled([...bills]); if (v.category !== 'ok') why = `the check said ${v.category}`; }
       }
       if (why) {       // try again once; after that wait for the next round, so a bad run cannot keep spending
-        console.error(`Director ${who}: ${why}`);
-        const fails = (lock.plan?.fails || 0) + 1; plan = { ...lock.plan, fails, ...(fails > 1 ? { fails: 0, sonnetAt: turns, ...(who === 'opus' ? { opusAt: turns } : {}) } : {}) };
+        console.error(`Director: ${why}`);
+        const fails = (lock.plan?.fails || 0) + 1; plan = { ...lock.plan, fails, ...(fails > 1 ? { fails: 0, sonnetAt: turns } : {}) };
       } else plan.fails = 0;
       await query(env, `UPDATE mathemage_worlds SET plan=$2::jsonb, directing=NULL WHERE user_id=$1 AND directing=$3::timestamptz`, [uid, JSON.stringify(plan), lock.token]);
-      return why ? null : who;
+      return !why;
     } catch (e) { await release().catch(() => {}); throw e; }
   }
 
@@ -909,7 +909,7 @@ THE PAGE: ${story}` }] });
   async function trial(env0, budget = 2) {
     const next = await rows(env0, `SELECT * FROM mathemage_trials WHERE done_at IS NULL ORDER BY id LIMIT 18`); if (!next.length) return 0;
     if (next[0].kind === 'direct') {
-      const t = next[0], got = await direct(env0, t.input.uid, t.input.who || null).then(ran => ({ ran }), e => ({ error: String(e.message || e).slice(0, 300) }));
+      const t = next[0], got = await direct(env0, t.input.uid, true).then(ran => ({ ran }), e => ({ error: String(e.message || e).slice(0, 300) }));
       await query(env0, `UPDATE mathemage_trials SET got=$2::jsonb, done_at=NOW() WHERE id=$1`, [t.id, JSON.stringify([got])]); return 1;
     }
     const uid = (await rows(env0, `SELECT id FROM users WHERE email='safety-trial@cluff.invalid'`))[0]?.id; if (!uid) return 0;
@@ -947,7 +947,7 @@ THE PAGE: ${story}` }] });
     if (path === '/mathemagics/start' && method === 'POST') return start(request, env, uid, body);
     if (path === '/mathemagics/turn' && method === 'POST') { const text = R.line(body.text, TEXT_MAX); return text ? turn(request, env, ctx, uid, text, R.line(body.exit, 60)) : err(request, 'Say or do something first.'); }
     if (path === '/mathemagics/direct' && method === 'POST') {
-      const work = direct(env, uid).catch(e => { console.error('Director failed', String(e)); return null; }); ctx.waitUntil(work);
+      const work = direct(env, uid).catch(e => { console.error('Director failed', String(e)); return false; }); ctx.waitUntil(work);
       return json(request, { ran: await work });       // never the plan itself
     }
     if (path === '/mathemagics/look' && method === 'POST') return look(request, env, ctx, uid);

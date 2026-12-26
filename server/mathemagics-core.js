@@ -589,5 +589,5 @@ export function reader(wantVerdict = true, gemMayBreak = false) {
 /* ── Money ──────────────────────────────────────────────────── */
 // Claude Haiku 5.5, dollars per million tokens, checked 2026-12-24.
 export const PRICE = { input: 0.10, output: 0.50, write: 0.125, read: 0.01 };     // the storyteller (Haiku), dollars a million tokens
-export const PRICES = { 'claude-sonnet-5-6': { input: 2, output: 10, write: 2.5, read: 0.10 }, 'claude-opus-5-6': { input: 4, output: 20, write: 5, read: 0.20 } };
+export const PRICES = { 'claude-sonnet-5-6': { input: 2, output: 10, write: 4, read: 0.10 } };      // the director, who keeps its cache an hour
 export const costOf = (u, model, p = PRICES[model] || PRICE) => ((u.input_tokens || 0) * p.input + (u.output_tokens || 0) * p.output + (u.cache_creation_input_tokens || 0) * p.write + (u.cache_read_input_tokens || 0) * p.read) / 1e6;
