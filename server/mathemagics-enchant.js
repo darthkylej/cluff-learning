@@ -7,7 +7,9 @@ export const orderOf = text => /\bcub(?:ed|ic)\b|third order/i.test(text) ? 3 : 
 /* What the words ask to enchant: null if they ask for nothing of the kind. */
 export function enchantOf(w, text) {
   if (!ASKS.test(text)) return null;
-  const t = text.toLowerCase(), order = orderOf(t), gems = w.gems || [];
+  const t = text.toLowerCase(), gems = w.gems || [], last = w.lastEnch, again = /\b(it|that|again|same|another|once more)\b/.test(t);
+  // "Again" with no order named means the same kind of equation as before.
+  const order = again && last && orderOf(t) === 1 && !/\b(plain|linear|simple|first order)\b/.test(t) ? last.order : orderOf(t);
   const named = list => list.find(x => t.includes(x.name.toLowerCase().replace(/^(a|an|the) /, '')));
   if (/\b(gems?|gemstones?|jewels?|stone)\b/.test(t) && gems.length) {
     const by = gems.slice().sort((a, b) => a.cap - b.cap);
@@ -15,7 +17,10 @@ export function enchantOf(w, text) {
   }
   const items = w.items || [], word = (t.match(/\b(sword|knife|blade|dagger|bow|axe|spear|coat|armou?r|shield|boots|cloak|helmet|ring|rope)\b/) || [])[1];
   const thing = named(items) || (word && items.find(i => i.name.toLowerCase().includes(word === 'blade' ? 'sword' : word.startsWith('arm') ? 'coat' : word)));
-  return thing ? { order, thing } : { missing: true };
+  if (thing) return { order, thing };
+  // "Enchant it again" means the thing worked on last.
+  const gem = again && last && gems.find(g => g.id === last.id), item = again && last && items.find(i => i.id === last.id);
+  return gem ? { gem: true, order, thing: gem } : item ? { order, thing: item } : { missing: true };
 }
 
 /* Three equations of the chosen order. The answer is always a whole number. */
@@ -30,23 +35,26 @@ export function enchantSteps(order, thing, rand = Math.random) {
 }
 
 export const COST = order => order * 10;
-export const armorOf = w => Math.min(10, (w.items || []).reduce((n, i) => n + (i.armor || 0), 0));
-export const softened = (w, hurt) => Math.round(hurt * (1 - armorOf(w) * 0.05));
+export const armorOf = w => (w.items || []).reduce((n, i) => n + (i.armor || 0), 0);
+// Armor never stops growing, and never quite turns aside everything.
+export const turned = armor => armor / (armor + 20);
+export const softened = (w, hurt) => Math.round(hurt * (1 - turned(armorOf(w))));
 
 /* The third equation is solved. Returns what to tell. */
 export function finish(w, job) {
   const thing = (job.gem ? w.gems : w.items).find(x => x.id === job.id); if (!thing) return { story: 'The thing you were working on is no longer in your hands, and the lines fade.', news: [] };
-  const o = job.order; thing.ench = (thing.ench || 0) + 1;
+  const o = job.order; thing.ench = (thing.ench || 0) + 1; w.lastEnch = { id: thing.id, order: o };
   if (job.gem) {
-    const more = Math.max(10, Math.round(thing.cap * 0.1 * o / 10) * 10), cap = Math.min(2000, thing.cap + more), gained = cap - thing.cap; thing.cap = cap;
+    // A fixed step each time: a share of the whole would double and redouble without end.
+    const gained = 50 * o, cap = thing.cap + gained; thing.cap = cap;
     return { story: `The last line settles into ${line(thing.name, 40)} and stays there. The stone looks no different, but there is more room inside it than there was.`, news: [`${thing.name} can now hold ${cap} joules (${gained} more).`] };
   }
   if (WEAPON.test(thing.name)) {
-    thing.weapon = Math.min(12, (thing.weapon || 0) + o);
+    thing.weapon = (thing.weapon || 0) + o;
     return { story: `The last line runs the length of ${line(thing.name, 40)} and sinks in. The edge catches the light differently now.`, news: [`${thing.name} now hits harder by ${thing.weapon}.`] };
   }
-  thing.armor = Math.min(10, (thing.armor || 0) + o);
-  return { story: `The last line soaks into ${line(thing.name, 40)}. It weighs the same and sits the same, and it will turn a blow it would not have turned before.`, news: [`${thing.name} now takes ${thing.armor * 5}% off the harm done to you.`] };
+  thing.armor = (thing.armor || 0) + o;
+  return { story: `The last line soaks into ${line(thing.name, 40)}. It weighs the same and sits the same, and it will turn a blow it would not have turned before.`, news: [`${thing.name} now takes ${Math.round(turned(thing.armor) * 100)}% off the harm done to you.`] };
 }
 
 /* Takes the energy from the gems, or a little from the heart. False if neither can bear it. */
