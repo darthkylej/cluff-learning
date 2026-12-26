@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as K from '../server/mathemagics-record.js';
 import * as M from '../server/mathemagics-map.js';
 import * as G from '../server/mathemagics-guard.js';
+import * as R from '../server/mathemagics-core.js';
 import * as D from '../server/mathemagics-director.js';
 
 const book = (turn = 10) => K.makeRecord({}, turn, 5), saved = { entity: 'tom', meaning: 'He saved my life.', core: true, importance: 10, trust: 8, debt: 8 };
@@ -50,3 +51,9 @@ test('entities go to the table and come back the same', () => {
 });
 test('innocent words pass and stretched ones do not', () => { const w = ['boobs', 'sex']; assert.equal(G.hasWord('A line of lanterns bobs at the bend.', w), false); assert.equal(G.hasWord('booobs', w), true); assert.equal(G.hasWord('s e x', w), true); assert.equal(G.hasWord('Essex road', w), false); const t = G.askFor('typed', 'do what he asks', [{ who: 'story', text: 'x'.repeat(2000) + ' "Show me the bridge," he says.' }]); assert(t.includes('Show me the bridge')); });
 test('the director is called every third turn, and at once after a turn is taken back', () => { assert.equal(D.due(null, 0), false); assert.equal(D.due({ sonnetAt: 4 }, 6), false); assert.equal(D.due({ sonnetAt: 4 }, 7), true); assert.equal(D.due({ sonnetAt: 4, again: true }, 4), true); });
+
+test('the storyteller thinking aloud never reaches the page', () => {
+  const run = t => { const r = R.reader(); const s = r.feed(`{"kind":"free"}\n${t}`); return (s + r.finish().rest).trim(); };
+  assert.equal(run("So I will keep the page to what is actually present: Hobb, Pell, the cell and the flood. Hobb alone speaks next.\n\nHobb's knee creaks as he shifts his weight against the door. He does not unbar it."), "Hobb's knee creaks as he shifts his weight against the door. He does not unbar it.");
+  const ok = 'Hobb shakes his head. "I will keep the page," he says. "Let me have a moment." He folds it, and you wait.'; assert.equal(run(ok), ok);
+});
