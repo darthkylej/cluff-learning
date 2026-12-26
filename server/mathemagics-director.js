@@ -1,83 +1,80 @@
-// The director plans ahead for the storyteller: every few turns it reads the book, keeps the big picture
-// and says where the next stretch goes. It writes nothing the reader reads.
-// What it knows that the reader must not is in the database, never in this file.
+// The director plans ahead for the storyteller. Every few turns it sees a little more than the scene: the places
+// next to it, everything in motion, and its own short outline of the whole book. It answers only with changes.
+// It writes nothing the reader reads. What it knows that the reader must not is in the database, never in this file.
+import { edit, showOutline, PARTS, LINES } from './mathemagics-record.js';
 
-// pages, chars: how much of the book it reads, newest kept. step: old pages are let go this much at a time,
-// so that what it read last visit can be reused from the cache at a fraction of the price.
-export const DIRECTOR = { model: 'claude-sonnet-5-6', every: 3, effort: 'medium', max: 12000, pages: 1000, chars: 90000, step: 22000 };
+export const DIRECTOR = { model: 'claude-sonnet-5-6', every: 3, effort: 'low', max: 9000, pages: 14 };
 
-// Is a visit owed? turns: what the reader has done in this book.
+// Is a visit owed? turns: what the reader has done in this book. A turn taken back calls the director at once.
 export function due(plan, turns) {
-  return turns >= 1 && (plan?.sonnetAt === undefined || turns - plan.sonnetAt >= DIRECTOR.every);
+  return turns >= 1 && (plan?.sonnetAt === undefined || !!plan.again || turns - plan.sonnetAt >= DIRECTOR.every);
 }
 
-const SHARED = `You direct "The Forbidden Art of Mathemagics", a family adventure book (PG, readers 12 to 14) that one reader lives inside. A small, quick storyteller writes each page from the reader's words. It is good at voices and poor at planning: left alone it only reacts, forgets who is who, repeats itself and raises questions that lead nowhere. You give it a story to tell.
+export const SYSTEM = `You direct "The Forbidden Art of Mathemagics", a family adventure book (PG, readers 12 to 14) that one reader lives inside. A small, quick storyteller writes each page from the reader's words. It is good at voices and poor at planning: left alone it only reacts. You give it a story to tell, and you make the people, places and things it needs before it needs them. You visit every few turns.
 
 WHAT MAKES IT A GOOD STORY
 - One clear aim at a time that the reader can act on, with stakes they can feel.
 - Other people want things and act on them without waiting: they bring problems, make offers, bargain, betray, help, arrive. The reader should be answering them, not dragging them along.
+- A book has about six big events that happen one way or another, and an ending. How the reader gets through each is theirs. What has dragged on for more than a few pages ends now.
 - Every question the story raises has an answer you have already decided. At most three open at once. Close old ones before opening new ones.
-- Things pay off. What the reader did earlier comes back.
-- Surprises are welcome when they were prepared. Nothing comes from nowhere.
-- Mathemagics, the math itself, stays at the heart: give reasons to use it, to learn more of it and to fill and grow gems.
-- The reader is free. Never require a particular choice or method. Say what the others do if the reader goes another way.
+- Things pay off. What the reader did earlier comes back, through the people who remember it. Surprises are prepared.
+- Mathemagics, the math itself, stays at the heart: reasons to use it, to learn more of it and to fill and grow gems.
+- The reader is free. Never require a particular choice or method. Never plan to make what they try fail.
+- What is settled stays settled. Nobody comes asking again about something over and done.
+- Use the people who exist before making new ones.
 - No gore, nothing sexual, no suicide or self-harm.
-- Fighting and fire are allowed when the reader chooses them, set people's clothes alight included. Never plan to make it fail or fizzle: plan how the others answer.
 
 WHAT YOU MAY NOT DO
-- Health, energy, coins, locks, math, what is carried and where people are belong to the rules program. Do not rewrite them. Plan from them as they are given.
-- The reader can read "aim" and the storyteller reads "narrator" and "open". Those three must never contain a hidden truth, not even as an aside. A hidden truth reaches the storyteller only as a concrete thing that can be seen or heard, such as an old letter or a look on a face, with no explanation.`;
+- Health, energy, coins, locks, math, what is carried and where the hero stands belong to the rules. Plan from them as they are given. If the pages and THE PLACE disagree about where the hero is, THE PLACE is right.
+- The storyteller reads "beat", the people and things you make, and every fact that is not a secret. None of those may hold a hidden truth, not even as an aside. A hidden truth reaches it only as something to be seen or heard, such as an old letter or a look on a face, with no explanation.
 
-const FIELDS = `"aim": "what the reader is after now, as they would put it, under 14 words",
-"narrator": "the storyteller's instructions for the next stretch, under 320 words, plain sentences. Where the story is heading. Two to four coming events, each with what sets it off. Who is here or coming, what each wants and what each will do unprompted, with their age and build so they are never confused. What happens if the reader goes elsewhere. Any mix-up in recent pages to put right, and how.",
-"open": ["up to 3 open questions, each under 12 words"],
-"coming": {"what": "a danger or event on its way, or empty", "pages": 3}`;
+YOUR OUTLINE is your only long memory: the skeleton, terse. One short line each, at most 20 words, at most ${LINES} lines, in four parts: book (the shape and the ending, the hidden truth), timeline (done and to come), far (what far-off people are doing now), clues (to plant, to pay off). No descriptions, no dialogue, nothing that is already a fact in the record. Change it line by line, never all of it. Old events shrink into one line.
 
-export const SYSTEM = `${SHARED}
-
-You are the DIRECTOR, the only one who ever sees the whole book. You visit every few turns. Each visit has two jobs, in this order.
-1. THE BIG PICTURE. A book has about six big events that happen one way or another, and an ending. How the reader gets through each is theirs. Judge the latest pages against the whole: is the story still going somewhere? What are the far-off people doing while the reader is busy? What clue or payoff is due? What has dragged on and should end now? Has the chapter run its course, so that the next begins? Build on what has happened, including the reader's own inventions, rather than replacing it. Change course only for a reason: the reader is living in this story.
-2. THE NEXT STRETCH. Turn that into the storyteller's instructions.
-
-Reply with one JSON object and nothing else:
-{"arc": "PRIVATE, only you ever read it, and your only long memory: what has happened so far in brief, the hidden truth of this book, the chapters to come, what the far-off people are doing, clues planted and to plant, how each loose end closes. Under 800 words. Write it in full when anything in it changes, otherwise an empty string. If there is none yet, write it now.",
-"chapter": "the current chapter, under 200 words: title, what it is about, its events in order, how it ends and what the reader gains. No hidden truths. Empty string if unchanged.",
-${FIELDS},
-"notes": "for your own next visit, under 120 words. No hidden truths."}`;
+Reply with one JSON object and nothing else. Leave out whatever is empty. Be brief everywhere: plain facts, no fine writing. The storyteller adds the color.
+{"outline": [{"op": "add", "part": "${PARTS.join('|')}", "text": ""}, {"op": "change", "n": 12, "text": ""}, {"op": "drop", "n": 7}],
+"aim": "what the reader is after now, as they would put it, under 14 words",
+"beat": "for the storyteller, under 60 words: the next one or two things to happen, who does them, what sets them off. Start with anything the pages have wrong that must be put right.",
+"provisional": [{"id": "", "do": "keep|fill|merge", "name": "a real name, if they have none", "description": "", "wants": "", "abilities": "", "into": "for merge: the id it turns out to be, only one listed as possible", "why": "for merge: why it fits everything told so far, and what the story gains"}],
+"make": [{"kind": "person|group|thing", "name": "", "description": "age and build first, who they are, how they talk, one thing they will not do. Under 40 words", "wants": "", "abilities": "", "loyal_to": "", "looks": "", "count": 0, "mass": 0, "where": "the id of a place, or coming if they are on their way to the scene", "facts": ["what is true of them that the storyteller should know"]}],
+"facts": [{"n": 3, "status": "settled|history|ended"}],
+"secrets": [{"statement": "", "about": ["id"]}],
+"motion": [{"what": "", "where": "id of a place, or empty", "stage": "", "ends_when": "", "in": 4}],
+"end": [{"n": 1, "how": "happened|stopped"}]}
+Make at most 3 at a time, only what the next stretch truly needs. Merge only when you are sure. If in doubt they stay two people.`;
 
 // The JSON in a reply, whatever surrounds it.
 export function read(text) {
   const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b <= a) return null;
   try { return JSON.parse(text.slice(a, b + 1)); } catch { return null; }
 }
-const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
-// A new plan laid over the old one. Returns null if the reply is no plan.
-export function merge(old, got, turns) {
-  const narrator = str(got?.narrator, 2600), aim = str(got?.aim, 120); if (!narrator || !aim) return null;
-  return { ...old, aim, narrator, notes: str(got.notes, 900), open: (Array.isArray(got.open) ? got.open : []).map(x => str(x, 100)).filter(Boolean).slice(0, 3),
-    coming: str(got.coming?.what, 120) ? { what: str(got.coming.what, 120), left: Math.min(6, Math.max(1, Math.round(Number(got.coming.pages)) || 3)) } : null,
-    arc: str(got.arc, 7000) || old?.arc || '', chapter: str(got.chapter, 1800) || old?.chapter || '', sonnetAt: turns, stamp: (old?.stamp || 0) + 1 };
+const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '', list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+// The changes laid over the old plan. Returns null if the reply is no plan. ids: what the numbers stood for.
+// may: which provisional entry may turn out to be whom. Anything else is refused.
+export function merge(old, got, turns, { facts = [], motions = [], provisional = [], may = {}, page = 0 } = {}) {
+  const beat = str(got?.beat, 600), aim = str(got?.aim, 120) || old?.aim || ''; if (!beat || !aim) return null;
+  const { again, undone, narrator, arc, chapter, open, coming, notes, ...kept } = old || {}, num = (v, arr) => arr[Number(v) - 1];
+  const todo = {
+    provisional: list(got.provisional).filter(p => provisional.includes(p.id)).map(p => p.do === 'merge' && !(may[p.id] || []).includes(p.into) ? { id: p.id, do: 'keep' } : p),
+    make: list(got.make).filter(m => ['person', 'group', 'thing'].includes(m.kind) && str(m.name, 40) && str(m.description, 600)).slice(0, 3),
+    facts: list(got.facts).map(f => ({ id: num(f.n, facts), status: f.status })).filter(f => f.id && ['settled', 'history', 'ended'].includes(f.status)),
+    secrets: list(got.secrets).filter(f => str(f.statement, 200)).slice(0, 3), motion: list(got.motion).slice(0, 2), end: list(got.end).map(m => ({ id: num(m.n, motions), how: m.how })).filter(m => m.id),
+  };
+  return { ...kept, aim, beat, todo, outline: edit(old?.outline, got.outline).outline, sonnetAt: turns, page, stamp: (old?.stamp || 0) + 1 };
 }
+// Everything in a plan that the storyteller or the reader may come to see.
+export const openly = p => [p.aim, p.beat, ...p.todo.make.flatMap(m => [m.name, m.description, m.wants, m.abilities, ...(Array.isArray(m.facts) ? m.facts : [])]), ...p.todo.provisional.flatMap(m => [m.name, m.description, m.wants, m.abilities]), ...p.todo.motion.flatMap(m => [m.what, m.stage, m.ends_when])].filter(x => typeof x === 'string' && x).join('\n');
 
-const KEEP = { type: 'ephemeral', ttl: '1h' };
-// What the director is shown, as blocks. What stays the same between visits comes first, a page to a block.
-export function dossier({ world, bible, plan, state, summary, people, places, pages, turns }) {
-  const told = pages.map(l => `${l.who === 'hero' ? 'READER' : 'PAGE'}: ${l.text}`);
-  const over = told.reduce((n, t) => n + t.length, 0) - DIRECTOR.chars;
-  let from = 0; if (over > 0) for (let gone = 0, cut = Math.ceil(over / DIRECTOR.step) * DIRECTOR.step; from < told.length - 1 && gone < cut; from++) gone += told[from].length;
-  const block = text => ({ type: 'text', text }), story = told.slice(from).map(block);
-  if (story.length) story.at(-1).cache_control = KEEP;
-  const w = state, gear = x => x.map(i => i.name).join(', ') || 'nothing';
+// What the director is shown. The part that never changes comes first and is kept between visits.
+export function dossier({ world, bible, plan, state, scene, around, pages, provisional, secrets, motions, turns, looks }) {
+  const w = state, block = text => ({ type: 'text', text });
   return [
-    { ...block([`THE WORLD\n${world}`, bible ? `HIDDEN TRUTHS AND THE DESIGN OF THE SERIES (the reader must never be told these)\n${bible}` : ''].filter(Boolean).join('\n\n')), cache_control: KEEP },
-    block(from ? 'THE PAGES (the earliest are left out)' : 'THE PAGES'), ...story,
-    block(['END OF THE PAGES.',
-      summary ? `THE EARLIER STORY, IN SHORT\n${summary}` : '',
-      plan?.arc ? `YOUR ARC FROM LAST TIME\n${plan.arc}` : '',
-      plan?.chapter ? `THE CURRENT CHAPTER\n${plan.chapter}` : '',
-      plan?.narrator ? `THE LAST PLAN GIVEN TO THE STORYTELLER\n${plan.narrator}${plan.notes ? `\nNotes: ${plan.notes}` : ''}` : '',
-      `THE READER: ${w.hero.name}, a ${w.hero.who}. Turns so far: ${turns}. Health ${w.health}. Coins ${w.coins}. Carries: ${gear(w.items || [])}. Gems: ${(w.gems || []).map(g => `${g.name} ${Math.round(g.held)}/${g.cap} J`).join(', ') || 'none'}. Kinds of mathemagics learned: ${(w.book || []).join(', ') || 'none'}. Promises: ${(w.promises || []).join(' / ') || 'none'}. Seen by others as: ${w.standing || 'nothing particular'}.`,
-      `ALWAYS TRUE: ${(w.facts || []).join(' / ')}\nOPEN QUESTIONS NOW: ${(w.threads || []).join(' / ') || 'none'}`,
-      `PEOPLE (the rules program's record; "here" means with the reader)\n${people}`, `PLACES\n${places}`,
-      'Write the plan now, as the one JSON object.'].filter(Boolean).join('\n\n'))];
+    { ...block([`THE WORLD\n${world}`, bible ? `HIDDEN TRUTHS AND THE DESIGN OF THE SERIES (the reader must never be told these)\n${bible}` : '', `PICTURES for "looks": ${looks}`].filter(Boolean).join('\n\n')), cache_control: { type: 'ephemeral', ttl: '1h' } },
+    block([plan?.outline?.length ? `YOUR OUTLINE\n${showOutline(plan.outline)}` : `YOU HAVE NO OUTLINE YET. Write it now, all four parts, 15 to 30 lines, from what follows.${plan?.arc ? `\nYour old, longer notes, to be boiled down:\n${plan.arc}\n${plan.chapter || ''}\n${plan.narrator || ''}` : ''}${plan?.summary ? `\nThe story so far, in short: ${plan.summary}` : ''}`,
+      plan?.undone ? `THE READER TOOK BACK THEIR LAST TURN ("${plan.undone}"). It never happened. Plan from the pages below as they stand.` : '',
+      `THE PAGES SINCE YOUR LAST VISIT\n${pages.map(l => `${l.who === 'hero' ? 'READER' : 'PAGE'}: ${l.text}`).join('\n\n') || 'none'}\nEND OF THE PAGES.`,
+      provisional ? `PROVISIONAL, look at these first. The storyteller needed them in a hurry.\n${provisional}` : '',
+      `THE SCENE NOW, with what each person carries\n${scene}`, around ? `NEXT TO THE SCENE\n${around}` : '',
+      motions ? `IN MOTION, anywhere\n${motions}` : '', secrets ? `SECRETS on record, for you alone\n${secrets}` : '',
+      `Turns so far: ${turns}. Laws the hero knows: ${(w.laws || []).join(', ') || 'none'}. Kinds of mathemagics learned: ${(w.book || []).join(', ') || 'none'}. Gems: ${(w.gems || []).map(g => `${g.name} ${Math.round(g.held)}/${g.cap} J`).join(', ') || 'none'}.`,
+      plan?.beat ? `THE LAST BEAT YOU GAVE: ${plan.beat}` : '', 'Now the changes, as the one JSON object.'].filter(Boolean).join('\n\n'))];
 }

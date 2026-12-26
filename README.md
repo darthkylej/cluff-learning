@@ -129,7 +129,7 @@ Good news only. A parent can hide a brief.
 - `goal_days`, `family_goal_days`, `screen_tickets`, `family_rewards`, `family_cheers` — what was earned
 - `polls`, `poll_votes`, `news_items` — votes and the newspaper
 - `game_saves`, `spelling_personal`, `math_fact_stats` — each learner's game progress, own words and facts
-- `mathemage_worlds`, `mathemage_places`, `mathemage_log`, `mathemage_usage`, `mathemage_lore` — the Mathemagics story: each player's world, its places, every page, what it cost, and the hand-written story
+- `mathemage_worlds`, `mathemage_entities`, `mathemage_facts`, `mathemage_fact_links`, `mathemage_in_motion`, `mathemage_paths`, `mathemage_log`, `mathemage_usage`, `mathemage_lore` — the Mathemagics story: each player's world, everyone and everything in it, what is true, what it means to them, every page, what it cost, and the hand-written story
 - `users` — one row per person who can sign in
 - `otp_codes` — pending login codes (hashed, expiring)
 - `sessions` — server-side session rows; the JWT only carries a session id, so
@@ -441,32 +441,41 @@ An adventure the player lives inside. They type anything; the story follows.
 - **Mathemagics is energy.** The code works out the joules from the real weights
   in the room and checks the player's number (5% is clean, 20% wobbles). A heart
   can move 50 J and live. Gems hold more.
-- **People** are a fixed core in words plus numbers for values, mood and feelings.
-  The AI proposes changes and the code caps them.
+- **One record** (`server/mathemagics-record.js`, `mathemagics-map.js`, migration 022).
+  `mathemage_entities`: every person, group, place and thing. `mathemage_facts`: one plain
+  sentence each, whose words never change; a change is a new fact that replaces the old.
+  `mathemage_fact_links`: what a fact means to an entity, whether it is a core memory, how
+  much it matters and how fast that fades. `mathemage_in_motion`: what is under way and
+  what ends it. The clock is turns. The code works out what matters now
+  (`start_importance - decay_per_turn x turns`), it is never saved.
+- **Trust is a sum** of what somebody remembers (`feelOf`), so a long history outweighs one
+  bad moment. No single fact counts for more than 10.
+- **The storyteller sees only the scene** (`packet`): who and what is here, the few facts
+  they each bring along, what is in motion, the last six turns and the next beat. History
+  stays out unless somebody here is tied to it.
+- **A record keeper** (Haiku) reads each finished page and reports what changed (`keep`).
+  The code checks every id, and a move counts only if the page itself has the sentence.
+- **Conditions wake up** (`check_again_turn`, `checkAgain`): a broken leg is looked at again
+  after some turns and becomes what it has become. A broken bridge has no timer.
+- **Nobody is written about before they are on record.** The director makes people, places
+  and things ahead (`carryOut`). The storyteller may ask for one more a turn (`need`), which
+  is made from a template (`fromTemplate`) and is provisional until the director has looked.
+  It may turn out to be somebody known only if `mayMerge` finds nothing against it.
 - **Places make themselves.** The code rolls the ingredients, Haiku writes the
   place, the code checks and saves it. The next two are made ahead.
-- **A director plans ahead.** Every 3 turns `server/mathemagics-director.js` has Sonnet read
-  the book, keep its long arc and hand the storyteller a plan. It runs behind the page, and
-  what it knows that the reader must not stays in `mathemage_lore`. 50 turns a day each.
+- **A director plans ahead.** Every 3 turns, and after a turn is taken back,
+  `server/mathemagics-director.js` shows Sonnet the scene with a margin around it and its own
+  terse outline. It answers with changes only, which are carried out at the start of the next
+  turn. What it knows that the reader must not stays in `mathemage_lore`. 50 turns a day each.
 - **Two calls, one page.** The first call may write only two sentences before a
   challenge (`LEAD_SENTENCES`; the code hangs up after that). The second is given
   those sentences and the player's own words, and carries on from there.
-- **The world keeps up with itself.** Things carry a `now`, facts and questions are
-  numbered so they can be dropped, people can be `out` or `dead`, and `clock` counts
-  down to an announced danger.
-- **What you see** is built from the saved map, never by the AI, so it is always
-  true: the aim, the ways out and what blocks them, who is here, promises made. A
-  way chosen there skips the verdict call. **Look around** is free and passes no time.
-- **One record each** (`server/mathemagics-map.js`, migration 017). `mathemage_things`
-  has a row for every person, item and thing. It is in a place or somebody holds it,
-  never both, and the database enforces that. `mathemage_places` has the places and
-  `mathemage_paths` the ways between them, one row shared by both ends. A locked path
-  names its key (`key_id`), and whoever carries that key can open it. Each turn loads
-  the rows near the hero, shows them to the storyteller, and saves what changed in one
-  statement.
+- **What you see** comes from the record, never from the AI: the ways out as buttons, and
+  who is here, what is in the way and promises made under **Who's here**. A way chosen
+  there skips the verdict call. **Look around** is free and passes no time.
 - **The hero moves when the map does.** `goTo` takes a way out, `through` on a challenge
-  takes it once the challenge is won, and `where` in the AI's notes lets the map follow
-  the story if the way is open. If it is not, the reader is told and the next page is
+  takes it once the challenge is won, and `follow` lets the map go along with the page
+  if the way is open. If it is not, the reader is told and the next page is
   corrected.
 - **The picture is drawn from the tables** (`server/mathemagics-scene.js`, migration 019).
   `arrange` gives every person, thing and way out a painted piece and a spot. A spot is
@@ -522,6 +531,8 @@ An adventure the player lives inside. They type anything; the story follows.
   signs of real distress. The word list is the `guard` row of `mathemage_lore`.
 - **Parents** read every page and everything stopped at
   `games/mathemagics-parents.html`. Beginning a new book closes the old pages but keeps them.
+- **Two engines for a while.** `server/before/` is the engine of 0.9 with its own tables. The `limits` row of
+  `mathemage_lore` says which one is on (`engine: record` is the new one). It goes once every book has moved.
 - **Tests against the real AI**: put cases in `mathemage_trials`, make a user
   `safety-trial@cluff.invalid`, and set `crons` in `wrangler.toml` until they are
   done. Then empty it and delete that user, or it shows on the parent page. The cases do not belong in this repository.
