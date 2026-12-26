@@ -368,3 +368,10 @@ test('old motion stops and the account of a place is renewed', () => {
   p.things[0].now = 'swinging'; R.applyChanges(world(), p, [], { things: [{ name: 'the gate bolt', now: 'still swinging' }] }, null);
   assert.equal(p.things[0].now, 'still swinging');
 });
+
+test('a bag of cut stones is gems, and stray lists stay off the page', () => {
+  const w = world(), p = { things: [], exits: [], people: [] };
+  R.applyChanges(w, p, [], { move: [{ name: 'the cloth bag of cut stones', to: 'hero', from: 'found' }] }, null);
+  assert.equal(w.gems.length, 3); assert.equal(R.heldIn(w.gems), 1000); assert.equal(w.items.length, 0);
+  const r = R.reader(false); r.feed('The torch dies.\n\nPEOPLE HERE: Ivo, Tomas.'); assert.equal(r.finish().story, 'The torch dies.');
+});
