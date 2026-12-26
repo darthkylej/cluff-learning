@@ -61,3 +61,24 @@ test('the storyteller thinking aloud never reaches the page', () => {
 test('a look written as a list is read as sentences', () => {
   for (const v of ['["One.", "Two."]', ['One.', 'Two.'], 'One. Two.']) assert.equal(R.prose(v), 'One. Two.');
 });
+test('a page that says the last pages over again loses those parts, also when a few words changed', () => {
+  const old = ['You stand with your arms out and your teeth set, feeling the slab over the back of the mine press up against your hold.\n\nThe cart creaks below. Rough voices come up the muddy track.'];
+  const next = 'You keep your arms out and your teeth set, feeling the slab press up against your hold.\n\nAnna climbs out of the gap and sits down in the grass.\n\nThe cart creaks below. Rough voices come up the muddy track.', want = 'Anna climbs out of the gap and sits down in the grass.';
+  assert.equal(R.withoutRepeats(old, next), want); const u = R.unrepeat(old); let out = ''; for (const c of next.match(/[^]{1,5}/g)) out += u.feed(c); assert.equal((out + u.rest()).trim(), want);
+  const fresh = '"No," he says. The bar is bent now.\n\nThe cart rolls away.'; assert.equal(R.withoutRepeats(old, fresh), fresh);
+});
+test("one person's yard is not another's", () => {
+  const folk = [{ name: 'Gil Marsh', core: 'Sixty, the wool merchant.', at: 'away' }, { name: 'Captain Rook', core: 'A hard officer.', at: 'river' }];
+  assert.equal(R.notTheirs('ride to the merchants yard', { id: 'y', names: ["The Yard of Rook's Fort"] }, folk), "The Merchant's Yard");
+  for (const t of ["go to the captain's office", 'go to the yard', "go to the baker's yard"]) assert.equal(R.notTheirs(t, { id: 'y', names: ["Rook's Office and Yard"] }, folk), '');
+});
+test('casting is not the same as talking about it', () => {
+  for (const t of ['Make an opening with mathemagic', 'Use mathemagic to hold up the roof']) assert.ok(R.castsIt(t));
+  for (const t of ['Tell him I could do it with magic', 'Threaten to use mathemagic', 'What is mathemagic?']) assert.ok(!R.castsIt(t));
+});
+test('a newcomer never takes a name that is used, nor stands in for someone who exists', () => {
+  const roll = { land: 'river', next: ['road', 'road'], met: [{ name: 'Silas Reed', core: 'An eel man in his fifties.' }] }, make = (p, taken) => R.checkPlace({ name: 'A Bank', look: 'Silas has a fire.', things: [], people: [p], exits: [{ name: 'a road' }] }, roll, 'x', null, taken);
+  let p = make({ name: 'Silas Reed', core: 'Fifties, lean.' }, ['Silas Reed']); assert.equal(p.people.length, 0); assert.equal(p.look, 'Silas has a fire.');
+  let taken = ['Silas Reed']; for (let i = 0; i < 120; i++) { p = make({ name: taken[0], core: `He is a man who does job ${i} by himself.` }, taken.map(n => n)); if (!p.people.length) { roll.met = []; i--; continue; } const n = p.people[0].name; assert.ok(!/Someone new/.test(n)); taken.push(n); }
+  assert.equal(new Set(taken.map(R.firstName)).size, taken.length);
+});

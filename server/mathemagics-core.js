@@ -243,7 +243,9 @@ const nudge = (box, key, d, cap, lo, hi) => { const n = Number(d); if (Number.is
 
 // Every painted stranger, and what the storyteller is told about them.
 export const LOOKS = { 'child-boy': 'a boy', 'child-girl': 'a girl', trickster: 'a grinning freckled boy of about fourteen', 'old-woman': 'a kind old woman', 'old-man': 'an old man', grandmother: 'a stern old woman', farmer: 'a farmer or working man', 'farmer-woman': 'a farm woman', blacksmith: 'a smith or strong man', fisherman: 'a fisherman or ferryman', 'baker-woman': 'a baker or innkeeper, woman', weaver: 'a weaver or craftswoman', shopkeeper: 'a shopkeeper or innkeeper, man', peddler: 'a peddler or traveling man', 'rich-woman': 'a rich merchant woman', king: 'the king', clerk: 'a clerk or official, man', lady: 'a noble lady', robber: 'a masked robber', brute: 'a big rough man', 'robber-woman': 'a hooded woman with a knife', 'mage-woman': 'an old woman mathemage', 'wounded-man': 'a wounded young man in a gray robe', bard: 'a wandering bard', guard: 'a soldier or guard', fairy: 'a bright fairy', 'dark-fairy': 'a dark fairy', gnome: 'a gnome or dwarf', ogre: 'an ogre', troll: 'a troll', giant: 'a giant' };
-const FRESH = { f: ['Wren', 'Bettany', 'Sorrel', 'Nessa', 'Ida', 'Linnet', 'Orla', 'Greta', 'Thea', 'Juniper', 'Mabel', 'Rosalind'], m: ['Corin', 'Bram', 'Alder', 'Jory', 'Wat', 'Osric', 'Fenn', 'Gareth', 'Ned', 'Rufus', 'Silas', 'Dunstan'] };
+const FRESH = { f: ['Wren', 'Bettany', 'Sorrel', 'Nessa', 'Ida', 'Linnet', 'Orla', 'Greta', 'Thea', 'Juniper', 'Mabel', 'Rosalind', 'Agnes', 'Brida', 'Clemence', 'Della', 'Edith', 'Fern', 'Gwen', 'Hattie', 'Isolde', 'Joan', 'Kestrel', 'Lettice', 'Maud', 'Nell', 'Olive', 'Petra', 'Runa', 'Sibyl', 'Tansy', 'Una', 'Verity', 'Willa', 'Ysolt'], m: ['Corin', 'Bram', 'Alder', 'Jory', 'Wat', 'Osric', 'Fenn', 'Gareth', 'Ned', 'Rufus', 'Silas', 'Dunstan', 'Aldous', 'Barnaby', 'Cuthbert', 'Declan', 'Edgar', 'Fulk', 'Godric', 'Harald', 'Inigo', 'Jasper', 'Kit', 'Lambert', 'Miles', 'Noll', 'Oswin', 'Perkin', 'Quentin', 'Roland', 'Simkin', 'Thurstan', 'Ulric', 'Walter', 'Yorick'] };
+// When even those are used up, a name is put together.
+const freshName = (woman, known) => FRESH[woman ? 'f' : 'm'].find(n => !known.has(n.toLowerCase())) || ['Al', 'Ber', 'Cor', 'Dun', 'Ed', 'Gar', 'Hal', 'Is', 'Mar', 'Os', 'Ros', 'Wil'].flatMap(a => (woman ? ['ina', 'eth', 'wyn', 'ora', 'lin', 'essa', 'ild', 'anne'] : ['win', 'mund', 'bert', 'ric', 'den', 'ley', 'stan', 'on']).map(b => a + b)).find(n => !known.has(n.toLowerCase())) || `${woman ? 'Annis' : 'Hob'} the ${known.size}th`;
 export const firstName = n => line(n, 40).replace(/^(the|a|an|old|young|little|big|mother|father|brother|sister|master|mistress|captain|sergeant|lieutenant|lady|lord|sir) /i, '').split(/[ ,]/)[0].toLowerCase();
 export const isWoman = p => { const t = ` ${line(p?.name, 40)} ${line(p?.core, 900)} `.toLowerCase(), n = re => (t.match(re) || []).length; const head = t.slice(0, 150).match(/\b(woman|girl|widow|lady|queen|grandmother|sister|aunt|mother|man|boy|son|father|king|brother|uncle)\b/)?.[1]; const she = n(/\b(she|her|hers)\b/g), he = n(/\b(he|his|him)\b/g); return she === he ? /woman|girl|widow|lady|queen|mother|sister|aunt/.test(head || '') : she > he; };
 export function newPerson(p, id) {
@@ -435,8 +437,10 @@ export function checkPlace(raw, roll, id, back, taken = []) {
   // Two people with one name confuse everybody, the storyteller most of all. A newcomer gets a fresh one.
   const known = new Set(taken.map(firstName)), text = ['name', 'look', 'trouble'];
   for (const p of list(raw?.people).filter(p => p?.name && p?.core)) {
+    // Somebody who exists already was meant. They are where they are, and the words about them stay as they are.
+    if (list(roll.met).some(q => firstName(q.name) === firstName(p.name) && (exactly(q.name, p.name) || alike(q.core, p.core)))) { raw.people = raw.people.filter(q => q !== p); continue; }
     const was = firstName(p.name); if (!known.has(was)) { known.add(was); continue; }
-    const now = FRESH[isWoman(p) ? 'f' : 'm'].find(n => !known.has(n.toLowerCase())) || 'Someone new', swap = t => typeof t === 'string' ? t.replace(new RegExp(`\\b${was.replace(/[^\p{L}'-]/gu, '')}\\b`, 'giu'), now) : t; known.add(now.toLowerCase());
+    const now = freshName(isWoman(p), known), swap = t => typeof t === 'string' ? t.replace(new RegExp(`\\b${was.replace(/[^\p{L}'-]/gu, '')}\\b`, 'giu'), now) : t; known.add(now.toLowerCase());
     for (const k of text) raw[k] = swap(raw[k]); for (const q of list(raw.people)) { if (q?.core) q.core = swap(q.core); if (q === p) q.name = swap(q.name); } for (const t of list(raw.things)) if (t?.name) t.name = swap(t.name);
   }
   const things = list(raw?.things).slice(0, 9).map(t => ({ name: line(t?.name, 50), mass: num(t?.mass, 0.001, 1e6, 1), height: num(t?.height, 0, 500, 0), speed: num(t?.speed, 0, 200, 0), fragile: int(t?.fragile, 0, 10, 3), ...(t?.weapon ? { weapon: int(t.weapon, 1, 3, 1) } : {}) })).filter(t => t.name);
@@ -520,6 +524,17 @@ export function strangers(story, seen, known) {
 // The hero means to be somewhere else, so it is worth asking where the page left them.
 export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 
+// "The merchant's yard" is not the yard of the fort. Returns whose it is, if the place picked belongs to somebody else.
+// folk: { name, core, at }. place: { id, names }. Only an owner the story knows counts.
+const OWNED = /\b([a-z]{3,}?)['’]?s['’]?\s+(yard|house|store|storehouse|shop|mill|barn|farm|hut|stall|warehouse|office|cellar|camp|forge|smithy|tavern|home|cottage|stables?|shed|tent|tower|castle|manor)\b/i;
+export function notTheirs(text, place, folk) {
+  const m = OWNED.exec(text || ''); if (!m) return ''; const who = m[1].toLowerCase(), names = place.names.join(' ').toLowerCase(), has = (t, w) => new RegExp(`\\b${w}`, 'i').test(t);
+  if (has(names, who)) return ''; const them = folk.filter(p => has(`${p.name} ${p.core}`, who)); if (!them.length || them.some(p => p.at === place.id || line(p.name, 40).toLowerCase().split(' ').some(w => w.length > 3 && w !== who && has(names, w)))) return '';
+  const up = t => t[0].toUpperCase() + t.slice(1).toLowerCase(); return `The ${up(who)}'s ${up(m[2])}`;
+}
+// The hero uses mathemagics as a deed, and does not merely talk about it.
+export const castsIt = t => /\b(?:with|use|using|by|through)\s+(?:my\s+|some\s+|a\s+(?:little\s+)?)?(?:mathe)?magics?\b|\bcast\b/i.test(t || '') && !/\b(say|tell|ask|threaten|warn|explain|teach|describe|show|will|would|could|can|if)\b|\?/i.test(t || '');
+
 // Do these words mean that very way? Hauling on a rope beside a road is not taking the road.
 export const meansToGo = (text, x, nameOf = () => '') => { const said = new Set(tokens(text)); return /\b(through|out|past|away|escape|leave|up|down|into|inside|across|over|cross|enter)\b/i.test(text) && ([...tokens(x.name), ...tokens(nameOf(x.id))].some(w => said.has(w)) || /\b(through|out|away|escape|leave|past)\b/i.test(text)); };
 
@@ -539,12 +554,24 @@ export function wayMeant(text, exits, picked, from, nameOf = () => '', been = []
 
 /* The start of a page sometimes says over again what the reader has just read. Those sentences go. */
 const plain = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-export function unrepeat(said) {
-  const known = new Set([...String(said || '').matchAll(/[^.!?…]+[.!?…]+["”’'*)]*/g)].map(m => plain(m[0])).filter(s => s.length > 12)); let hold = '', open = !known.size;
-  const cut = all => { for (;;) { const m = /^\s*[^.!?…]+[.!?…]+["”’'*)]*(?=\s|$)/.exec(hold); if (!m || (!all && m[0].length === hold.length)) break; if (!known.has(plain(m[0]))) { open = true; break; } hold = hold.slice(m[0].length); } if (all) open = true; if (!open) return ''; const out = hold.replace(/^\s+/, ''); hold = ''; return out; };
-  return { feed: s => { if (open) return s; hold += s; return cut(false); }, rest: () => open ? '' : cut(true) };
+const SENTENCE = /[^.!?…]+[.!?…]+["”’'*)]*/g, wordsIn = s => plain(s).split(' ').filter(Boolean);
+// The same sentence, or nearly: a word or two changed, or a few left out.
+function nearly(a, b) {
+  if (a.join(' ') === b.join(' ')) return a.join(' ').length > 12; const n = Math.min(a.length, b.length); if (n < 6 || n / Math.max(a.length, b.length) < 0.6) return false;
+  const left = new Map(); for (const w of b) left.set(w, (left.get(w) || 0) + 1); let same = 0; for (const w of a) if (left.get(w) > 0) { same++; left.set(w, left.get(w) - 1); } return same / n >= 0.85;
 }
-export const withoutRepeats = (said, story) => { const u = unrepeat(said); return (u.feed(story) + u.rest()) || story; };
+// said: the last page, or the last few. Repeated sentences at the start go, and so does any later paragraph that is mostly repeats.
+export function unrepeat(said) {
+  const known = [].concat(said || []).flatMap(p => String(p || '').match(SENTENCE) || []).map(wordsIn).filter(w => w.length), again = s => { const w = wordsIn(s); return known.some(k => nearly(w, k)); }; let hold = '', open = !known.length;
+  const stale = p => { const all = p.match(SENTENCE) || []; if (!all.length) return false; const len = x => x.reduce((n, s) => n + s.length, 0); return len(all.filter(again)) / len(all) >= 0.6; };
+  const cut = all => {
+    if (!open) { for (;;) { const m = /^\s*[^.!?…]+[.!?…]+["”’'*)]*(?=\s|$)/.exec(hold); if (!m || (!all && m[0].length === hold.length)) break; if (!again(m[0])) { open = true; break; } hold = hold.slice(m[0].length); } if (all && hold.trim()) open = true; if (!open) return ''; hold = hold.replace(/^\s+/, ''); }
+    let out = ''; for (;;) { const at = hold.indexOf('\n\n'); if (at < 0) break; const p = hold.slice(0, at + 2); hold = hold.slice(at + 2); if (!stale(p)) out += p; }
+    if (all) { if (hold.trim() && !stale(hold)) out += hold; hold = ''; } return out;
+  };
+  return { feed: s => { if (!known.length) return s; hold += s; return cut(false); }, rest: () => known.length ? cut(true) : '' };
+}
+export const withoutRepeats = (said, story) => { const u = unrepeat(said); return (u.feed(story) + u.rest()).trim() || story; };
 
 // Only the game breaks a gem. A page that says one broke, when the rules did not, loses that sentence.
 const BROKE = /\b(?:snap(?:s|ped)?|crack(?:s|ed)?|shatter(?:s|ed)?|burst(?:s|ing)?|splits?|splinter(?:s|ed)?|break(?:s|ing)?|broken?|explod(?:es?|ed)|crumbl(?:es?|ed)|fractur(?:es?|ed))\b/i;
