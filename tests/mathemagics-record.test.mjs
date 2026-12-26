@@ -57,3 +57,7 @@ test('the storyteller thinking aloud never reaches the page', () => {
   assert.equal(run("So I will keep the page to what is actually present: Hobb, Pell, the cell and the flood. Hobb alone speaks next.\n\nHobb's knee creaks as he shifts his weight against the door. He does not unbar it."), "Hobb's knee creaks as he shifts his weight against the door. He does not unbar it.");
   const ok = 'Hobb shakes his head. "I will keep the page," he says. "Let me have a moment." He folds it, and you wait.'; assert.equal(run(ok), ok);
 });
+
+test('a look written as a list is read as sentences', () => {
+  for (const v of ['["One.", "Two."]', ['One.', 'Two.'], 'One. Two.']) assert.equal(R.prose(v), 'One. Two.');
+});
