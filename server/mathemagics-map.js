@@ -136,11 +136,12 @@ export function makeMap({ places = [], things = [], paths = [] }) {
     oneOfAKind(name) { const keys = new Set(W.map(p => p.key_id).filter(Boolean)); return !!find([...all.values()].filter(r => keys.has(r.id)), name); },
     // People known to be elsewhere.
     names: () => [...all.values()].filter(r => r.kind === 'person').map(r => r.name),
-    people: () => [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead').map(r => ({ id: r.id, name: r.name, core: r.body?.core || r.core || '', aka: r.body?.aka || r.aka || [], prov: !!(r.body?.prov || r.prov) })),
-    elsewhere() {
+    people: () => [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead').map(r => ({ id: r.id, name: r.name, core: r.body?.core || r.core || '', aka: r.body?.aka || r.aka || [], count: r.body?.count || r.count || 0, prov: !!(r.body?.prov || r.prov) })),
+    // all: also those in places nobody has been to yet, for the director.
+    elsewhere(all_ = false) {
       const here = new Set([...(owner?.party || []), ...(scenes.get(owner?.place)?.people || [])].map(p => p.id)), moved = new Map([...scenes].flatMap(([id, s]) => s.people.map(p => [p.id, id])));
       return [...all.values()].filter(r => r.kind === 'person' && r.condition !== 'dead' && !here.has(r.id)).map(r => ({ id: r.id, name: r.name, state: r.condition || 'ok', prov: !!(r.prov || r.body?.prov), core: r.core || r.body?.core || '', aka: r.aka || r.body?.aka || [], at: moved.get(r.id) || r.place_id }))
-        .filter(r => { const p = P.get(r.at); return r.at === AWAY || (p && (p.visited || !(p.body.gen || p.body.back))); }).map(r => ({ ...r, where: r.at === AWAY ? 'somewhere near' : nameOf(r.at) }));
+        .filter(r => { const p = P.get(r.at); return all_ || r.at === AWAY || (p && (p.visited || !(p.body.gen || p.body.back))); }).map(r => ({ ...r, where: r.at === AWAY ? 'somewhere near' : nameOf(r.at) }));
     },
     // Only what changed. Anything that was here and is nowhere now is gone.
     changes() {

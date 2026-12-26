@@ -21,7 +21,8 @@ WHAT MAKES IT A GOOD STORY
 - Mathemagics, the math itself, stays at the heart: reasons to use it, to learn more of it and to fill and grow gems.
 - The reader is free. Never require a particular choice or method. Never plan to make what they try fail.
 - What is settled stays settled. Nobody comes asking again about something over and done.
-- Use the people who exist before making new ones.
+- Use the people who exist before making new ones, by the names they have.
+- If the reader may soon ask somebody about something you have decided, give the storyteller the true answer beforehand, as that person knows it and would say it, in "facts" of the person or in the beat: "Pell saw an old man who smelled of smoke." Otherwise it will make one up.
 - No gore, nothing sexual, no suicide or self-harm.
 
 WHAT YOU MAY NOT DO
@@ -36,6 +37,7 @@ Reply with one JSON object and nothing else. Leave out whatever is empty. Be bri
 "beat": "for the storyteller, under 60 words: the next one or two things to happen, who does them, what sets them off. Start with anything the pages have wrong that must be put right.",
 "provisional": [{"id": "", "do": "keep|fill|merge", "name": "a real name, if they have none", "description": "", "wants": "", "abilities": "", "into": "for merge: the id it turns out to be, only one listed as possible", "why": "for merge: why it fits everything told so far, and what the story gains"}],
 "make": [{"kind": "person|group|thing", "name": "", "description": "age and build first, who they are, how they talk, one thing they will not do. Under 40 words", "wants": "", "abilities": "", "loyal_to": "", "looks": "", "count": 0, "mass": 0, "where": "the id of a place, or coming if they are on their way to the scene", "facts": ["what is true of them that the storyteller should know"]}],
+"tell": [{"about": ["id of who knows it or what it is true of"], "statement": "one plain fact the storyteller should have, no hidden truth"}],
 "facts": [{"n": 3, "status": "settled|history|ended"}],
 "secrets": [{"statement": "", "about": ["id"]}],
 "motion": [{"what": "", "where": "id of a place, or empty", "stage": "", "ends_when": "", "in": 4}],
@@ -57,12 +59,12 @@ export function merge(old, got, turns, { facts = [], motions = [], provisional =
     provisional: list(got.provisional).filter(p => provisional.includes(p.id)).map(p => p.do === 'merge' && !(may[p.id] || []).includes(p.into) ? { id: p.id, do: 'keep' } : p),
     make: list(got.make).filter(m => ['person', 'group', 'thing'].includes(m.kind) && str(m.name, 40) && str(m.description, 600)).slice(0, 3),
     facts: list(got.facts).map(f => ({ id: num(f.n, facts), status: f.status })).filter(f => f.id && ['settled', 'history', 'ended'].includes(f.status)),
-    secrets: list(got.secrets).filter(f => str(f.statement, 200)).slice(0, 3), motion: list(got.motion).slice(0, 2), end: list(got.end).map(m => ({ id: num(m.n, motions), how: m.how })).filter(m => m.id),
+    tell: list(got.tell).filter(f => str(f.statement, 200)).slice(0, 4), secrets: list(got.secrets).filter(f => str(f.statement, 200)).slice(0, 3), motion: list(got.motion).slice(0, 2), end: list(got.end).map(m => ({ id: num(m.n, motions), how: m.how })).filter(m => m.id),
   };
   return { ...kept, aim, beat, todo, outline: edit(old?.outline, got.outline).outline, sonnetAt: turns, page, stamp: (old?.stamp || 0) + 1 };
 }
 // Everything in a plan that the storyteller or the reader may come to see.
-export const openly = p => [p.aim, p.beat, ...p.todo.make.flatMap(m => [m.name, m.description, m.wants, m.abilities, ...(Array.isArray(m.facts) ? m.facts : [])]), ...p.todo.provisional.flatMap(m => [m.name, m.description, m.wants, m.abilities]), ...p.todo.motion.flatMap(m => [m.what, m.stage, m.ends_when])].filter(x => typeof x === 'string' && x).join('\n');
+export const openly = p => [p.aim, p.beat, ...p.todo.make.flatMap(m => [m.name, m.description, m.wants, m.abilities, ...(Array.isArray(m.facts) ? m.facts : [])]), ...p.todo.provisional.flatMap(m => [m.name, m.description, m.wants, m.abilities]), ...(p.todo.tell || []).map(f => f.statement), ...p.todo.motion.flatMap(m => [m.what, m.stage, m.ends_when])].filter(x => typeof x === 'string' && x).join('\n');
 
 // What the director is shown. The part that never changes comes first and is kept between visits.
 export function dossier({ world, bible, plan, state, scene, around, pages, provisional, secrets, motions, turns, looks }) {
