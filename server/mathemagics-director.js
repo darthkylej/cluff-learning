@@ -36,7 +36,7 @@ Reply with one JSON object and nothing else. Leave out whatever is empty. Be bri
 "aim": "what the reader is after now, as they would put it, under 14 words",
 "beat": "for the storyteller, under 60 words: the next one or two things to happen, who does them, what sets them off. Start with anything the pages have wrong that must be put right.",
 "provisional": [{"id": "", "do": "keep|fill|merge", "name": "a real name, if they have none", "description": "", "wants": "", "abilities": "", "into": "for merge: the id it turns out to be, only one listed as possible", "why": "for merge: why it fits everything told so far, and what the story gains"}],
-"make": [{"kind": "person|group|thing", "name": "", "description": "age and build first, who they are, how they talk, one thing they will not do. Under 40 words", "wants": "", "abilities": "", "loyal_to": "", "looks": "", "count": 0, "mass": 0, "where": "the id of a place, or coming if they are on their way to the scene", "facts": ["what is true of them that the storyteller should know"]}],
+"make": [{"kind": "person|group|thing", "name": "", "description": "age, whether man, woman, boy or girl, and build first, who they are, how they talk, one thing they will not do. Under 40 words", "wants": "", "abilities": "", "loyal_to": "", "looks": "", "count": 0, "mass": 0, "where": "the id of a place, or coming if they are on their way to the scene", "facts": ["what is true of them that the storyteller should know"]}],
 "tell": [{"about": ["id of who knows it or what it is true of"], "statement": "one plain fact the storyteller should have, no hidden truth"}],
 "facts": [{"n": 3, "status": "settled|history|ended"}],
 "secrets": [{"statement": "", "about": ["id"]}],

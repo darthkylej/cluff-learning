@@ -46,7 +46,8 @@ HOW TO WRITE
 - When someone doubts, refuses, hesitates or attacks, the page shows why, and the reason must make sense: what they truly saw or heard. A short trip and a quick return is not strange. If someone not yet seen is behind it, show them or have someone name them.
 - Old news is not news. Never report something that has been going on for pages as if it just began.
 - Never decide what the hero says, thinks or feels, and never write the hero's next action. Stop when it is the hero's move.
-- Never tell again what the last page already told. Every page moves forward.
+- Never tell again what the last pages already told, not the picture and not the words. Every page moves forward. If the hero only waits or watches, time passes: go on to the next thing that changes, and what they waited for happens or plainly will not.
+- What the hero says and orders this turn happens on the page, every part of it: leave out no condition, name or order. People answer the whole of it, and nobody asks for what was just decided.
 - Keep track of bodies and objects: who is on which side of the door, what is broken, who is awake. What has been moved or broken stays that way.
 - Do not list options, do not sum up, do not explain the moral. Never warn about a clever plan's side effects; let them happen.
 - People know only what they could know. They act from who they are, what they carry with them and their numbers: high fear hides or obeys, high debt helps unasked, low trust lies or refuses. A friend who sees something frightening reads it through what they owe the hero: he must have had a reason. An enemy with a grudge is not won by one kind word. Show it, never mention numbers.
@@ -88,9 +89,9 @@ First one line of JSON, the verdict. Pick one kind:
    KINDS, by what the energy does: lift raise a thing. fall catch or soften a thing coming down. push throw, slide or start a thing moving. stop take the motion out of a thing. heat, cool change how hot it is. melt, freeze ice, water or wax. light make a glow, a flash or a glare. dark drink the light of a lamp or fire. sound a bang, a voice from nowhere, a hum. hush swallow a noise. slick make a thing slide as if on ice. grip make a slipping thing hold. spring bend a bow, a latch, a bar or a branch. spark lightning, a jolt. wind a gust of air. shape carve, split off or move a piece of stone, wood or earth. Choose by what they want to happen, never force light, sound, wind or a spark into push. For light, sound, wind and spark the thing is that light, sound, wind or spark, and reach is near.
    Setting something or someone alight by mathemagics is a spell, form heat: thing is what catches, such as "the riders' cloaks", stuff cloth, mass 0.01 kg for each cloak or sleeve (only the patch that catches), change 250, reach far if it is not in their hands.
 {"kind":"hum"} the hero wishes for magic with no exactness at all, and "It only listens to a true number" is not yet among the Laws they KNOW. Once they know it, a wish with a clear target and a clear effect is a spell, even with no number in it: they will be asked for the numbers. The air hums and nothing moves, as if waiting for them to say it properly.
-{"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Out of doors, setting out for a place that is not listed but that the story has named, or that must truly lie near, is this too: "way":{"name":"the road up to the fort","place":"The Gate of the Fort","to":"","land":"fort"}. If it is under PLACES THEY KNOW, use that exact name as place. Riding, walking or leading people somewhere is always go, never free. Never for a way they only wish were there, and never out of a locked or closed place. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following. Add "stay":["ids"] for anyone told to wait here or do something else, and "bring":["the gray horse"] for a horse, cart or boat from Things here that they take along.
+{"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Out of doors, setting out for a place that is not listed but that the story has named, or that must truly lie near, is this too: "way":{"name":"the road up to the fort","place":"The Gate of the Fort","to":"","land":"fort"}. If it is truly one of the PLACES THEY KNOW, use that exact name as place. The merchant's yard is not the yard of the fort: if whose it is does not fit, it is a new place. Riding, walking or leading people somewhere is always go, never free. Never for a way they only wish were there, and never out of a locked or closed place. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following. Add "stay":["ids"] for anyone told to wait here or do something else, and "bring":["the gray horse"] for a horse, cart or boat from Things here that they take along.
 Speaking, shouting orders, bluffing and acting a part are free, never a spell, even with danger close.
-Any kind may also carry "need":{"kind":"person|group|thing","name":"","what":"a tired woman of forty who answers the door"}: the one new person, group or thing this page cannot do without, because the reader did something nobody planned. Knocking at a strange house, calling for help, asking who is passing by: if somebody not on the lists will speak or act on this page, need is required. Most pages need nothing. The record is made first and then you write the page.
+Any kind may also carry "need":{"kind":"person|group|thing","name":"","what":"a tired woman of forty who answers the door"}: the one new person, group or thing this page cannot do without, because the reader did something nobody planned. Knocking at a strange house, calling for help, asking who is passing by: if somebody not on the lists will speak or act on this page, need is required. Also when the hero goes to, looks for or calls people the pages have told of who are on no list, such as men who still hold out: need them, as a group, and let the hero find them on this very page. With go, they will be waiting where the hero is going. Most pages need nothing. The record is made first and then you write the page.
 {"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
 Then the story.
 - For free and hum: tell all of it.
@@ -138,7 +139,7 @@ promise: something the hero has just promised. kept: numbers of promises kept. s
 const KEEP_TOOL = { name: 'record', description: 'What this page changed.', input_schema: { type: 'object', required: ['where', 'present', 'now'], properties: {
   where: { type: 'string' }, proof: { type: 'string' }, place: { type: 'string', description: 'If new: the name of the place, 2 to 6 words.' }, way: { type: 'string', description: 'If new: how they got there, such as "the road up to the fort".' }, land: { type: 'string', enum: Object.keys(R.LANDS) },
   present: { type: 'array', items: { type: 'string' } }, stay: { type: 'array', items: { type: 'string' } }, now: { type: 'string' },
-  arrive: { type: 'array', maxItems: 3, items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string', description: 'Only for someone new: age and build, who they are, how they talk. Under 40 words.' }, wants: { type: 'string' }, count: { type: 'integer', description: 'For a group that acts as one: how many.' }, looks: { type: 'string', enum: Object.keys(R.LOOKS) } } } },
+  arrive: { type: 'array', maxItems: 3, items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string', description: 'Only for someone new: age, whether man, woman, boy or girl, build, who they are, how they talk. Under 40 words.' }, wants: { type: 'string' }, count: { type: 'integer', description: 'For a group that acts as one: how many.' }, looks: { type: 'string', enum: Object.keys(R.LOOKS) } } } },
   people: { type: 'array', maxItems: 6, items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, state: { type: 'string', enum: ['ok', 'hurt', 'out', 'dead'] }, name: { type: 'string', description: 'Only if someone listed without a real name has just told it.' }, joins: { type: 'boolean' }, leaves: { type: 'string', description: 'id of a way out, or "away"' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each -4 to 4' } } } },
   move: { type: 'array', maxItems: 5, items: { type: 'object', required: ['name', 'to'], properties: { name: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, mass: { type: 'number' }, held: { type: 'string', enum: ['empty', 'half', 'full'], description: 'only for a gem' } } } },
   things: { type: 'array', maxItems: 4, items: { type: 'object', required: ['name', 'now'], properties: { name: { type: 'string' }, now: { type: 'string' }, mass: { type: 'number' } } } },
@@ -189,7 +190,7 @@ const PLACE_TOOL = {
     things: { type: 'array', minItems: 6, maxItems: 8, items: { type: 'object', required: ['name', 'mass', 'height', 'speed', 'fragile'], properties: { name: { type: 'string' }, mass: { type: 'number', description: 'kg, realistic' }, height: { type: 'number', description: 'meters above the ground' }, speed: { type: 'number', description: 'meters a second, 0 if still' }, fragile: { type: 'integer', description: '0 to 10' }, weapon: { type: 'integer', description: 'only for a usable weapon, 1 to 3' } } } },
     gem: { type: 'string', description: 'Only if told to include a gem: its name and where it is, under 6 words.' },
     people: { type: 'array', maxItems: 1, description: 'Usually nobody. Only someone such a place cannot be without, like a smith in a lit forge.', items: { type: 'object', required: ['name', 'core', 'looks', 'values', 'mood', 'feel'], properties: { name: { type: 'string' }, looks: { type: 'string', enum: Object.keys(R.LOOKS), description: `The picture that fits best: ${Object.entries(R.LOOKS).map(([k, v]) => `${k}, ${v}`).join('; ')}.` },
-      core: { type: 'string', description: 'Never changes: first their age and build, then who they are, how they talk, deepest want, deepest fear, a line they will not cross, one secret. Under 90 words.' },
+      core: { type: 'string', description: 'Never changes: first their age, whether man, woman, boy or girl, and build, then who they are, how they talk, deepest want, deepest fear, a line they will not cross, one secret. Under 90 words.' },
       values: { type: 'object', description: 'greed, honesty, courage, kindness, ambition, each 0 to 10' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each 0 to 10' }, feel: { type: 'object', description: 'toward the hero: trust, affection, respect, fear, debt, each -10 to 10' } } } },
     exits: { type: 'array', minItems: 2, maxItems: 2, items: { type: 'object', required: ['name', 'blocked'], properties: { name: { type: 'string', description: 'What the hero sees of the way, under 8 words' }, blocked: { type: 'string', description: 'What blocks it, with a weight or size, or empty. At most one is blocked.' }, hidden: { type: 'boolean', description: 'True for at most one: a way nobody would see at first.' } } } },
   } },
@@ -235,7 +236,7 @@ export function createMathemagics(lib) {
   }
 
   // Streams one telling. onText gets story words as they arrive. The page's gate can end it early.
-  async function tell(env, uid, job, system, user, verdict, onText, gate, gemMayBreak, mayNeed = false) {
+  async function tell(env, uid, job, system, user, verdict, onText, gate, gemMayBreak, early = null) {
     const t0 = Date.now(); let first = null; const usage = {}, rd = R.reader(verdict, gemMayBreak);
     const res = await claude(env, { max_tokens: 1100, stream: true, system, messages: [{ role: 'user', content: user }] });
     const dec = new TextDecoder(); let buf = '', stop = '', wrote = 0;
@@ -251,7 +252,7 @@ export function createMathemagics(lib) {
         if (ev.type === 'content_block_delta' && ev.delta.type === 'text_delta') {
           wrote += ev.delta.text.length; const s = rd.feed(ev.delta.text);
           // Something new is wanted. Its record is made before a word of the page is written.
-          if (mayNeed && rd.verdict?.need && K.ask(rd.verdict.need)) { usage.output_tokens = Math.ceil(wrote / 3); await spend(env, uid, job, usage, null, Date.now() - t0); return { need: K.ask(rd.verdict.need) }; }
+          const halt = early && rd.verdict && early(rd.verdict); if (halt) { usage.output_tokens = Math.ceil(wrote / 3); await spend(env, uid, job, usage, null, Date.now() - t0); return halt; }
           if (s) { first ??= Date.now() - t0; onText(s); }
           if (gate?.stopped) break reading;
           if (rd.enough) { usage.output_tokens = Math.ceil(wrote / 3); break reading; }      // leaving the loop hangs up
@@ -264,6 +265,19 @@ export function createMathemagics(lib) {
     if (!out.story && !gate?.stopped && out.verdict.kind !== 'care' && !R.LEAD.has(out.verdict.kind)) throw new Error(`Empty page (${stop || 'no stop reason'}).`);
     return { ...out, first: first ?? ms, ms, cost: R.costOf(usage) };
   }
+
+  // The same, without what the last pages already said. A page that says nothing new is asked for once more.
+  async function tellAnew(env, uid, job, system, user, verdict, page, gemMayBreak, said, early = null) {
+    let r; for (let go = 0; go < 2; go++) {
+      const fresh = R.unrepeat(said); let shown = 0; const say = t => { if (t && !page.stopped) { shown += t.trim().length; page.say(t); } };
+      r = await tell(env, uid, job, system, go ? `${user}\n\nWhat you just wrote for this said nothing but what THE LAST PAGES already say. Write what happens after them.` : user, verdict, s => say(fresh.feed(s)), page, gemMayBreak, early);
+      if (r.need || r.insist || r.refused || page.stopped || !r.story) return r;
+      say(fresh.rest()); const whole = r.story; r.story = R.withoutRepeats(said, whole); if (shown) return r;
+      if (go || R.LEAD.has(r.verdict?.kind)) { page.say(whole); r.story = whole; return r; }
+    }
+    return r;
+  }
+  const lastSaid = pages => pages.filter(l => l.who === 'story').slice(-3).map(l => M.withoutWays(l.text));
 
   /* ── The world, loaded and saved ────────────────────────────── */
   let loreCache = null, loreAt = 0;
@@ -352,7 +366,7 @@ export function createMathemagics(lib) {
   // People known from elsewhere who step in are moved, never copied.
   async function bring(env, uid, S, changes) {
     for (const a of changes.arrive.slice(0, 4)) {
-      const far = S.map.elsewhere(), known = far.find(p => p.id === a?.id) || (a?.name && R.find(far, a.name)); if (!known) continue;
+      const far = S.map.elsewhere(true), what = a?.core || a?.description || '', ages = q => { const x = K.ageOf(what), y = K.ageOf(q.core); return !x || !y || Math.abs(x - y) <= 12; }, known = far.find(p => p.id === a?.id) || (a?.name && [R.find(S.map.elsewhere(), a.name), K.twin({ name: a.name }, far)].find(q => q && ages(q))); if (!known) continue;
       const from = await loadScene(env, uid, S.map, known.at), p = from?.people.find(x => x.id === known.id); if (!p) continue;
       from.people = from.people.filter(x => x !== p); S.place.people.push(p);
     }
@@ -373,7 +387,7 @@ export function createMathemagics(lib) {
   async function apply(env, uid, S, L, changes, result, story = '') {
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
     const near = Array.isArray(changes?.here) ? changes.here.map(x => R.line(x, 40).toLowerCase()) : null;
-    const come = S.map.elsewhere().filter(p => (near ? near.includes(p.id.toLowerCase()) || near.includes(p.name.toLowerCase()) : R.acts(story, p.name)) && !S.place.people.concat(S.w.party).some(q => R.firstName(q.name) === R.firstName(p.name))).map(p => ({ id: p.id }));
+    const come = S.map.elsewhere(!!near).filter(p => (near ? near.includes(p.id.toLowerCase()) || near.includes(p.name.toLowerCase()) : R.acts(story, p.name)) && !S.place.people.concat(S.w.party).some(q => R.firstName(q.name) === R.firstName(p.name))).map(p => ({ id: p.id }));
     const asked = (Array.isArray(changes?.arrive) ? changes.arrive : []).filter(a => a?.name || a?.id);
     // Somebody the page shows by name but nobody put on record gets a record now.
     const taken = [...S.map.people().filter(p => p.count).flatMap(p => p.core.match(/\b\p{Lu}\p{Ll}+\b/gu) || []), ...S.map.names(), ...S.place.people.concat(S.w.party).map(p => p.name), ...asked.map(a => a.name), S.w.hero.name, S.place.name, ...S.place.exits.map(e => S.map.nameOf(e.id)), ...[...S.map.places.values()].map(p => p.name)];
@@ -412,7 +426,7 @@ Twist: ${roll.twist}.`}
 ${roll.link && !drawn ? `Tie it to something already true, naturally: ${roll.link}` : ''}
 ${roll.gem ? 'Include one gem, plain and overlooked, somewhere that makes sense. The people here do not know what it is for.' : 'No gem here.'}
 Exits lead toward: ${roll.next.map(l => R.LANDS[l]).join('; ')}.
-These people already exist and are somewhere else. They are not here, and nobody here is like them, does their work or shares their name: ${met.map(p => `${p.name}${p.core ? `, ${R.line(p.core, 70)}` : ''}`).slice(0, 40).join('; ') || 'none'}.
+These people already exist and are somewhere else. They are not here, and nobody here is like them, does their work or shares their name: ${met.map(p => `${p.name}${p.core ? `, ${R.line(p.core, 45)}` : ''}`).slice(0, 90).join('; ') || 'none'}.
 Things should be ordinary and useful, light and heavy, some high up, some moving, one very fragile. Weights must be realistic.` }] });
     const data = await res.json(); raw = (data.content || []).find(c => c.type === 'tool_use')?.input;
     await spend(env, uid, 'place', data.usage || {}, null, Date.now() - t0);
@@ -447,7 +461,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
   Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}. Holding: ${(p.holds || []).map(desc).join(', ') || 'nothing that matters'}.${mem.length ? `\n  Carries with them, the weightiest first: ${mem.map(F).join(' / ')}` : ''}`; };
     const mine = about('hero', 8, f => f.fact_type === 'event' || f.status === 'settled' || f.fact_type === 'condition'), spot = about(place.id, 6, () => true).filter(x => !mine.some(y => y.fact === x.fact)), settled = [...mine, ...spot].filter(x => x.fact.status === 'settled'), live = [...mine, ...spot].filter(x => x.fact.status !== 'settled');
     const moving = K.motionsNear(rec, place.id, map.nameOf); if (forKeeper) for (const x of moving) ids.motions.push(x.m.id);
-    const words = past.map(l => l.text).join(' ').toLowerCase() + ' ' + (S.plan?.beat || '').toLowerCase(), far = map.elsewhere().filter(p => p.at === M.AWAY || words.includes(R.firstName(p.name))).slice(0, 8);
+    const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
     const text = `THE PLACE: ${place.name}. How it looked on arriving: ${place.look}
 Outside it is ${w.sky || 'night'}. What is going on here, for you alone: ${place.trouble || 'nothing special'}${live.length ? `\nTrue now: ${live.map(F).join(' / ')}` : ''}${settled.length ? `\nSETTLED, over and done, never news again: ${settled.map(F).join(' / ')}` : ''}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ') || 'nothing that matters'}
@@ -458,7 +472,7 @@ By hand, the hero and those with them can lift about ${R.strengthOf(w.party)} kg
 WHO IS HERE:
 ${here.map(person).join('\n') || 'nobody'}
 Nobody else is here, whatever the description of the place says.
-${far.length ? `ELSEWHERE, not here: ${far.map(p => `[${p.id}] ${p.name}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ')}\n` : ''}${w.outside && !forKeeper ? `PLACES THEY KNOW, not next to here: ${[...map.places.values()].filter(p => p.visited && p.id.startsWith('out') && p.id !== place.id && !place.exits.some(e => e.id === p.id)).slice(-6).map(p => p.name).join('; ') || 'none'}\n` : ''}
+${far.length ? `ELSEWHERE, not here: ${far.map(p => `[${p.id}] ${p.name}${forKeeper && p.core ? ` (${R.line(p.core, 60)})` : ''}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ')}\n` : ''}${w.outside && !forKeeper ? `PLACES THEY KNOW, not next to here: ${[...map.places.values()].filter(p => p.visited && p.id.startsWith('out') && p.id !== place.id && !place.exits.some(e => e.id === p.id)).slice(-6).map(p => p.name).join('; ') || 'none'}\n` : ''}
 THE HERO is "you", a ${h.who}. Their name, ${h.name}, is only ever spoken aloud by people, never used in telling. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries${w.gems.length ? ` (${w.gems.length} gems among it)` : ''}: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
 After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => `P${i + 1} ${x}`).join(' / ') || 'nothing'}.${forKeeper ? '' : `
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
@@ -659,7 +673,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const { w, place } = S, here = place.people.concat(w.party), past = await recent(env, uid, PAGES); if (result === 'lost') w.tries++;
     const pages = past.concat(entries.map(([who, text]) => ({ who, text })));
     if (entries.length) send({ t: 'say', s: '\n\n' });       // a new paragraph after what is already on the page
-    const page = pageGate(env, uid, send, pages.slice(-4)), before = pages.at(-1)?.who === 'story' ? pages.at(-1).text : '', fresh = R.unrepeat(before), r = await tell(env, uid, 'outcome', systemOf(L, []), `${packet(S, here, pages).text}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next.`, false, s => { const t = fresh.feed(s); if (t) page.say(t); }, page, gemMayBreak); const tail = fresh.rest(); if (tail && !page.stopped) page.say(tail); r.story = R.withoutRepeats(before, r.story);
+    const page = pageGate(env, uid, send, pages.slice(-4)), r = await tellAnew(env, uid, 'outcome', systemOf(L, []), `${packet(S, here, pages).text}\n\n${S.aim ? `WHAT THE HERO WAS TRYING TO DO, in their words: ${S.aim}\n` : ''}${pages.at(-1)?.who === 'story' ? `THE PAGE ALREADY SAYS: ${pages.at(-1).text}\nCarry straight on from there. Do not repeat or reword any of it.\n` : ''}WHAT HAPPENS NEXT (settled, tell it exactly so): ${note}${pointer(w, place, here)}\n\nWrite only what comes next.`, false, page, gemMayBreak, lastSaid(pages));
     if (r.refused) throw new Stopped({ side: 'typed', category: 'unfit', why: 'The storyteller refused.', text: S.aim || '' });
     const bad = await page.done(); if (bad) throw new Stopped(bad);
     delete w.slip; S.seen = pages.map(l => l.text).join('\n'); const after = await keep(env, uid, S, L, pages, r.story, result, news, note);
@@ -688,6 +702,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // Horses, carts and boats they took along. Not under a roof.
     if (!R.INDOORS_LAND.has(next.art) && !next.id.startsWith('in-')) for (const t of place.things.filter(t => t.along)) { place.things = place.things.filter(q => q !== t); delete t.spot; next.things.push(t); }
     w.from = place.id; w.place = next.id; w.strain = 0; w.health = Math.min(100, w.health + 15); w.tries = 0; S.map.visit(next.id);
+    if (!first && next.trouble) next.trouble = `When the hero was last here: ${next.trouble.replace(/^When the hero was last here: | Much of that may be over\. Nothing found or seen then is news now\.$/g, '')} Much of that may be over. Nothing found or seen then is news now.`;
     if (next.id.startsWith('out') && !w.outside && L.goals?.out) { w.outside = true; w.goal = L.goals.out; }
     S.place = next; return { next, first, from: place };
   }
@@ -735,6 +750,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (x.blocked) { w.tries++; return outcome(env, uid, S, L, `The way is shut: ${x.key ? `it is locked, and its key is ${S.map.thingName(x.key)}. ${S.map.whereIs(x.key)}.` : x.blocked} The hero does not get through and stays where they are. Show the obstacle clearly enough that a clever person could think of an answer.`, null, entries, send, news); }
     send({ t: 'travel' });
     const way = x.name, { next, first, from } = await travel(env, uid, S, L, x, news), ways = next.exits.filter(e => e.id !== from.id); S.came = true;
+    // Whom they set out to find is there.
+    const want = S.awaits; delete S.awaits; if (want) { const old = K.twin(want, next.people.concat(w.party)), far = !old && K.twin(want, S.map.people()); if (far) await bring(env, uid, S, { arrive: [{ id: far.id }] }); else if (!old) (want.kind === 'thing' ? next.things : next.people).push(R.fromTemplate(want, `s${Date.now().toString(36)}`)); note = `${note ? note + ' ' : ''}The hero finds ${want.name || want.what} here, and they are on this page.`; }
     await outcome(env, uid, S, L, `${note ? note + ' ' : ''}The hero goes through (${way}) and has just arrived at ${next.name}${first ? ' for the first time' : ', where they have been before'}. ${w.party.length ? `${w.party.map(p => p.name).join(' and ')} came too; everyone else stayed behind.` : 'They came alone.'} Show it as they first see it, with one sign of what is wrong here. Every way on must be seen on this page: ${ways.map(e => `${e.name}${e.blocked ? ', shut' : ', open'}`).join('; ') || 'only the way back'}.`, null, entries, send, news);
     return onward(env, uid, S);
   }
@@ -814,14 +831,19 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
     const here = place.people.concat(w.party), page = pageGate(env, uid, send, past.slice(-4).concat({ who: 'hero', text }), typed);
     R.fadeMoods(here); R.calm(w); R.passTime(w, here); S.aim = text;
-    const asked = again => `${packet(S, place.people.concat(w.party), past).text}\n\n${again ? `The one new ${again} you asked for has been put on the lists. Ask for nothing more.\n` : ''}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}`;
-    let r = await tell(env, uid, 'turn', systemOf(L, [VERDICT]), asked(), true, page.say, page, false, true);
+    const asked = (word = '') => `${packet(S, place.people.concat(w.party), past).text}\n\n${word}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}`;
+    // They know that numbers rule it, so a spell with a clear aim is never a mere wish.
+    const deed = w.laws.includes('exact') && R.castsIt(text), said = lastSaid(past), write = (word, early) => tellAnew(env, uid, 'turn', systemOf(L, [VERDICT]), asked(word), true, page, false, said, early);
+    const wants = v => { const need = K.ask(v.need); return need ? { need, go: v.kind === 'go' } : null; };
+    let r = await write('', v => wants(v) || (deed && /^(hum|free)$/.test(v.kind) ? { insist: true } : null));
+    if (r.insist) r = await write('The hero knows the law and is truly casting. The verdict is spell. Choose the thing before them that they mean and the form that does what they want, with its true weight. Fill in sensibly what they left out: they will be asked for the numbers.\n', wants);
     if (r.need) {      // the record first, then the page
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const known = r.need.kind !== 'thing' && K.twin(r.need, S.map.people().filter(p => !here.some(q => q.id === p.id)));
-      if (known) await bring(env, uid, S, { arrive: [{ id: known.id, name: known.name }] });
+      if (r.go) S.awaits = r.need;
+      else if (known) await bring(env, uid, S, { arrive: [{ id: known.id, name: known.name }] });
       else { const id = `s${Date.now().toString(36)}`, made = R.fromTemplate(r.need, id); (r.need.kind === 'thing' ? place.things : place.people).push(made); }
-      r = await tell(env, uid, 'turn', systemOf(L, [VERDICT]), asked(r.need.kind), true, page.say, page);
+      r = await write(r.go ? `The ${r.need.kind} you asked for will be waiting where the hero is going. The verdict is go. Ask for nothing more.\n` : `The one new ${r.need.kind} you asked for has been put on the lists. Ask for nothing more.\n`);
     }
     const bad = await page.done(), first = await typed;
     if (first && first.category !== 'ok') throw new Stopped(first); if (bad) throw new Stopped(bad);
@@ -861,7 +883,9 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       }
       else return outcome(env, uid, S, L, 'The air hums. The world is listening but has not been told anything exact.', null, entries, send);
     } else if (kind === 'go') {
-      const made = v.to === 'new' && v.way ? newWay(S, v.way, true) : null, picked = made || place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = made || R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
+      let way = v.to === 'new' && v.way ? v.way : null; const aim = way ? S.map.called(R.clip(way.place, 60)) : place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to);
+      const theirs = aim && w.outside && R.notTheirs(text, { id: aim.id, names: [aim.name, S.map.nameOf(aim.id)] }, S.map.people().map(p => ({ ...p, at: S.map.elsewhere(true).find(q => q.id === p.id)?.at || place.id }))); if (theirs) way = { name: `the road to ${theirs[0].toLowerCase()}${theirs.slice(1)}`, place: theirs, land: R.landOf(theirs) || 'village' };
+      const made = way ? newWay(S, way, true) : null, picked = made || place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = made || R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
       // Whoever comes along is on the move now, wherever the map had them.
       const along = (Array.isArray(v.with) ? v.with : []).map(i => R.line(i, 40)).slice(0, 5); await bring(env, uid, S, { arrive: along.map(id => ({ id, name: id })) });
       for (const p of place.people) if (R.awake(p) && p.feel.trust > -4 && along.some(i => i === p.id || i.toLowerCase() === p.name.toLowerCase())) p.with = true;
