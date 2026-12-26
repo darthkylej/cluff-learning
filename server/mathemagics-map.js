@@ -28,7 +28,7 @@ function row(x, home) {
   if (cap) { body.joules = cap; body.held = held; } else if (held) body.held = held;
   return { id, kind: home.holder || (mass ?? 1) <= POCKET ? 'item' : 'thing', name, place_id: null, holder: null, ...home, condition: now || '', weight: mass ?? 0.05, body: clean(body) };
 }
-export const asGem = t => ({ id: t.id, name: t.name, mass: t.mass, cap: t.joules, held: t.held || 0 });
+export const asGem = t => ({ id: t.id, name: t.name, mass: t.mass, cap: t.joules, held: t.held || 0, ...(t.ench ? { ench: t.ench } : {}) });
 
 /* ── One way, seen from one of its ends ─────────────────────── */
 // Both ends share the record, so what opens on one side is open on the other.

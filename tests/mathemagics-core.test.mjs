@@ -375,3 +375,17 @@ test('a bag of cut stones is gems, and stray lists stay off the page', () => {
   assert.equal(w.gems.length, 3); assert.equal(R.heldIn(w.gems), 1000); assert.equal(w.items.length, 0);
   const r = R.reader(false); r.feed('The torch dies.\n\nPEOPLE HERE: Ivo, Tomas.'); assert.equal(r.finish().story, 'The torch dies.');
 });
+
+test('enchanting: pays once, lasts, and each order gives more', async () => {
+  const E = await import('../server/mathemagics-enchant.js');
+  const w = { gems: [{ id: 'g', name: 'a green gem', cap: 100, held: 80 }], items: [{ id: 's', name: 'a short sword', weapon: 1 }, { id: 'c', name: 'a wool coat' }] };
+  assert.equal(E.enchantOf(w, 'I open the door'), null);
+  assert.equal(E.enchantOf(w, 'enchant the moon').missing, true);
+  assert.equal(E.enchantOf(w, 'enchant my sword with a cubed equation').order, 3);
+  for (const order of [1, 2, 3]) for (const s of E.enchantSteps(order, 'x')) { const [, a, b, c] = s.eq.match(/(\d+)x[²³]? \+ (\d+) = (\d+)/).map(Number); assert.equal(a * s.answer ** order + b, c); }
+  assert.equal(E.pay(w, 2, 's'), 'gems'); assert.equal(w.gems[0].held, 60);
+  E.finish(w, { id: 's', order: 2 }); assert.equal(w.items[0].weapon, 3);
+  E.finish(w, { id: 'c', order: 3 }); assert.equal(E.softened(w, 20), 17);
+  E.finish(w, { id: 'g', gem: true, order: 1 }); assert.equal(w.gems[0].cap, 110);
+  assert.equal(E.pay({ gems: [] }, 3), false);
+});

@@ -22,6 +22,7 @@ import * as M from './mathemagics-map.js';
 import * as Q from './mathemagics-sums.js';
 import * as G from './mathemagics-guard.js';
 import * as P from './mathemagics-scene.js';
+import * as E from './mathemagics-enchant.js';
 
 const MODEL = 'claude-haiku-5-5';
 const MONTHLY_CAP = 10;                 // dollars a month, everyone together
@@ -46,6 +47,10 @@ HOW TO WRITE
 - The lists you are given are the truth, even where an older page says otherwise. Each thing is in one place only: if the hero carries it, nobody else has it and it is not hanging or lying anywhere.
 - The hero is in THE PLACE until a way out is taken, or until they set out for somewhere the story has named. The map must always know where they stand, so never carry them anywhere without saying it in the JSON.
 - The hero is always "you", never their name, except when somebody speaks it aloud. Never end a page by asking the reader what they do or say.
+- A room the story has named inside the building the hero is in, such as an office or a cellar, is a real place: going there is go with "to":"new" and its name, and never just described from where they stand.
+- What the hero Carries is already theirs. Never have them find it again, count it as new, or leave it lying anywhere. Count their gems from that list.
+- Do not end page after page with the same background noise. Whatever is coming, such as boots on a stair, arrives on the next page or is gone.
+- Never write lists of ideas or choices into the page.
 - The WAYS OUT list is the map. Never send the hero toward a door, stair, crack or room that is not on it, and never let anyone in the story do so. There are two exceptions. Out of doors the world is wide: if the hero sets out for a place the story has named, such as a fort up the road, a mill or a big oak, they can go there though it is not on the list yet, and the verdict is go with "to":"new". And when the hero, or someone with them, truly makes or finds a new way by digging, breaking, climbing or searching, let it be real, and add it as newway in the JSON of that same page. If the hero asks anyone the way, they name a real way from the list and what is hard about it, as well as they would know it.
 - The list of people is who is here. Nobody else speaks or acts here unless they arrive, and then you must say so in the JSON.
 - If the hero asks for a fact the story has not settled, settle it sensibly.
@@ -283,6 +288,8 @@ export function createMathemagics(lib) {
     const beside = S.place.exits.find(e => e.id === v.to) || (v.to && R.find(S.place.exits, String(v.to)));
     return S.map.addWay(S.place.id, { name, to: beside?.id || '', land: land || null, blocked: R.line(v.blocked, 120), as, inside: !S.w.outside && /^(cell|mine|forge|crystal|cottage|tavern|shop|tower|hall|cave)$/.test(land || '') });
   }
+  // A room inside a building. It opens off where they stand and leads nowhere else.
+  const ROOM = /\b(office|study|store|storeroom|cellar|chamber|room|barracks|stable|armou?ry|quarters|vault|loft)\b/i;
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
   async function apply(env, uid, S, L, changes, result, story = '') {
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
@@ -335,6 +342,8 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     }
     if (drawn) { const met = new Set(map.names().concat(crew).map(R.firstName)); raw.people = (Array.isArray(raw.people) ? raw.people : []).filter(p => p?.name && !met.has(R.firstName(p.name))); if (as) raw.name = as; }
     const p = R.checkPlace(raw, roll, exit.id, { id: from.id, name: from.name }, map.names()); p.gen = true; if (roll.gem) p.gem = true;
+    // A room inside a building leads back where it came from, not off across the countryside.
+    if (ROOM.test(`${as} ${exit.name}`)) p.exits = p.exits.filter(e => e.id === from.id);
     for (const x of L.later || []) if (s.made >= x.after && !ways.some(q => (q.a === x.id || q.b === x.id) && !(L.places[x.id]?.exits || []).some(e => M.pathId(x.id, e.id) === q.id))) { p.exits.splice(-1, 0, { id: x.id, name: x.name, blocked: '' }); break; }
     const made = M.rowsFrom([p]); await insertPlaces(env, uid, made); map.add(made);
   }
@@ -349,7 +358,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     const { w, place, summary, map } = S, h = w.hero, far = map.elsewhere(), desc = t => `${t.name}${t.now ? ` NOW ${t.now}` : ''}`;
     const onward = id => { const p = !S.justLooking && map.places.get(id); if (!p) return ''; const on = map.paths.filter(x => (x.a === id || x.b === id) && x.known !== false).map(x => M.wayFrom(x, id, map.nameOf)).filter(e => e.id !== place.id).map(e => e.name); return `, leads to ${p.name} (from there: ${on.join('; ') || 'no other way'})`; };
     const lock = e => !e.blocked ? ', OPEN' : e.key ? `, LOCKED. Its key is ${map.thingName(e.key)}: ${map.whereIs(e.key)}${R.keyHeld(w, w.party, e) ? ', so it opens for them at once and nothing else holds it' : ''}` : `, BLOCKED: ${e.blocked}`;
-    return `THE HERO is "you", a ${h.who}. Their name, ${h.name}, is only ever spoken aloud by people, never used in telling. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
+    return `THE HERO is "you", a ${h.who}. Their name, ${h.name}, is only ever spoken aloud by people, never used in telling. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}.${w.standing ? ` Who they are to people now: ${w.standing}.` : ''} Carries${w.gems.length ? ` (${w.gems.length} gems among it)` : ''}: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
 After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => `P${i + 1} ${x}`).join(' / ') || 'nothing'}.
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
 Laws they have NOT worked out, never say these: ${Object.keys(R.LAWS).filter(l => !w.laws.includes(l)).map(l => R.LAWS[l].say).join(' ') || 'none'}
@@ -397,6 +406,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   function challengeView(w) {
     const p = w.pending; if (!p) return null;
     if (p.kind === 'reflex') return { kind: 'reflex', what: p.what, risk: p.risk, n: R.RISK[p.risk].n };
+    if (p.kind === 'enchant') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
     if (p.kind === 'fight') return { kind: 'fight', foe: { ...p.foe, pic: P.foePic(p.foe.name) }, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name) };
     if (p.stage === 'cast') return { kind: 'cast', what: p.what, done: (p.steps || []).map(s => s.found), ...R.weigh(w, p.spell) };
     return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
@@ -520,13 +530,22 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   async function follow(env, uid, S, L, changes, result, news, story = '') {
     const { w, place } = S; if (S.came) return; S.page = story;
     let at = R.line(changes?.where, 60), way = changes?.at;
-    // The hero set out, and the notes say nothing of it. Then somebody looks at the page and says where it ended.
-    if ((!at || /^here$/i.test(at)) && w.outside && result !== 'lost' && R.setsOut(S.aim)) { const s = await standing(env, uid, S, story).catch(e => console.error('Lost sight of the hero', String(e))); if (s) { at = s.where; way = s; } }
+    // The storyteller is busy telling. A second reader looks at every page and records where things stand.
+    const k = await standing(env, uid, S, story).catch(e => console.error('Lost sight of the hero', String(e)));
+    if (k) {
+      if (R.line(k.standing, 160)) w.standing = R.line(k.standing, 160);
+      const sky = k.time === 'dawn' ? 'day' : k.time; if (['day', 'evening', 'night', 'storm'].includes(sky)) w.sky = sky;
+      if (R.line(k.now, 300)) place.trouble = R.line(k.now, 300);
+      const moved = k.where && !/^same$/i.test(k.where);
+      // Its word on where the hero stands outranks the notes, except that it may not undo a way they plainly meant to take.
+      if (moved && result !== 'lost') { at = R.line(k.where, 60); way = k; }
+      else if (!moved && !R.setsOut(S.aim)) at = '';
+      for (const n of (Array.isArray(k.with) ? k.with : []).slice(0, 6)) { const p = place.people.find(q => q.id === n || R.exactly(q.name, n)); if (p && R.awake(p) && moved && p.feel.trust > -4) p.with = true; }
+    }
     if (!at || /^(here|same)$/i.test(at)) return;
-    // They were not trying to go anywhere, yet the notes have moved them. Somebody looks at the page before the map believes it.
-    if (!R.setsOut(S.aim)) { const s = await standing(env, uid, S, story).catch(() => null); if (!s || s.where === 'same') return; }
     let x = place.exits.find(e => e.id === at) || (!/^new$/i.test(at) && R.find(place.exits, at));
-    if (!x && w.outside) x = newWay(S, { name: way?.way, place: way?.place || (/^new$/i.test(at) ? '' : at), land: way?.land }, true);
+    // Before they are out, only a room may be added, so no wall can be talked away.
+    if (!x && (w.outside || ROOM.test(`${way?.place || ''} ${at}`))) x = newWay(S, { name: way?.way, place: way?.place || (/^new$/i.test(at) ? '' : at), land: way?.land }, true);
     if (!x) return;
     // Whoever stands beside them on the far side has come along.
     if (Array.isArray(changes?.here)) for (const p of place.people) if (R.awake(p) && !(Array.isArray(changes.stay) && changes.stay.includes(p.id)) && changes.here.some(i => i === p.id || R.exactly(i, p.name)) && p.feel.trust > -4) p.with = true;
@@ -534,15 +553,21 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
     if (x.blocked) R.openWay(w, x);
     const { next } = await travel(env, uid, S, L, x, news); news.push(`You are now at ${next.name}`); return onward(env, uid, S);
   }
-  const WHERE_TOOL = { name: 'where', description: 'Where the hero stands when the page ends.', input_schema: { type: 'object', required: ['where'], properties: {
+  const WHERE_TOOL = { name: 'where', description: 'How things stand when the page ends.', input_schema: { type: 'object', required: ['where'], properties: {
     where: { type: 'string', description: '"same" if they are still in or right beside the old place, are only getting ready to leave, or it is not clear. The id of a listed way if they went through it. "new" if they have truly left and stand, walk or ride somewhere else.' },
-    place: { type: 'string', description: 'If new: the name of the place they have reached or are arriving at, 2 to 6 words, as the page calls it.' }, way: { type: 'string', description: 'If new: how they got there, such as "the road up to the fort".' }, land: { type: 'string', enum: Object.keys(R.LANDS) } } } };
+    place: { type: 'string', description: 'If new: the name of the place they have reached or are arriving at, 2 to 6 words, as the page calls it.' }, way: { type: 'string', description: 'If new: how they got there, such as "the road up to the fort".' }, land: { type: 'string', enum: Object.keys(R.LANDS) },
+    with: { type: 'array', items: { type: 'string' }, description: 'Names of the people who are beside the hero when the page ends.' },
+    now: { type: 'string', description: 'One or two sentences: what is going on where the hero stands as the page ends, who wants or doubts what, and why.' },
+    standing: { type: 'string', description: 'Only if the page or what came before settles it: what people here now take the hero to be, such as "commander of the fort".' },
+    time: { type: 'string', enum: ['same', 'dawn', 'day', 'evening', 'night'], description: 'Only if time has clearly passed.' } } } };
   async function standing(env, uid, S, story) {
-    const { place } = S, t0 = Date.now(), res = await claude(env, { max_tokens: 200, system: 'You keep the map of an adventure story. Read the page and say where the hero stands when it ends. Walking across the same clearing, yard or riverbank is still the same place.', tools: [WHERE_TOOL], tool_choice: { type: 'tool', name: 'where' }, messages: [{ role: 'user', content:
+    const { place } = S, t0 = Date.now(), res = await claude(env, { max_tokens: 350, system: 'You keep the records of an adventure story. Read the page and record how things stand when it ends. Walking about within the same room, yard or riverbank is the same place. Going into another room, such as an office or a cellar, is a new place. Record only what the page shows.', tools: [WHERE_TOOL], tool_choice: { type: 'tool', name: 'where' }, messages: [{ role: 'user', content:
 `THE OLD PLACE: ${place.name}. ${place.look}
 WAYS OUT OF IT: ${place.exits.map(e => `[${e.id}] ${e.name}${e.blocked ? ' (shut)' : ''}`).join('; ')}
 LANDS: ${Object.entries(R.LANDS).map(([k, v]) => `${k}, ${v}`).join('; ')}
 WHAT THE HERO SET OUT TO DO: ${S.aim}
+WHO THE HERO WAS TO PEOPLE: ${S.w.standing || 'nothing settled'}
+PEOPLE ON RECORD HERE: ${place.people.concat(S.w.party).map(p => p.name).join(', ') || 'none'}
 THE PAGE: ${story}` }] });
     const d = await res.json(); await spend(env, uid, 'where', d.usage || {}, null, Date.now() - t0);
     return (d.content || []).find(c => c.type === 'tool_use')?.input;
@@ -608,6 +633,17 @@ THE PAGE: ${story}` }] });
       send({ t: 'say', s: secret.say }); const at = await settle(env, uid, S, hero.concat([['story', secret.say]]));
       await setCheckpoint(env, uid, S, at, { ...w, pending: null });
       send({ t: 'world', w: view(S, L), news: ['A page has written itself.'] }); return;
+    }
+
+    // Enchanting is its own work, settled by the rules and not by the storyteller.
+    const job = E.enchantOf(w, text);
+    if (job) {
+      const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
+      const short = !job.missing && w.gems.reduce((n, g) => n + g.held, 0) < E.COST(job.order) && (w.strain || 0) + E.COST(job.order) > 24;
+      const say = job.missing ? 'You have nothing like that in your hands to work on.' : short ? `That work needs ${E.COST(job.order)} joules, and your gems do not hold enough.` : `You settle somewhere you can think, take ${job.thing.name} in your hands, and begin writing ${job.order === 1 ? 'a line' : job.order === 2 ? 'a squared line' : 'a cubed line'} of mathemagics into it. It will cost ${E.COST(job.order)} joules, once.`;
+      send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party)); w.ideas = [];
+      if (!job.missing && !short) w.pending = { kind: 'enchant', what: `Enchanting ${job.thing.name}`, job: { id: job.thing.id, gem: !!job.gem, order: job.order }, steps: E.enchantSteps(job.order, job.thing.name), at: 0, tries: 0, aim: text };
+      const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
 
     const here = place.people.concat(w.party), page = pageGate(env, uid, send, past.slice(-4).concat({ who: 'hero', text }), typed);
@@ -687,15 +723,28 @@ THE PAGE: ${story}` }] });
       return result === 'won' && x ? goTo(env, uid, S, L, x, [], send, note, news) : outcome(env, uid, S, L, note, result, [], send, news);
     };
     if (p.kind === 'reflex') {
-      const g = R.gradeReflex(b, R.RISK[p.risk].n), hurt = R.reflexHurt(p.risk, g); w.health -= hurt; w.pending = null;
+      const g = R.gradeReflex(b, R.RISK[p.risk].n), hurt = E.softened(w, R.reflexHurt(p.risk, g)); w.health -= hurt; w.pending = null;
       const said = { brilliant: 'It works perfectly, faster than anyone could follow, and something extra goes right.', good: 'It works.', rough: 'It works, but not cleanly: something is heard, dropped, scraped or noticed.', fail: 'It fails. The hero does not get what they were after, not even by luck, and the failure has a real consequence that follows from the attempt.' }[g];
       if (R.isDead(w)) return die(env, uid, S, [], `You tried to ${p.what}. You were not quick enough, and it was one risk too many.`, send, L);
       return done(`The hero tried to ${p.what}. ${said}${hurt ? ` They are hurt (${hurt} of 100).` : ''}`, g === 'fail' ? 'lost' : 'won', hurt ? [`−${hurt} health`] : []);
     }
     if (p.kind === 'fight') {
-      const hurt = R.clamp(Math.round(Number(b.hurt) || 0), 0, 100); w.health -= hurt; w.pending = null;
+      const hurt = E.softened(w, R.clamp(Math.round(Number(b.hurt) || 0), 0, 100)); w.health -= hurt; w.pending = null;
       if (R.isDead(w)) return die(env, uid, S, [], `${p.foe.name[0].toUpperCase() + p.foe.name.slice(1)} was faster than your arithmetic. The last blow landed before you had the answer.`, send, L);
       return outcome(env, uid, S, L, b.won === true ? `The hero won the fight against ${p.foe.name}${hurt > 40 ? ', but only just' : hurt < 8 ? ', and was hardly touched' : ''}. Whether the foe is dead, out cold, fled or gives up follows from what the hero was trying to do. Say which, plainly, and set their state. Then show what it means to everyone who saw.` : `The hero broke away from the fight with ${p.foe.name}. It is still there and still dangerous.`, b.won === true ? 'won' : 'lost', [], send, hurt ? [`−${hurt} health`] : []);
+    }
+    if (p.kind === 'enchant') {
+      const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
+      if (b.cast === false) { w.pending = null; return say('You set the work aside. Nothing has been spent.', []); }
+      if (Q.judge(p.steps[p.at], b.answer) !== 'true') {
+        if (++p.tries < 3) return show([]);
+        w.pending = null; return say('The line will not hold, and it unravels. Nothing has been spent, and you can begin again.', []);
+      }
+      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
+      w.pending = null; const paid = E.pay(w, p.job.order, p.job.id);
+      if (!paid) return say('The lines are right, but there is not enough energy to set them, and they fade.', []);
+      const done_ = E.finish(w, p.job); send({ t: 'fx', f: 'light' });
+      return say(done_.story, done_.news.concat(paid === 'heart' ? ['It drew on your heart.'] : []));
     }
     if (p.stage === 'sum') {
       const step = p.steps[p.at], j = Q.judge(step, b.answer);
@@ -796,7 +845,7 @@ THE PAGE: ${story}` }] });
         for (const l of lines) { if (l.t === 'say') out.page += l.s; if (l.t === 'stop') out.stop = `${l.side}: ${l.category}`; if (l.t === 'err') out.stop = `error: ${l.detail || l.m}`; }
         const p = k < 9 && !out.stop && (await rows(env, `SELECT state->'pending' AS p FROM mathemage_worlds WHERE user_id=$1`, [uid]))[0]?.p; if (!p) break;
         out.challenge = p.kind; if (p.stage === 'sum') await query(env, `UPDATE mathemage_worlds SET state=jsonb_set(state,'{pending,stage}','"cast"') WHERE user_id=$1`, [uid]);      // the math is not what is being tested
-        lines = await read(ctx => solve(ask(), env, ctx, uid, p.kind === 'reflex' ? { right: 99, wrong: 0, ms: 1, pace: 3000 } : p.kind === 'fight' ? { won: true, hurt: 0 } : { cast: p.spell.energy <= R.HEART_LIMIT }));
+        lines = await read(ctx => solve(ask(), env, ctx, uid, p.kind === 'reflex' ? { right: 99, wrong: 0, ms: 1, pace: 3000 } : p.kind === 'fight' ? { won: true, hurt: 0 } : p.kind === 'enchant' ? { cast: false } : { cast: p.spell.energy <= R.HEART_LIMIT }));
       }
       t.got.push(out);
     }
