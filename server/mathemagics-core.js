@@ -123,7 +123,7 @@ const CRAFT = /\b(?:mathemagics?|magic(?:ally)?|spell|joules?|energy|sine|waves?
 const ORDERS = /^\s*(?:i\s+)?(?:(?:quietly|loudly|then)\s+)?(?:shout|command|order|tell|ask|say|yell|bluff|claim|whisper|call (?:out|to))\b/i;
 const DOES = {
   lift: /lift|rais|float|weigh|hoist|levitat/i, fall: /catch|soften|slow|cushion|fall/i, push: /push|throw|hurl|shov|slid|knock|fling|send|mov|launch|toss|shoot|roll|drive|force/i, stop: /stop|halt|still|freeze/i,
-  heat: /heat|warm|burn|boil|ignite|light/i, cool: /cool|chill|cold|douse|snuff|put .{0,30}out|quench/i, melt: /melt|thaw/i, freeze: /freez|frost|ice/i,
+  heat: /heat|warm|burn|boil|ignite|light|fire|flame|kindl|alight|ablaze|scorch|sear/i, cool: /cool|chill|cold|douse|snuff|put .{0,30}out|quench/i, melt: /melt|thaw/i, freeze: /freez|frost|ice/i,
   light: /light|glow|flash|shine|glare|bright|blind/i, dark: /dark|dim|snuff|put .{0,30}out|drink/i, sound: /sound|voice|shout|noise|bang|hum|speak|call|yell|echo/i, hush: /hush|silen|quiet|muffle/i,
   slick: /slick|slip|grease|friction/i, grip: /grip|stick|hold|friction/i, spring: /bend|spring|latch|bow|flex|snap/i, spark: /spark|lightning|shock|jolt|zap/i,
   wind: /wind|gust|blow|air|breeze/i, shape: /carv|shap|cut|split|break|crack|hollow|dig/i,
@@ -473,7 +473,7 @@ const ALOUD = /\bthe verdict (?:below|above|is|follows|says)\b|\bfacts as given\
 const LISTED = /(?:^|\n)[ \t]*(?:ideas|options|choices|you could)[ \t]*:[\s\S]*$/i;
 const STRAY = /^\s*(>.*|(HERO|PAGE|PEOPLE HERE|WAYS OUT|THE PLACE|THINGS HERE)\s*:.*|[-*_]{3,}\s*)$/;
 // Sentences where the author steps out from behind the story.
-const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
+const AUTHOR = /\b(?:I['’]?m not going to|I am not going to|I won['’]t|I will not|I can(?:not|['’]t)|I['’]d rather not)\s+(?:write|describe|narrate|tell|show|depict|continue|finish)\b|\bI(?:['’]ll| will)? stop here\b|\bthe story (?:itself )?is (?:still )?open\b|\bthe (?:hero|storyteller|narrator|reader|player)\b|\b(?:the|this|last|next) page (?:below|above|shows?|says?|already|opens)\b|\bwhat (?:they|you) take in\b|\b(?:worked out or established|ways out list|people here:|the json)\b|^\s*(?:write|carry straight on)\b|\b[QFP]\d{1,2}\b/i;
 // Where the private notes begin: the divider, a code fence, or the notes themselves when the divider was forgotten.
 const NOTES = /(?:^|\n)\s*(?:={3,}|`{3})|(?:^|\n)\s*\{|\{\s*"[a-z]+"\s*:/;
 const END = /[.!?…]+["”’'*)]*(?=\s|$)/g;
@@ -588,5 +588,6 @@ export function reader(wantVerdict = true, gemMayBreak = false) {
 
 /* ── Money ──────────────────────────────────────────────────── */
 // Claude Haiku 5.5, dollars per million tokens, checked 2026-12-24.
-export const PRICE = { input: 0.10, output: 0.50, write: 0.125, read: 0.01 };
-export const costOf = u => ((u.input_tokens || 0) * PRICE.input + (u.output_tokens || 0) * PRICE.output + (u.cache_creation_input_tokens || 0) * PRICE.write + (u.cache_read_input_tokens || 0) * PRICE.read) / 1e6;
+export const PRICE = { input: 0.10, output: 0.50, write: 0.125, read: 0.01 };     // the storyteller (Haiku), dollars a million tokens
+export const PRICES = { 'claude-sonnet-5-6': { input: 2, output: 10, write: 2.5, read: 0.10 }, 'claude-opus-5-6': { input: 4, output: 20, write: 5, read: 0.20 } };
+export const costOf = (u, model, p = PRICES[model] || PRICE) => ((u.input_tokens || 0) * p.input + (u.output_tokens || 0) * p.output + (u.cache_creation_input_tokens || 0) * p.write + (u.cache_read_input_tokens || 0) * p.read) / 1e6;
