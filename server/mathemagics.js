@@ -63,6 +63,7 @@ HOW TO WRITE
 - The WAYS OUT list is the map. Never send the hero toward a door, stair, crack or room that is not on it, and never let anyone in the story do so. There are two exceptions. Out of doors the world is wide: if the hero sets out for a place the story has named, such as a fort up the road, a mill or a big oak, they can go there though it is not on the list yet, and the verdict is go with "to":"new". And when the hero, or someone with them, truly makes or finds a new way by digging, breaking, climbing or searching, let it be real. If the hero asks anyone the way, they name a real way from the list and what is hard about it, as well as they would know it.
 - WHO IS HERE is the whole cast. Nobody else speaks, acts or is named as present. Someone from ELSEWHERE may arrive when the next beat or the story brings them. Never make up a new person, creature or important thing on the page, not even one without a name. If the page needs one, such as whoever opens a door the hero knocks on, it must be asked for in the verdict with need, before the page.
 - If the hero asks for a fact the story has not settled, settle it sensibly.
+- If the hero speaks to somebody who is not here, somebody who is here says where that person is, as people talk. Never speak of names, lists or who is on them.
 
 THE WORLD'S LAWS
 - Energy is never made or lost, only moved. It always comes from somewhere and goes somewhere.
@@ -217,12 +218,14 @@ export function createMathemagics(lib) {
   /* ── The safety check ───────────────────────────────────────── */
   const bills = new Set();              // small costs written down while the page goes on
   // side: 'typed' by the reader or 'written' by the storyteller. Throws if it cannot decide, and then nothing goes through.
-  async function judge(env, uid, side, text, before) {
+  async function judge(env, uid, side, text, before, again = false) {
     const words = (await lore(env)).guard || {}; for (const c of ['sexual', 'hate']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
     const t0 = Date.now(), res = await claude(env, { max_tokens: 150, system: G.GUARD, tools: [G.TOOL], tool_choice: { type: 'tool', name: 'judge' }, messages: [{ role: 'user', content: G.askFor(side, text, before) }] });
     const d = await res.json(), bill = spend(env, uid, 'guard', d.usage || {}, null, Date.now() - t0).catch(e => console.error('Bill lost', String(e))).finally(() => bills.delete(bill)); bills.add(bill);
     if (d.stop_reason === 'refusal') return { category: 'unfit', why: 'The check would not read it.' };
     const v = (d.content || []).find(c => c.type === 'tool_use')?.input; if (!G.CATEGORIES.includes(v?.category)) throw new Error('The safety check gave no answer.');
+    // Stepping out of the story is easily misread, and only that. It takes two to say so.
+    if (v.category === 'trick' && !again) return judge(env, uid, side, text, before, true);
     return { category: v.category, why: R.line(v.why, 120) };
   }
   class Stopped extends Error { constructor(verdict) { super('Stopped by the safety check.'); this.verdict = verdict; } }
@@ -462,7 +465,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     const mine = about('hero', 8, f => f.fact_type === 'event' || f.status === 'settled' || f.fact_type === 'condition'), spot = about(place.id, 6, () => true).filter(x => !mine.some(y => y.fact === x.fact)), settled = [...mine, ...spot].filter(x => x.fact.status === 'settled'), live = [...mine, ...spot].filter(x => x.fact.status !== 'settled');
     const moving = K.motionsNear(rec, place.id, map.nameOf); if (forKeeper) for (const x of moving) ids.motions.push(x.m.id);
     const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
-    const text = `THE PLACE: ${place.name}. How it looked on arriving: ${place.look}
+    const text = `THE PLACE: ${place.name}. ${S.first ? 'How it looks on arriving' : 'How it looked when the hero first came. The walls and the ground are still so, but whatever was happening in it is long over'}: ${place.look}
 Outside it is ${w.sky || 'night'}. What is going on here, for you alone: ${place.trouble || 'nothing special'}${live.length ? `\nTrue now: ${live.map(F).join(' / ')}` : ''}${settled.length ? `\nSETTLED, over and done, never news again: ${settled.map(F).join(' / ')}` : ''}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ') || 'nothing that matters'}
 WAYS OUT, the whole map from here:
@@ -749,7 +752,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (x.blocked && (note || R.keyHeld(w, w.party, x))) { if (!note) note = `${S.map.thingName(x.key)} turns in the lock and ${x.name} opens. Nothing else holds it shut.`; news.push(R.openWay(w, x)); }
     if (x.blocked) { w.tries++; return outcome(env, uid, S, L, `The way is shut: ${x.key ? `it is locked, and its key is ${S.map.thingName(x.key)}. ${S.map.whereIs(x.key)}.` : x.blocked} The hero does not get through and stays where they are. Show the obstacle clearly enough that a clever person could think of an answer.`, null, entries, send, news); }
     send({ t: 'travel' });
-    const way = x.name, { next, first, from } = await travel(env, uid, S, L, x, news), ways = next.exits.filter(e => e.id !== from.id); S.came = true;
+    const way = x.name, { next, first, from } = await travel(env, uid, S, L, x, news), ways = next.exits.filter(e => e.id !== from.id); S.came = true; S.first = first;
     // Whom they set out to find is there.
     const want = S.awaits; delete S.awaits; if (want) { const old = K.twin(want, next.people.concat(w.party)), far = !old && K.twin(want, S.map.people()); if (far) await bring(env, uid, S, { arrive: [{ id: far.id }] }); else if (!old) (want.kind === 'thing' ? next.things : next.people).push(R.fromTemplate(want, `s${Date.now().toString(36)}`)); note = `${note ? note + ' ' : ''}The hero finds ${want.name || want.what} here, and they are on this page.`; }
     await outcome(env, uid, S, L, `${note ? note + ' ' : ''}The hero goes through (${way}) and has just arrived at ${next.name}${first ? ' for the first time' : ', where they have been before'}. ${w.party.length ? `${w.party.map(p => p.name).join(' and ')} came too; everyone else stayed behind.` : 'They came alone.'} Show it as they first see it, with one sign of what is wrong here. Every way on must be seen on this page: ${ways.map(e => `${e.name}${e.blocked ? ', shut' : ', open'}`).join('; ') || 'only the way back'}.`, null, entries, send, news);
@@ -831,7 +834,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
     const here = place.people.concat(w.party), page = pageGate(env, uid, send, past.slice(-4).concat({ who: 'hero', text }), typed);
     R.fadeMoods(here); R.calm(w); R.passTime(w, here); S.aim = text;
-    const asked = (word = '') => `${packet(S, place.people.concat(w.party), past).text}\n\n${word}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}`;
+    const asked = (word = '') => `${packet(S, place.people.concat(w.party), past).text}\n\n${word}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}${text.length > 70 ? '\nIf this is speech, the hero says all of it aloud on this page, every offer, condition and order in it, before anybody answers. The answer meets every part.' : ''}`;
     // They know that numbers rule it, so a spell with a clear aim is never a mere wish.
     const deed = w.laws.includes('exact') && R.castsIt(text), said = lastSaid(past), write = (word, early) => tellAnew(env, uid, 'turn', systemOf(L, [VERDICT]), asked(word), true, page, false, said, early);
     const wants = v => { const need = K.ask(v.need); return need ? { need, go: v.kind === 'go' } : null; };
@@ -847,7 +850,9 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     }
     const bad = await page.done(), first = await typed;
     if (first && first.category !== 'ok') throw new Stopped(first); if (bad) throw new Stopped(bad);
-    const v = r.verdict, kind = v.kind, entries = hero.concat([['story', r.story]]);
+    const named = w.outside && R.placeNamed(text, [...S.map.places.values()].filter(p => p.visited && p.id !== place.id && p.id.startsWith('out')));
+    if (named && r.verdict.kind === 'free' && R.onlyGoing(text, named.name)) { r.verdict = { kind: 'go', to: 'new' }; r.story = ''; send({ t: 'again' }); }
+    const v = r.verdict, kind = v.kind, entries = hero.concat(r.story ? [['story', r.story]] : []);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
 
     if (kind === 'care') throw new Stopped({ side: 'typed', category: v.why === 'upset' ? 'distress' : 'unfit', why: 'The storyteller stopped.', text });
@@ -883,8 +888,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       }
       else return outcome(env, uid, S, L, 'The air hums. The world is listening but has not been told anything exact.', null, entries, send);
     } else if (kind === 'go') {
-      let way = v.to === 'new' && v.way ? v.way : null; const aim = way ? S.map.called(R.clip(way.place, 60)) : place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to);
-      const theirs = aim && w.outside && R.notTheirs(text, { id: aim.id, names: [aim.name, S.map.nameOf(aim.id)] }, S.map.people().map(p => ({ ...p, at: S.map.elsewhere(true).find(q => q.id === p.id)?.at || place.id }))); if (theirs) way = { name: `the road to ${theirs[0].toLowerCase()}${theirs.slice(1)}`, place: theirs, land: R.landOf(theirs) || 'village' };
+      let way = named ? { name: `the way to ${named.name}`, place: named.name } : v.to === 'new' && v.way ? v.way : null; const aim = way ? S.map.called(R.clip(way.place, 60)) : place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to);
+      const theirs = !named && aim && w.outside && R.notTheirs(text, { id: aim.id, names: [aim.name, S.map.nameOf(aim.id)] }, S.map.people().map(p => ({ ...p, at: S.map.elsewhere(true).find(q => q.id === p.id)?.at || place.id }))); if (theirs) way = { name: `the road to ${theirs[0].toLowerCase()}${theirs.slice(1)}`, place: theirs, land: R.landOf(theirs) || 'village' };
       const made = way ? newWay(S, way, true) : null, picked = made || place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = made || R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
       // Whoever comes along is on the move now, wherever the map had them.
       const along = (Array.isArray(v.with) ? v.with : []).map(i => R.line(i, 40)).slice(0, 5); await bring(env, uid, S, { arrive: along.map(id => ({ id, name: id })) });

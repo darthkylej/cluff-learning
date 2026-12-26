@@ -68,7 +68,7 @@ test('a page that says the last pages over again loses those parts, also when a 
   const fresh = '"No," he says. The bar is bent now.\n\nThe cart rolls away.'; assert.equal(R.withoutRepeats(old, fresh), fresh);
 });
 test("one person's yard is not another's", () => {
-  const folk = [{ name: 'Gil Marsh', core: 'Sixty, the wool merchant.', at: 'away' }, { name: 'Captain Rook', core: 'A hard officer.', at: 'river' }];
+  const folk = [{ name: 'Gil Marsh', core: 'Sixty, the wool merchant.', at: 'away' }, { name: 'Captain Rook', core: 'A hard officer.', at: 'river' }, { name: 'Osk', core: 'A tired soldier. Took coins from the merchant.', at: 'y' }];
   assert.equal(R.notTheirs('ride to the merchants yard', { id: 'y', names: ["The Yard of Rook's Fort"] }, folk), "The Merchant's Yard");
   for (const t of ["go to the captain's office", 'go to the yard', "go to the baker's yard"]) assert.equal(R.notTheirs(t, { id: 'y', names: ["Rook's Office and Yard"] }, folk), '');
 });
@@ -81,4 +81,10 @@ test('a newcomer never takes a name that is used, nor stands in for someone who 
   let p = make({ name: 'Silas Reed', core: 'Fifties, lean.' }, ['Silas Reed']); assert.equal(p.people.length, 0); assert.equal(p.look, 'Silas has a fire.');
   let taken = ['Silas Reed']; for (let i = 0; i < 120; i++) { p = make({ name: taken[0], core: `He is a man who does job ${i} by himself.` }, taken.map(n => n)); if (!p.people.length) { roll.met = []; i--; continue; } const n = p.people[0].name; assert.ok(!/Someone new/.test(n)); taken.push(n); }
   assert.equal(new Set(taken.map(R.firstName)).size, taken.length);
+});
+
+test('a known place is found by its name, however long the sentence', () => {
+  const ps = [{ id: 'a', name: 'The Long Road' }, { id: 'b', name: "Rook's Yard" }], id = t => R.placeNamed(t, ps)?.id;
+  assert.equal(id('Go back to the long road.'), 'a'); assert.equal(id(`Tell them all, slowly and in a voice that carries over the wind and the water, that we ride to rooks yard`), 'b'); assert.equal(id('Look at the long road'), undefined);
+  assert.ok(R.onlyGoing('Go back to the long road.', 'The Long Road')); assert.ok(!R.onlyGoing('Ask Pell to go to the long road', 'The Long Road'));
 });
