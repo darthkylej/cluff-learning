@@ -394,3 +394,18 @@ test('enchanting: pays once, lasts, and each order gives more', async () => {
   const again = E.enchantOf(w, 'Enchant it again'); assert.equal(again.thing.id, 'g'); assert.equal(again.order, 3);
   assert.equal(E.pay({ gems: [] }, 3), false);
 });
+
+test('filling a gem: the rules move the energy, only from something that is there', async () => {
+  const F = await import('../server/mathemagics-fill.js');
+  const w = { gems: [{ id: 'g', name: 'a green gem', cap: 21210, held: 1.75 }, { id: 'r', name: 'a red gem', cap: 200, held: 0 }] };
+  const near = 'A black iron stove squats against the wall.';
+  assert.equal(F.fillOf(w, 'open the door', near), null);
+  assert.equal(F.fillOf(w, 'fill the bucket', near), null);
+  assert.equal(F.fillOf(w, 'extract energy to fill the green gem', 'A bare room.').none, true);
+  assert.equal(F.fillOf(w, 'fill the green gem from the river', near), null);
+  const job = F.fillOf(w, 'Walk up to the fire and extract energy to fill the green gem', near + ' The fire is lit.');
+  assert.deepEqual(job.gems.map(g => g.id), ['g']);
+  const made = F.fillSteps(job.gems, job.source); assert.equal(made.steps[0].answer, 21208.25); assert(made.take === 21208.25 && made.drop > 0);
+  F.pour(w, { ids: ['g'], take: made.take, drop: made.drop, source: job.source.name }); assert.equal(w.gems[0].held, 21210); assert.equal(w.gems[1].held, 0);
+  const all = F.fillOf(w, 'fill all my gems from the stove', near); assert.equal(F.roomIn(all.gems), 200);
+});

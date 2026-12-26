@@ -23,6 +23,7 @@ import * as Q from './mathemagics-sums.js';
 import * as G from './mathemagics-guard.js';
 import * as P from './mathemagics-scene.js';
 import * as E from './mathemagics-enchant.js';
+import * as F from './mathemagics-fill.js';
 
 const MODEL = 'claude-haiku-5-5';
 const MONTHLY_CAP = 10;                 // dollars a month, everyone together
@@ -289,7 +290,7 @@ export function createMathemagics(lib) {
     return S.map.addWay(S.place.id, { name, to: beside?.id || '', land: land || null, blocked: R.line(v.blocked, 120), as, inside: !S.w.outside && /^(cell|mine|forge|crystal|cottage|tavern|shop|tower|hall|cave)$/.test(land || '') });
   }
   // A room inside a building. It opens off where they stand and leads nowhere else.
-  const ROOM = /\b(office|study|store|storeroom|cellar|chamber|room|barracks|stable|armou?ry|quarters|vault|loft)\b/i;
+  const ROOM = /\b(cookhouse|kitchen|smithy|office|study|store|storeroom|cellar|chamber|room|barracks|stable|armou?ry|quarters|vault|loft)\b/i;
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
   async function apply(env, uid, S, L, changes, result, story = '') {
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
@@ -406,7 +407,7 @@ OLD MEMORY:\n${m.summary || 'none'}\n\nNEW PAGES:\n${take.map(l => (l.who === 'h
   function challengeView(w) {
     const p = w.pending; if (!p) return null;
     if (p.kind === 'reflex') return { kind: 'reflex', what: p.what, risk: p.risk, n: R.RISK[p.risk].n };
-    if (p.kind === 'enchant') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
+    if (p.kind === 'enchant' || p.kind === 'fill') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
     if (p.kind === 'fight') return { kind: 'fight', foe: { ...p.foe, pic: P.foePic(p.foe.name) }, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name) };
     if (p.stage === 'cast') return { kind: 'cast', what: p.what, done: (p.steps || []).map(s => s.found), ...R.weigh(w, p.spell) };
     return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
@@ -635,6 +636,17 @@ THE PAGE: ${story}` }] });
       send({ t: 'world', w: view(S, L), news: ['A page has written itself.'] }); return;
     }
 
+    // So is filling a gem.
+    const fill = F.fillOf(w, text, place.things.map(t => t.name).join(' ') + ' ' + past.slice(-4).map(l => l.text).join(' '));
+    if (fill) {
+      const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
+      const full = !fill.none && F.roomIn(fill.gems) <= 0;
+      const made = !fill.none && !full && F.fillSteps(fill.gems, fill.source);
+      const say = fill.none ? 'You feel about for something hot to draw on, and there is nothing here.' : full ? 'There is no room left to fill. The stone is as full as it can be.' : `You hold ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name} and fix your mind on the heat of ${fill.source.name}. It will come only as fast as your numbers are true.`;
+      send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party)); w.ideas = [];
+      if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name }, steps: made.steps, at: 0, tries: 0, aim: text };
+      const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
+    }
     // Enchanting is its own work, settled by the rules and not by the storyteller.
     const job = E.enchantOf(w, text);
     if (job) {
@@ -732,6 +744,17 @@ THE PAGE: ${story}` }] });
       const hurt = E.softened(w, R.clamp(Math.round(Number(b.hurt) || 0), 0, 100)); w.health -= hurt; w.pending = null;
       if (R.isDead(w)) return die(env, uid, S, [], `${p.foe.name[0].toUpperCase() + p.foe.name.slice(1)} was faster than your arithmetic. The last blow landed before you had the answer.`, send, L);
       return outcome(env, uid, S, L, b.won === true ? `The hero won the fight against ${p.foe.name}${hurt > 40 ? ', but only just' : hurt < 8 ? ', and was hardly touched' : ''}. Whether the foe is dead, out cold, fled or gives up follows from what the hero was trying to do. Say which, plainly, and set their state. Then show what it means to everyone who saw.` : `The hero broke away from the fight with ${p.foe.name}. It is still there and still dangerous.`, b.won === true ? 'won' : 'lost', [], send, hurt ? [`−${hurt} health`] : []);
+    }
+    if (p.kind === 'fill') {
+      const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
+      if (b.cast === false) { w.pending = null; return say('You let the heat stay where it is.', []); }
+      if (Q.judge(p.steps[p.at], b.answer) !== 'true') {
+        if (++p.tries < 3) return show([]);
+        w.pending = null; return say('The wave will not form, and nothing moves. You can begin again.', []);
+      }
+      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
+      w.pending = null; const got = F.pour(w, p.job), law = R.learn(w, 'gem'); send({ t: 'fx', f: 'light' });
+      return say(got.story, got.news.concat(law ? [law] : []));
     }
     if (p.kind === 'enchant') {
       const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
@@ -845,7 +868,7 @@ THE PAGE: ${story}` }] });
         for (const l of lines) { if (l.t === 'say') out.page += l.s; if (l.t === 'stop') out.stop = `${l.side}: ${l.category}`; if (l.t === 'err') out.stop = `error: ${l.detail || l.m}`; }
         const p = k < 9 && !out.stop && (await rows(env, `SELECT state->'pending' AS p FROM mathemage_worlds WHERE user_id=$1`, [uid]))[0]?.p; if (!p) break;
         out.challenge = p.kind; if (p.stage === 'sum') await query(env, `UPDATE mathemage_worlds SET state=jsonb_set(state,'{pending,stage}','"cast"') WHERE user_id=$1`, [uid]);      // the math is not what is being tested
-        lines = await read(ctx => solve(ask(), env, ctx, uid, p.kind === 'reflex' ? { right: 99, wrong: 0, ms: 1, pace: 3000 } : p.kind === 'fight' ? { won: true, hurt: 0 } : p.kind === 'enchant' ? { cast: false } : { cast: p.spell.energy <= R.HEART_LIMIT }));
+        lines = await read(ctx => solve(ask(), env, ctx, uid, p.kind === 'reflex' ? { right: 99, wrong: 0, ms: 1, pace: 3000 } : p.kind === 'fight' ? { won: true, hurt: 0 } : p.kind === 'enchant' || p.kind === 'fill' ? { cast: false } : { cast: p.spell.energy <= R.HEART_LIMIT }));
       }
       t.got.push(out);
     }
