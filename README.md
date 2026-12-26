@@ -445,6 +445,9 @@ An adventure the player lives inside. They type anything; the story follows.
   The AI proposes changes and the code caps them.
 - **Places make themselves.** The code rolls the ingredients, Haiku writes the
   place, the code checks and saves it. The next two are made ahead.
+- **A director plans ahead.** Every 3 turns `server/mathemagics-director.js` has Sonnet read
+  the book, keep its long arc and hand the storyteller a plan. It runs behind the page, and
+  what it knows that the reader must not stays in `mathemage_lore`. 50 turns a day each.
 - **Two calls, one page.** The first call may write only two sentences before a
   challenge (`LEAD_SENTENCES`; the code hangs up after that). The second is given
   those sentences and the player's own words, and carries on from there.

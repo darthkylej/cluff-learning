@@ -1,18 +1,14 @@
-// Two directors who plan ahead for the storyteller. The chapter director (Sonnet) looks every few turns,
-// the story architect (Opus) less often and over the whole book. Neither writes what the reader reads.
-// What they know that the reader must not is in the database, never in this file.
+// The director plans ahead for the storyteller: every few turns it reads the book, keeps the big picture
+// and says where the next stretch goes. It writes nothing the reader reads.
+// What it knows that the reader must not is in the database, never in this file.
 
-export const DIRECTORS = {
-  sonnet: { model: 'claude-sonnet-5-6', every: 5, effort: 'low', max: 6000, pages: 70, chars: 60000 },
-  opus: { model: 'claude-opus-5-6', every: 20, effort: 'medium', max: 12000, pages: 400, chars: 160000 },
-};
+// pages, chars: how much of the book it reads, newest kept. step: old pages are let go this much at a time,
+// so that what it read last visit can be reused from the cache at a fraction of the price.
+export const DIRECTOR = { model: 'claude-sonnet-5-6', every: 3, effort: 'medium', max: 12000, pages: 1000, chars: 90000, step: 22000 };
 
-// Which director is owed a visit, if either. turns: what the reader has done in this book.
+// Is a visit owed? turns: what the reader has done in this book.
 export function due(plan, turns) {
-  if (turns < 1) return null;
-  if (!plan?.opusAt && plan?.opusAt !== 0) return 'opus';
-  if (turns - plan.opusAt >= DIRECTORS.opus.every) return 'opus';
-  return turns - (plan.sonnetAt || 0) >= DIRECTORS.sonnet.every ? 'sonnet' : null;
+  return turns >= 1 && (plan?.sonnetAt === undefined || turns - plan.sonnetAt >= DIRECTOR.every);
 }
 
 const SHARED = `You direct "The Forbidden Art of Mathemagics", a family adventure book (PG, readers 12 to 14) that one reader lives inside. A small, quick storyteller writes each page from the reader's words. It is good at voices and poor at planning: left alone it only reacts, forgets who is who, repeats itself and raises questions that lead nowhere. You give it a story to tell.
@@ -37,24 +33,17 @@ const FIELDS = `"aim": "what the reader is after now, as they would put it, unde
 "open": ["up to 3 open questions, each under 12 words"],
 "coming": {"what": "a danger or event on its way, or empty", "pages": 3}`;
 
-export const SYSTEM = {
-  sonnet: `${SHARED}
+export const SYSTEM = `${SHARED}
 
-You are the CHAPTER DIRECTOR. You visit every few pages. Keep the story on the architect's chapter, move it forward, and straighten out what has gone muddled.
-
-Reply with one JSON object and nothing else:
-{${FIELDS},
-"notes": "for your own next visit, under 120 words"}`,
-  opus: `${SHARED}
-
-You are the STORY ARCHITECT. You visit rarely and read everything. You shape the whole book: its chapters, what the far-off people are doing while the reader is busy, what clues are planted and how loose ends close. A book has about six big events that happen one way or another, and an ending. How the reader gets through each is theirs. Build on what has already happened, including the reader's own inventions, rather than replacing it.
+You are the DIRECTOR, the only one who ever sees the whole book. You visit every few turns. Each visit has two jobs, in this order.
+1. THE BIG PICTURE. A book has about six big events that happen one way or another, and an ending. How the reader gets through each is theirs. Judge the latest pages against the whole: is the story still going somewhere? What are the far-off people doing while the reader is busy? What clue or payoff is due? What has dragged on and should end now? Has the chapter run its course, so that the next begins? Build on what has happened, including the reader's own inventions, rather than replacing it. Change course only for a reason: the reader is living in this story.
+2. THE NEXT STRETCH. Turn that into the storyteller's instructions.
 
 Reply with one JSON object and nothing else:
-{"arc": "PRIVATE, only you ever read it: the hidden truth of this book so far, the chapters to come, what the far-off people are doing, clues planted and to plant, how each loose end closes. Under 700 words.",
-"chapter": "the current chapter for the chapter director, under 200 words: title, what it is about, its events in order, how it ends and what the reader gains. No hidden truths.",
+{"arc": "PRIVATE, only you ever read it, and your only long memory: what has happened so far in brief, the hidden truth of this book, the chapters to come, what the far-off people are doing, clues planted and to plant, how each loose end closes. Under 800 words. Write it in full when anything in it changes, otherwise an empty string. If there is none yet, write it now.",
+"chapter": "the current chapter, under 200 words: title, what it is about, its events in order, how it ends and what the reader gains. No hidden truths. Empty string if unchanged.",
 ${FIELDS},
-"notes": "for the chapter director, under 120 words. No hidden truths."}`,
-};
+"notes": "for your own next visit, under 120 words. No hidden truths."}`;
 
 // The JSON in a reply, whatever surrounds it.
 export function read(text) {
@@ -63,27 +52,32 @@ export function read(text) {
 }
 const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 // A new plan laid over the old one. Returns null if the reply is no plan.
-export function merge(old, who, got, turns) {
+export function merge(old, got, turns) {
   const narrator = str(got?.narrator, 2600), aim = str(got?.aim, 120); if (!narrator || !aim) return null;
-  const plan = { ...old, aim, narrator, notes: str(got.notes, 900), open: (Array.isArray(got.open) ? got.open : []).map(x => str(x, 100)).filter(Boolean).slice(0, 3),
-    coming: str(got.coming?.what, 120) ? { what: str(got.coming.what, 120), left: Math.min(6, Math.max(1, Math.round(Number(got.coming.pages)) || 3)) } : null, sonnetAt: turns, stamp: (old?.stamp || 0) + 1 };
-  if (who === 'opus') { plan.opusAt = turns; plan.arc = str(got.arc, 6000) || old?.arc || ''; plan.chapter = str(got.chapter, 1800) || old?.chapter || ''; }
-  return plan;
+  return { ...old, aim, narrator, notes: str(got.notes, 900), open: (Array.isArray(got.open) ? got.open : []).map(x => str(x, 100)).filter(Boolean).slice(0, 3),
+    coming: str(got.coming?.what, 120) ? { what: str(got.coming.what, 120), left: Math.min(6, Math.max(1, Math.round(Number(got.coming.pages)) || 3)) } : null,
+    arc: str(got.arc, 7000) || old?.arc || '', chapter: str(got.chapter, 1800) || old?.chapter || '', sonnetAt: turns, stamp: (old?.stamp || 0) + 1 };
 }
 
-// What the director is shown. The secrets, and the architect's private notes, go to the architect alone.
-export function dossier(who, { world, bible, plan, state, summary, people, places, pages, turns }) {
-  const d = DIRECTORS[who]; let story = pages.map(l => `${l.who === 'hero' ? 'READER' : 'PAGE'}: ${l.text}`).join('\n\n');
-  if (story.length > d.chars) story = '…' + story.slice(-d.chars);
+const KEEP = { type: 'ephemeral', ttl: '1h' };
+// What the director is shown, as blocks. What stays the same between visits comes first, a page to a block.
+export function dossier({ world, bible, plan, state, summary, people, places, pages, turns }) {
+  const told = pages.map(l => `${l.who === 'hero' ? 'READER' : 'PAGE'}: ${l.text}`);
+  const over = told.reduce((n, t) => n + t.length, 0) - DIRECTOR.chars;
+  let from = 0; if (over > 0) for (let gone = 0, cut = Math.ceil(over / DIRECTOR.step) * DIRECTOR.step; from < told.length - 1 && gone < cut; from++) gone += told[from].length;
+  const block = text => ({ type: 'text', text }), story = told.slice(from).map(block);
+  if (story.length) story.at(-1).cache_control = KEEP;
   const w = state, gear = x => x.map(i => i.name).join(', ') || 'nothing';
-  return [`THE WORLD\n${world}`,
-    who === 'opus' && bible ? `HIDDEN TRUTHS AND THE DESIGN OF THE SERIES (the reader must never be told these)\n${bible}` : '',
-    who === 'opus' && plan?.arc ? `YOUR ARC FROM LAST TIME\n${plan.arc}` : '',
-    plan?.chapter ? `THE CURRENT CHAPTER\n${plan.chapter}` : '',
-    plan?.narrator ? `THE LAST PLAN GIVEN TO THE STORYTELLER\n${plan.narrator}${plan.notes ? `\nNotes: ${plan.notes}` : ''}` : '',
-    `THE READER: ${w.hero.name}, a ${w.hero.who}. Turns so far: ${turns}. Health ${w.health}. Coins ${w.coins}. Carries: ${gear(w.items || [])}. Gems: ${(w.gems || []).map(g => `${g.name} ${Math.round(g.held)}/${g.cap} J`).join(', ') || 'none'}. Kinds of mathemagics learned: ${(w.book || []).join(', ') || 'none'}. Promises: ${(w.promises || []).join(' / ') || 'none'}. Seen by others as: ${w.standing || 'nothing particular'}.`,
-    `ALWAYS TRUE: ${(w.facts || []).join(' / ')}\nOPEN QUESTIONS NOW: ${(w.threads || []).join(' / ') || 'none'}`,
-    `PEOPLE (the rules program's record; "here" means with the reader)\n${people}`, `PLACES\n${places}`,
-    summary ? `THE EARLIER STORY, IN SHORT\n${summary}` : '', `THE PAGES\n${story}`,
-    'Write the plan now, as the one JSON object.'].filter(Boolean).join('\n\n');
+  return [
+    { ...block([`THE WORLD\n${world}`, bible ? `HIDDEN TRUTHS AND THE DESIGN OF THE SERIES (the reader must never be told these)\n${bible}` : ''].filter(Boolean).join('\n\n')), cache_control: KEEP },
+    block(from ? 'THE PAGES (the earliest are left out)' : 'THE PAGES'), ...story,
+    block(['END OF THE PAGES.',
+      summary ? `THE EARLIER STORY, IN SHORT\n${summary}` : '',
+      plan?.arc ? `YOUR ARC FROM LAST TIME\n${plan.arc}` : '',
+      plan?.chapter ? `THE CURRENT CHAPTER\n${plan.chapter}` : '',
+      plan?.narrator ? `THE LAST PLAN GIVEN TO THE STORYTELLER\n${plan.narrator}${plan.notes ? `\nNotes: ${plan.notes}` : ''}` : '',
+      `THE READER: ${w.hero.name}, a ${w.hero.who}. Turns so far: ${turns}. Health ${w.health}. Coins ${w.coins}. Carries: ${gear(w.items || [])}. Gems: ${(w.gems || []).map(g => `${g.name} ${Math.round(g.held)}/${g.cap} J`).join(', ') || 'none'}. Kinds of mathemagics learned: ${(w.book || []).join(', ') || 'none'}. Promises: ${(w.promises || []).join(' / ') || 'none'}. Seen by others as: ${w.standing || 'nothing particular'}.`,
+      `ALWAYS TRUE: ${(w.facts || []).join(' / ')}\nOPEN QUESTIONS NOW: ${(w.threads || []).join(' / ') || 'none'}`,
+      `PEOPLE (the rules program's record; "here" means with the reader)\n${people}`, `PLACES\n${places}`,
+      'Write the plan now, as the one JSON object.'].filter(Boolean).join('\n\n'))];
 }
