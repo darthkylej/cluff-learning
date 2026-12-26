@@ -88,3 +88,7 @@ test('a known place is found by its name, however long the sentence', () => {
   assert.equal(id('Go back to the long road.'), 'a'); assert.equal(id(`Tell them all, slowly and in a voice that carries over the wind and the water, that we ride to rooks yard`), 'b'); assert.equal(id('Look at the long road'), undefined);
   assert.ok(R.onlyGoing('Go back to the long road.', 'The Long Road')); assert.ok(!R.onlyGoing('Ask Pell to go to the long road', 'The Long Road'));
 });
+
+test('coming back shows the walls, not the fire that burned there', () => {
+  assert.equal(R.lasting('The gate stands half open. Smoke rolls over the stones. A man beats at his sleeve. Moss grows on the wall.'), 'The gate stands half open. Moss grows on the wall.');
+});
