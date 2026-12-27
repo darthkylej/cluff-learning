@@ -31,6 +31,15 @@ function fromWhom(t, near, folk) {
   if (thing) return BEAST.test(thing.name) ? { ...BODY, name: thing.name, mass: Math.max(20, thing.mass || 400) } : { name: thing.name, mass: Math.max(0.05, thing.mass || 1), c: 800, most: 20 };
   return WIDE.find(([r], i) => { const m = r.exec(t); return m && hit(m[1]) && (i > 0 || r.test(near)); })?.[1] || null;
 }
+// Where the words say the energy comes from. null: from something unknown. { none: true }: nothing hot was named or seen.
+export function sourceOf(t, near, folk) {
+  const other = fromWhom(t, near, folk); if (other) return other;
+  const want = SOURCES.find(([r]) => r.test(t)) || (/\bfrom\b/.test(t) ? null : SOURCES.find(([r]) => r.test(near)));
+  if (!want) return /\bfrom\b/.test(t) ? null : { none: true };
+  // "The fire" may well be the one in a stove.
+  const there = want[0].test(near) ? want : SOURCES.indexOf(want) < 2 ? SOURCES.slice(0, 2).find(([r]) => r.test(near)) : null;
+  return there ? there[1] : { none: true };
+}
 const ASKS = /\b(?:(?:re)?fill|(?:re)?charge|top (?:it |them )?(?:off|up))\b|\b(?:extract|draw|pull|take|drain|absorb|siphon|move|put)\w*\b.*\b(?:energy|heat|warmth|joules?)\b/i;
 
 /* null if the words ask for no filling. "near" is what has been seen lately, so nothing is drawn from a fire that is not there. */
@@ -43,20 +52,14 @@ export function fillOf(w, text, near = '', folk = []) {
   const named = gems.filter(g => new RegExp(`\\b${g.name.toLowerCase().replace(/^(a|an|the) /, '')}`).test(t));
   const by = gems.slice().sort((a, b) => b.cap - b.held - (a.cap - a.held));
   const chosen = named.length ? named : all ? gems : [last || by[0]];
-  // Somebody or something they named, that is here.
-  const other = fromWhom(t, near, folk); if (other) return { gems: chosen, source: other };
-  const want = SOURCES.find(([r]) => r.test(t)) || (/\bfrom\b/.test(t) ? null : SOURCES.find(([r]) => r.test(near)));
-  if (!want) return /\bfrom\b/.test(t) ? null : { none: true };
-  // "The fire" may well be the one in a stove.
-  const there = want[0].test(near) ? want : SOURCES.indexOf(want) < 2 ? SOURCES.slice(0, 2).find(([r]) => r.test(near)) : null;
-  return there ? { gems: chosen, source: there[1] } : { none: true };
+  const source = sourceOf(t, near, folk); return !source ? null : source.none ? { none: true } : { gems: chosen, source };
 }
 
 export const roomIn = gems => n2(gems.reduce((n, g) => n + Math.max(0, g.cap - g.held), 0));
 
 /* Two parts: how much room there is, then how far the source must cool to give that much. */
-export function fillSteps(gems, src) {
-  const room = roomIn(gems), per = src.mass * src.c, take = Math.min(room, per * src.most), drop = Number((take / per).toPrecision(3)), num = n => n.toLocaleString('en-US', { maximumFractionDigits: 6 }), tiny = drop < 0.1, big = Number((take / per * (tiny ? 1000 : 1)).toPrecision(3)), unit = tiny ? 'thousandths of a degree' : 'degrees', names = gems.length > 1 ? 'your gems' : gems[0].name;
+export function fillSteps(gems, src, whose = 'your gems') {
+  const room = roomIn(gems), per = src.mass * src.c, take = Math.min(room, per * src.most), drop = Number((take / per).toPrecision(3)), num = n => n.toLocaleString('en-US', { maximumFractionDigits: 6 }), tiny = drop < 0.1, big = Number((take / per * (tiny ? 1000 : 1)).toPrecision(3)), unit = tiny ? 'thousandths of a degree' : 'degrees', names = gems.length > 1 ? whose : gems[0].name;
   const facts = gems.map(g => `${g.name} holds ${g.held} of ${g.cap} joules`);
   const first = { facts, say: 'First find the room left inside.', eq: null, ask: gems.length > 1 ? 'How many joules of room are there altogether?' : 'How many joules of room are left?', unit: 'joules', answer: room, found: `There is room for ${room} joules`, hint: 'Take what each gem holds from what it can hold.' };
   const enough = take === room;
