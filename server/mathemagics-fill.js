@@ -7,7 +7,7 @@ const SOURCES = [
   [/\b(fireplace|hearth|bonfire|campfire|cook ?fire|fire|embers|coals)\b/i, { name: 'the fire and its stones', match: 'fireplace|hearth|fire|embers|coals', mass: 400, c: 800, most: 200 }],
   [/\bbrazier\b/i, { name: 'the iron brazier', match: 'brazier', mass: 30, c: 450, most: 400 }],
   [/\btorch(es)?\b/i, { name: 'the torch', match: 'torch', mass: 1, c: 1000, most: 500 }],
-  [/\b(lantern|lamp)\b/i, { name: 'the lantern', match: 'lantern|lamp', mass: 0.5, c: 500, most: 200 }],
+  [/\b(lanterns?|lamps?)\b/i, { name: 'the lantern', match: 'lantern|lamp', mass: 0.5, c: 500, most: 200 }],
   [/\bcandle\b/i, { name: 'the candle', match: 'candle', mass: 0.05, c: 2000, most: 100 }],
 ];
 // What is everywhere, if the story has shown it.
@@ -34,7 +34,7 @@ function fromWhom(t, near, folk) {
 // Where the words say the energy comes from. null: from something unknown. { none: true }: nothing hot was named or seen.
 export function sourceOf(t, near, folk) {
   const other = fromWhom(t, near, folk); if (other) return other;
-  const want = SOURCES.find(([r]) => r.test(t)) || (/\bfrom\b/.test(t) ? null : SOURCES.find(([r]) => r.test(near)));
+  const want = SOURCES.find(([r]) => r.test(t) && r.test(near)) || SOURCES.find(([r]) => r.test(t)) || (/\bfrom\b/.test(t) ? null : SOURCES.find(([r]) => r.test(near)));
   if (!want) return /\bfrom\b/.test(t) ? null : { none: true };
   // "The fire" may well be the one in a stove.
   const there = want[0].test(near) ? want : SOURCES.indexOf(want) < 2 ? SOURCES.slice(0, 2).find(([r]) => r.test(near)) : null;
@@ -45,9 +45,12 @@ const ASKS = /\b(?:(?:re)?fill|(?:re)?charge|top (?:it |them )?(?:off|up))\b|\b(
 /* null if the words ask for no filling. "near" is what has been seen lately, so nothing is drawn from a fire that is not there. */
 export function fillOf(w, text, near = '', folk = []) {
   const t = String(text || '').toLowerCase(), gems = w.gems || [];
+  if (/\b(?:enchant\w*|imbue\w*|capacity|room for)\b/.test(t)) return null;      // that is about how much a stone can hold
+  // Taking energy out of something is filling only if a gem is to be filled, or the words say from what.
+  if (!/\b(?:(?:re)?fill\w*|(?:re)?charg\w*|top)\b/.test(t) && !/\b(?:from|out of|drain\w*|off)\b/.test(t)) return null;
   if (!ASKS.test(t) || !gems.length || /^\s*(?:i\s+)?(?:tell|ask|say|order|command)\b/.test(t)) return null;
   if (/\b(?:their|his|her)\s+(?:own\s+)?(?:\w+\s+){0,2}(?:gems?|stones?)\b/.test(t) && !/\bmy\b/.test(t)) return null;      // a friend's own stone
-  const all = /\b(gems|all (?:my |the )?(?:stones|gems))\b/.test(t), last = /\b(it|them|that)\b/.test(t) && gems.find(g => g.id === w.lastEnch?.id);
+  const all = /\b(gems|all (?:my |the )?(?:stones|gems))\b/.test(t), last = /\b(it|them|that)\b/.test(t) && /\b(?:(?:re)?fill\w*|(?:re)?charg\w*|top)\b/.test(t) && gems.find(g => g.id === w.lastEnch?.id);
   if (!all && !last && !/\b(gem|gemstone|jewel|stone)\b/.test(t)) return null;
   const named = gems.filter(g => new RegExp(`\\b${g.name.toLowerCase().replace(/^(a|an|the) /, '')}`).test(t));
   const by = gems.slice().sort((a, b) => b.cap - b.held - (a.cap - a.held));
