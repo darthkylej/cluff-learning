@@ -146,6 +146,14 @@ export function gemsMeant(w, words) {
   for (const g of list(w.gems).slice().sort((a, b) => bare(b.name).length - bare(a.name).length)) { const n = bare(g.name); if (n && inside(t, n)) { hit.push(g); t = t.replace(n, ' '); } }
   return hit.length ? w.gems.filter(g => hit.includes(g)) : ANY_GEM.test(t.trim()) ? w.gems.slice() : [];
 }
+// A gem the hero named in their own words is the one they meant, whatever the storyteller reported.
+export function saidGem(w, s, text) {
+  const t = String(text || '').toLowerCase(), hit = list(w.gems).filter(g => g.id !== s.id && bare(g.name) && inside(t, bare(g.name))), k = s.flow === 'take' ? 'to' : 'from';
+  if (hit.length && /gem|stone|jewel|^(?:me|my|self|myself|heart|my heart|none|unknown|unsaid)?$/i.test(s[k] || '')) s[k] = hit.map(g => g.name).join(' and ');
+  return s;
+}
+// What is called a gem is one: the hero can draw on it.
+export const isGemName = name => /\b(gem|gemstone|ruby|emerald|sapphire|diamond|opal|garnet|amethyst|topaz)\s*$/i.test(name || '');
 export const wantsAll = text => /\b(all|everything|every (?:bit|scrap|drop|last)|entire|whole)\b/i.test(text || '');
 export const heldIn = gems => tidy(gems.reduce((n, g) => n + g.held, 0));
 
@@ -173,7 +181,8 @@ const together = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} 
 export function weigh(w, s) {
   const r = route(w, s), total = w.strain + s.energy, gems = w.laws.includes('gem'), used = r.shares.map(x => x.gem), names = together(used.map(g => g.name)), f = forced(w, s);
   const short = !r.gem && gems && w.gems.length && r.flow === 'give' ? heldIn(w.gems) : undefined;
-  return { energy: s.energy, via: r.gem ? 'gem' : 'heart', ...(short !== undefined ? { short } : {}),
+  const asked = gemsMeant(w, r.flow === 'give' ? s.from : s.to), swapped = r.gem && asked.length && !used.some(g => asked.includes(g)) ? `${together(asked.map(g => g.name))} cannot do this, so ${names} would do it instead. ` : '';
+  return { ...(swapped ? { swapped: swapped.trim() } : {}), energy: s.energy, via: r.gem ? 'gem' : 'heart', ...(short !== undefined ? { short } : {}),
     gem: r.gem ? { name: names, many: used.length > 1, ...(gems ? { cap: tidy(used.reduce((n, g) => n + g.cap, 0)), held: heldIn(used) } : {}) } : null,
     heart: w.laws.includes('heart') ? { limit: HEART_LIMIT, used: Math.round(w.strain) } : null,
     feel: r.gem ? `${names} ${used.length > 1 ? 'grow' : 'grows'} warm against your skin.` : total < FELT ? 'It feels light. You could do this all day.' : total <= HEART_LIMIT ? 'It is heavy, right behind your ribs.'

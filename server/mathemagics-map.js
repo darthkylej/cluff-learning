@@ -7,7 +7,7 @@
    This file turns rows into the scene the hero stands in, and the
    scene back into rows. Pure functions, no database and no AI.
 ============================================================ */
-import { find, slug, line, exactly, newPerson } from './mathemagics-core.js';
+import { find, slug, line, exactly, newPerson, isGemName } from './mathemagics-core.js';
 import { feelOf, tellFact, SHOWN } from './mathemagics-record.js';
 
 export const HERO = 'hero', AWAY = 'away';
@@ -19,7 +19,8 @@ export const pathId = (x, y) => [x, y].sort().join('~');
 function live(r) {
   const b = r.body || {};
   if (r.kind === 'person') { const base = b.base || b.feel || {}; return { core: '', values: {}, mood: {}, ...b, base, feel: { ...base }, mem: [], id: r.id, name: r.name, state: r.condition === 'hurt' ? 'ok' : r.condition || 'ok', ...(r.condition === 'hurt' ? { hurt: true } : {}), holds: [] }; }
-  return clean({ height: 0, speed: 0, fragile: 3, ...b, id: r.id, name: r.name, mass: r.weight ?? 1, now: r.condition || undefined });
+  const gem = !b.joules && isGemName(r.name) ? { joules: [100, 150, 200][r.name.length % 3], held: b.held || 0 } : {};
+  return clean({ height: 0, speed: 0, fragile: 3, ...b, ...gem, id: r.id, name: r.name, mass: r.weight ?? 1, now: r.condition || undefined });
 }
 function row(x, home) {
   const { id, name, state, holds, mass, now, cap, held, ...body } = x;
