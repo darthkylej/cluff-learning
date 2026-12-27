@@ -117,6 +117,8 @@ function powerStep(s, o) {
   let xs = fixed ? [s[field]] : around(s[field]).filter(x => !calm || E(x) <= CARES); if (!xs.length) xs = [s[field]];
   // They named the joules, so the question is what that buys.
   const buys = J > 0 && !fixed && s.form !== 'stop' ? Number((high ? J / (m * G) : field === 'speed' ? Math.sqrt(2 * J / m) : J / (m * s.c)).toPrecision(3)) : 0; if (buys) xs = [buys];
+  // Chilling takes only as much as the gems have room for, unless the hero named the degrees.
+  if (s.form === 'cool' && !fixed && !buys && wants > Math.max(CARES, o.limit || 0)) { const room = Math.max(CARES, o.limit || 0), step = 10 ** Math.floor(Math.log10(room)); xs = [Number((Math.floor(room / step) * step / (m * s.c)).toPrecision(2))]; }
   const kinds = [`${s.form}E`];
   if (known) {
     if (!fixed) kinds.push(`${s.form}X`);

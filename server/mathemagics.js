@@ -96,7 +96,7 @@ Any kind may also carry "need":{"kind":"person|group|thing","name":"","what":"a 
 {"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
 Then the story.
 - For free and hum: tell all of it.
-- For reflex, fight, spell and go: exactly two short sentences, the hero just beginning. Nothing has moved, given way, been hit or been answered yet. Then stop, with no === part.
+- For reflex, fight, spell and go: exactly two short sentences, the hero just beginning. Nothing has moved, given way, been hit or been answered yet. Never say a weight, a height, a speed or any other number here: the reader works those out next. Then stop, with no === part.
   Right: "You set your shoulder to the oak. The hinges complain."
   Wrong: "You shove the door and it crashes down." That tells the result, which is not decided yet.`;
 
@@ -816,14 +816,14 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     }
 
     // So is filling a gem.
-    const fill = F.fillOf(w, text, place.things.map(t => t.name).join(' ') + ' ' + past.slice(-4).map(l => l.text).join(' '));
+    const fill = F.fillOf(w, text, `${place.name} ${place.look} ` + place.things.map(t => t.name).join(' ') + ' ' + past.slice(-4).map(l => l.text).join(' '), [...place.people.concat(w.party).filter(p => p.state !== 'dead' && !p.count).map(p => ({ id: p.id, name: p.name, person: true, woman: R.isWoman(p) })), ...place.things]);
     if (fill) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const full = !fill.none && F.roomIn(fill.gems) <= 0;
       const made = !fill.none && !full && F.fillSteps(fill.gems, fill.source);
-      const say = fill.none ? 'You feel about for something hot to draw on, and there is nothing here.' : full ? 'There is no room left to fill. The stone is as full as it can be.' : `You hold ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name} and fix your mind on the heat of ${fill.source.name}. It will come only as fast as your numbers are true.`;
+      const say0 = fill.none ? 'You feel about for something hot to draw on, and there is nothing here.' : full ? 'There is no room left to fill. The stone is as full as it can be.' : `You hold ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name} and fix your mind on the heat of ${fill.source.name}. It will come only as fast as your numbers are true.`, say = fill.source?.alive && made ? `You lay a hand on ${fill.source.name} and feel the warmth there, deep and steady. You will take only what your gems have room for. It will come only as fast as your numbers are true.` : say0;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
-      if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name }, steps: made.steps, at: 0, tries: 0, aim: text };
+      if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}${fill.source.alive ? ` from ${fill.source.name}` : ''}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name, alive: !!fill.source.alive }, steps: made.steps, at: 0, tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
     // Enchanting is its own work, settled by the rules and not by the storyteller.
@@ -947,12 +947,13 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (p.kind === 'fill') {
       const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
       if (b.cast === false) { w.pending = null; return say('You let the heat stay where it is.', []); }
-      if (Q.judge(p.steps[p.at], b.answer) !== 'true') {
+      if (Q.judge(p.steps[p.at], b.answer) === 'wrong') {
         if (++p.tries < 3) return show([]);
         w.pending = null; return say('The wave will not form, and nothing moves. You can begin again.', []);
       }
       p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
       w.pending = null; const got = F.pour(w, p.job), law = R.learn(w, 'gem'); send({ t: 'fx', f: 'light' });
+      if (got.note) return outcome(env, uid, S, L, got.note, 'won', [], send, got.news.concat(law ? [law] : []));
       return say(got.story, got.news.concat(law ? [law] : []));
     }
     if (p.kind === 'enchant') {

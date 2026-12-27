@@ -92,3 +92,11 @@ test('a known place is found by its name, however long the sentence', () => {
 test('coming back shows the walls, not the fire that burned there', () => {
   assert.equal(R.lasting('The gate stands half open. Smoke rolls over the stones. A man beats at his sleeve. Moss grows on the wall.'), 'The gate stands half open. Moss grows on the wall.');
 });
+test('gems are filled from whoever or whatever the hero names, and only as much as fits', async () => {
+  const F = await import('../server/mathemagics-fill.js'), w = { gems: [{ id: 1, name: 'a green gem', cap: 5000, held: 1500 }, { id: 2, name: 'a red gem', cap: 200, held: 0 }] }, folk = [{ id: 'g', name: 'Corporal Gil', person: true }, { id: 'a', name: 'Anna', person: true, woman: true }, { name: 'the gray mare', mass: 450 }, { name: 'iron eel trap', mass: 9 }], near = 'The river is brown. Gil stares at you.', from = t => F.fillOf(w, t, near, folk)?.source?.name;
+  for (const t of ['Touch gil and drain heat from him to just fill all my gems. Look him in the eye', 'Only extract enough heat from gil to fill the gems', 'fill my gems from him']) assert.equal(from(t), 'Corporal Gil');
+  assert.equal(from('fill the red gem from the river'), 'the water'); assert.equal(from('fill my gems with heat from the mare'), 'the gray mare'); assert.equal(from('charge my gems from the eel trap'), 'iron eel trap');
+  for (const t of ['Tell Gil to fill the gem', 'take the red gem from Gil', 'fill my gems from the dragon']) assert.equal(F.fillOf(w, t, near, folk), null);
+  const got = F.fillOf(w, 'fill my gems from gil', near, folk), made = F.fillSteps(got.gems, got.source); assert.equal(made.take, 3700); assert.equal(made.steps[1].answer, 15.1); assert.equal(made.steps[1].unit, 'thousandths of a degree');
+  const out = F.pour(w, { ids: [1, 2], take: 3700, drop: made.drop, source: 'Corporal Gil', alive: true }); assert.ok(/not hurt/.test(out.note)); assert.equal(w.gems[0].held, 5000); assert.equal(w.gems[1].held, 200);
+});
