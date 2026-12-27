@@ -926,7 +926,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (kind === 'reflex' || kind === 'fight') {
       w.pending = kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick', risk: R.RISK[v.risk] ? v.risk : 'fair' };
     } else if (kind === 'spell') {
-      const spell = R.spellOf(v, place, w, here), touch = spell && R.reachOf(v, text, w, place, here), wave = spell && !spell.own && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
+      const spell = R.spellOf(v, place, w, here); if (spell) R.saidGem(w, spell, text); const touch = spell && R.reachOf(v, text, w, place, here), wave = spell && !spell.own && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
       if (spell && (touch || wave)) {
         const room = Math.max(45, R.capacity(w, spell)), mine = spell.flow === 'give' ? R.gemsMeant(w, spell.from) : [], all = mine.length && R.wantsAll(text) && !Q.unitsIn(text).J ? R.heldIn(mine) : 0, steps = Q.stepsOf(spell, { limit: room, known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text: all ? `${text} with ${all} joules` : text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
         w.pending = { kind: 'spell', stage: 'sum', what: spell.own ? R.FORMS[spell.form].name : `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps, at: 0, tries: 0, quality: 'true', wave };
