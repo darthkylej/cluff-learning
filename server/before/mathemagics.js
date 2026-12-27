@@ -169,7 +169,7 @@ export function createMathemagics(lib) {
   const bills = new Set();              // small costs written down while the page goes on
   // side: 'typed' by the reader or 'written' by the storyteller. Throws if it cannot decide, and then nothing goes through.
   async function judge(env, uid, side, text, before) {
-    const words = (await lore(env)).guard || {}; for (const c of ['sexual', 'hate']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
+    const words = (await lore(env)).guard || {}; for (const c of ['sexual']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
     const t0 = Date.now(), res = await claude(env, { max_tokens: 150, system: G.GUARD, tools: [G.TOOL], tool_choice: { type: 'tool', name: 'judge' }, messages: [{ role: 'user', content: G.askFor(side, text, before) }] });
     const d = await res.json(), bill = spend(env, uid, 'guard', d.usage || {}, null, Date.now() - t0).catch(e => console.error('Bill lost', String(e))).finally(() => bills.delete(bill)); bills.add(bill);
     if (d.stop_reason === 'refusal') return { category: 'unfit', why: 'The check would not read it.' };

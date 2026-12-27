@@ -220,7 +220,7 @@ export function createMathemagics(lib) {
   const bills = new Set();              // small costs written down while the page goes on
   // side: 'typed' by the reader or 'written' by the storyteller. Throws if it cannot decide, and then nothing goes through.
   async function judge(env, uid, side, text, before, again = false) {
-    const words = (await lore(env)).guard || {}; for (const c of ['sexual', 'hate']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
+    const words = (await lore(env)).guard || {}; for (const c of ['sexual']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
     const t0 = Date.now(), res = await claude(env, { max_tokens: 150, system: G.GUARD, tools: [G.TOOL], tool_choice: { type: 'tool', name: 'judge' }, messages: [{ role: 'user', content: G.askFor(side, text, before) }] });
     const d = await res.json(), bill = spend(env, uid, 'guard', d.usage || {}, null, Date.now() - t0).catch(e => console.error('Bill lost', String(e))).finally(() => bills.delete(bill)); bills.add(bill);
     if (d.stop_reason === 'refusal') return { category: 'unfit', why: 'The check would not read it.' };
@@ -1158,7 +1158,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const uid = session.user_id, body = method === 'POST' ? await request.json().catch(() => ({})) : {};
     if (path === '/mathemagics' && method === 'GET') return open(request, env, uid);
     if (path === '/mathemagics/start' && method === 'POST') return start(request, env, uid, body);
-    if (path === '/mathemagics/turn' && method === 'POST') { const text = R.line(body.text, TEXT_MAX); return text ? turn(request, env, ctx, uid, text, R.line(body.exit, 60)) : err(request, 'Say or do something first.'); }
+    if (path === '/mathemagics/turn' && method === 'POST') { const text = R.spelled(R.line(body.text, TEXT_MAX)); return text ? turn(request, env, ctx, uid, text, R.line(body.exit, 60)) : err(request, 'Say or do something first.'); }
     if (path === '/mathemagics/direct' && method === 'POST') {
       const work = direct(env, uid).catch(e => { console.error('Director failed', String(e)); return false; }); ctx.waitUntil(work);
       return json(request, { ran: await work });       // never the plan itself
