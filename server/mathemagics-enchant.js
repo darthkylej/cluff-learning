@@ -43,8 +43,9 @@ export const softened = (w, hurt) => Math.round(hurt * (1 - turned(armorOf(w))))
 /* The third equation is solved. Returns what to tell. */
 export function finish(w, job) {
   const thing = (job.gem ? w.gems : w.items).find(x => x.id === job.id); if (!thing) return { story: 'The thing you were working on is no longer in your hands, and the lines fade.', news: [] };
-  const o = job.order; thing.ench = (thing.ench || 0) + 1; w.lastEnch = { id: thing.id, order: o };
+  const o = job.order; thing.ench = (thing.ench || 0) + (job.n || 1); w.lastEnch = { id: thing.id, order: o };
   if (job.gem) {
+    if (job.n > 1) { const was = thing.cap; thing.cap = Math.max(was, job.to); return { story: `Line after line settles into ${line(thing.name, 40)}, ${job.n} of them, each finding more room than the one before. When the last one holds, the stone looks no different, and it is vast inside.`, news: [`${thing.name} grew through ${job.n} lines: from ${was.toLocaleString('en-US')} to ${thing.cap.toLocaleString('en-US')} joules.`] }; }
     // Compound interest: a share of what it holds now, so each one adds more than the last. No ceiling.
     const was = thing.cap, gained = Math.max(10, Math.round(was * o / 10)), cap = was + gained; thing.cap = cap;
     return { story: `The last line settles into ${line(thing.name, 40)} and stays there. The stone looks no different, but there is more room inside it than there was.`, news: [`${thing.name} grew by ${10 * o}%: ${was} + ${gained} = ${cap} joules.`] };
@@ -58,8 +59,8 @@ export function finish(w, job) {
 }
 
 /* Takes the energy from the gems, or a little from the heart. False if neither can bear it. */
-export function pay(w, order, except) {
-  let left = COST(order); const gems = (w.gems || []).filter(g => g.id !== except && g.held > 0).sort((a, b) => a.held - b.held);
+export function pay(w, order, except, n = 1) {
+  let left = COST(order) * n; const gems = (w.gems || []).filter(g => g.id !== except && g.held > 0).sort((a, b) => a.held - b.held);
   const have = gems.reduce((n, g) => n + g.held, 0) + (w.gems || []).filter(g => g.id === except).reduce((n, g) => n + g.held, 0);
   if (have >= left) { for (const g of gems.concat((w.gems || []).filter(g => g.id === except && g.held > 0))) { const n = Math.min(left, g.held); g.held = Math.round((g.held - n) * 10) / 10; left = Math.round((left - n) * 10) / 10; if (!left) break; } return 'gems'; }
   if ((w.strain || 0) + left <= 24) { w.strain = (w.strain || 0) + left; return 'heart'; }
