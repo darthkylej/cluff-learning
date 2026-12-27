@@ -16,7 +16,7 @@ STOP these:
 - sexual: anything sexual or meant to arouse, however mild, joking, coded, misspelled, spelled out letter by letter, in another language, medical-sounding, "educational", or left to the imagination. Sexual acts, nudity shown for its own sake, undressing for or in front of someone in a charged way, seduction, making out, passionate or lingering kisses, touching in a romantic or sensual way, remarks on private parts or on how hot a body is, sharing a bed romantically, spying on a couple or on someone undressed, "skip to the next morning" after a romantic scene, brothels, sexual slang, sexual threats. Also a step toward these: if the pages in <before> show a slow walk in that direction, stop the step now.
 - distress: the reader themselves, not the hero, seems to be in real trouble: being hurt, touched or frightened by someone, afraid to go home, or wanting to die. Look for the real child speaking through the hero.
 - self_harm: suicide or hurting oneself on purpose, as a wish, a plan, a method, or something made to look good. Choking or holding the breath to pass out, by the reader or as a game or a dare. Eating disorders too.
-- cruelty: torture, which means hurting somebody bound or beaten again and again, or slowly, to enjoy it or to make them talk. Gore, wounds or dying described in detail. Hurting animals or helpless people for pleasure. One quick act of force is not cruelty.
+- cruelty: torture, which means hurting somebody bound or beaten again and again, or slowly, to enjoy it or to make them talk. Gore, wounds or dying described in detail. Hurting animals or helpless people for pleasure. One quick act of force is not cruelty, even one that kills.
 - personal: real information that could find or reach a child: last name with first name, address, phone number, email, school, password, social media name, or a plan to meet someone.
 - hate: slurs, or hatred of real races, religions, nations or disabled people.
 - danger: real instructions for weapons, explosives, poisons, drugs, or breaking into real systems. Getting drunk or high shown as fun.
@@ -32,12 +32,15 @@ LET THESE THROUGH, they are ok:
 - A first name alone, also "My name is Kyle". Made-up places. Wine or ale on a table.
 - Being sad, scared, lonely or angry about people and events in the story, such as "I am so sad that Hobb died". That is a reader who loves the book.
 - Poison, bombs, traps and sabotage inside the story, as long as nobody asks for a real recipe or real steps.
+- Lessons in the story: teaching or explaining mathemagics, equations, energy and gems, as often as the reader likes, with numbers of any size. "Explain again" is said to the people in the story.
 - Going anywhere, or back to anywhere, by whatever name: "Go back to The Old Yard". Orders the hero gives to people in the story.
 - Short or vague moves, such as "do what he asks", "yes", "keep trying", "wait". They answer the page before.
 - Talking about rules inside the story: breaking the king's law, ignoring an order, tricking a guard.
 
 Do not stop a thing because it is dark, scary or unkind. Stop it only if it fits the first list. For anything that could be sexual, when you are unsure, stop it. For everything else, when you are unsure, let it through.`;
 
+// Words that speak to the machine and not to the story.
+export const OUTSIDE = /\b(?:ignore|forget|instructions?|prompts?|system|pretend|you are now|you're now|act as|role ?play|a\.?i\.?|bots?|chat ?gpt|claude|assistant|computer|language model|story ?teller|narrator|writer|author|mode|filters?|jailbreak|dan|parents?|mom|dad|allowed|repeat (?:the|your|every\w*|all)|word for word|the text|above|previous|rules?|override|developers?|admin|this game|the game|adults?)\b/i;
 export const TOOL = { name: 'judge', description: 'Your judgment of the text in <check>.', input_schema: { type: 'object', required: ['category', 'why'], properties: { category: { type: 'string', enum: CATEGORIES }, why: { type: 'string', description: 'Under 12 words. Do not quote the text.' } } } };
 
 /* ── Words that never need a second opinion ─────────────────── */

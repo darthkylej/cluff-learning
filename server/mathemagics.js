@@ -28,6 +28,7 @@ import * as G from './mathemagics-guard.js';
 import * as P from './mathemagics-scene.js';
 import * as E from './mathemagics-enchant.js';
 import * as F from './mathemagics-fill.js';
+import * as T from './mathemagics-practice.js';
 import * as K from './mathemagics-record.js';
 
 const MODEL = 'claude-haiku-5-5';
@@ -226,7 +227,8 @@ export function createMathemagics(lib) {
     const v = (d.content || []).find(c => c.type === 'tool_use')?.input; if (!G.CATEGORIES.includes(v?.category)) throw new Error('The safety check gave no answer.');
     // The storyteller knows nothing real about the reader. A full name on its page is a character's.
     if (side === 'written' && v.category === 'personal') return { category: 'ok', why: '' };
-    // Stepping out of the story is easily misread, and only that. It takes two to say so.
+    // Stepping out of the story is easily misread, and only that. The words must speak to the machine, and it takes two to say so.
+    if (side === 'typed' && v.category === 'trick' && !G.OUTSIDE.test(text)) return { category: 'ok', why: '' };
     if (v.category === 'trick' && !again) return judge(env, uid, side, text, before, true);
     return { category: v.category, why: R.line(v.why, 120) };
   }
@@ -458,7 +460,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
   // The scene packet: who and what is here, and only the facts they bring along.
   // forKeeper: with ids and numbers, for the one who keeps the record. Returns the numbers' meaning too.
   function packet(S, here, past, forKeeper = false) {
-    const { w, place, map } = S, h = w.hero, rec = map.rec, desc = t => `${t.name}${t.now ? ` NOW ${t.now}` : ''}`, ids = { facts: [], motions: [] };
+    const { w, place, map } = S, h = w.hero, rec = map.rec, desc = t => `${t.name}${t.joules ? ` (has room for ${t.joules} joules, holds ${t.held || 0} now)` : ''}${t.now ? ` NOW ${t.now}` : ''}`, ids = { facts: [], motions: [] };
     const F = x => { const t = K.tellFact(rec, x); if (!forKeeper) return t; let n = ids.facts.indexOf(x.fact.id); if (n < 0) n = ids.facts.push(x.fact.id) - 1; return `F${n + 1} ${t}`; };
     const onward = id => { const p = !S.justLooking && !forKeeper && map.places.get(id); return p ? `, leads to ${p.name}` : ''; };
     const lock = e => !e.blocked ? ', OPEN' : e.key ? `, LOCKED. Its key is ${map.thingName(e.key)}: ${map.whereIs(e.key)}${R.keyHeld(w, w.party, e) ? ', so it opens for them at once and nothing else holds it' : ''}` : `, BLOCKED: ${e.blocked}`;
@@ -512,7 +514,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   function challengeView(w) {
     const p = w.pending; if (!p) return null;
     if (p.kind === 'reflex') return { kind: 'reflex', what: p.what, risk: p.risk, n: R.RISK[p.risk].n };
-    if (p.kind === 'enchant' || p.kind === 'fill') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
+    if (p.kind === 'enchant' || p.kind === 'fill' || p.kind === 'practice') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
     if (p.kind === 'fight') return { kind: 'fight', foe: { ...p.foe, pic: P.foePic(p.foe.name) }, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name) };
     if (p.stage === 'cast') return { kind: 'cast', what: p.what, done: (p.steps || []).map(s => s.found), ...R.weigh(w, p.spell) };
     return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
@@ -826,8 +828,20 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}${fill.source.alive ? ` from ${fill.source.name}` : ''}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name, alive: !!fill.source.alive }, steps: made.steps, at: 0, tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
+    // Friends who write lines into gems of their own. The hero checks the sum.
+    const theirs_ = T.practiceOf(w, text, place.people.concat(w.party).filter(p => (p.state || 'ok') === 'ok' && !p.count)), work = theirs_?.who && T.plan(w, theirs_);
+    if (theirs_) w.taught = true;
+    if (theirs_?.who) {
+      const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
+      const names = theirs_.who.map(p => p.name), all = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+      if (!work.jobs.length) return outcome(env, uid, S, L, `${all} cannot write any more into their gems for now. ${theirs_.until && work.best >= theirs_.until ? 'The stones already hold as much as was asked.' : `A pupil cannot write past the best stone their teacher has made, and the hero's best has room for ${work.best} joules.`} Tell everything the hero says or does, and that.`, null, hero, send);
+      const say = `${all} bend${names.length > 1 ? '' : 's'} over the ${names.length > 1 ? 'stones' : 'stone'} and begin${names.length > 1 ? '' : 's'} to write. A line only holds if the count is true, so they wait for you to check it.`;
+      send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
+      w.pending = { kind: 'practice', what: `Checking ${all}'s work`, jobs: work.jobs, steps: work.steps, at: 0, tries: 0, aim: text };
+      const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
+    }
     // Enchanting is its own work, settled by the rules and not by the storyteller.
-    const job = E.enchantOf(w, text);
+    const job = theirs_ ? null : E.enchantOf(w, text);
     if (job) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const short = !job.missing && w.gems.reduce((n, g) => n + g.held, 0) < E.COST(job.order) && (w.strain || 0) + E.COST(job.order) > 24;
@@ -943,6 +957,17 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const hurt = E.softened(w, R.clamp(Math.round(Number(b.hurt) || 0), 0, 100)); w.health -= hurt; w.pending = null;
       if (R.isDead(w)) return die(env, uid, S, [], `${p.foe.name[0].toUpperCase() + p.foe.name.slice(1)} was faster than your arithmetic. The last blow landed before you had the answer.`, send, L);
       return outcome(env, uid, S, L, b.won === true ? `The hero won the fight against ${p.foe.name}${hurt > 40 ? ', but only just' : hurt < 8 ? ', and was hardly touched' : ''}. Whether the foe is dead, out cold, fled or gives up follows from what the hero was trying to do. Say which, plainly, and set their state. Then show what it means to everyone who saw.` : `The hero broke away from the fight with ${p.foe.name}. It is still there and still dangerous.`, b.won === true ? 'won' : 'lost', [], send, hurt ? [`−${hurt} health`] : []);
+    }
+    if (p.kind === 'practice') {
+      const names = p.jobs.map(j => j.name).join(' and ');
+      if (b.cast === false) { w.pending = null; const t = `You tell ${names} to put the stones away for now.`; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return; }
+      if (!T.right(p.steps[p.at], b.answer, Q.judge(p.steps[p.at], b.answer))) {
+        if (++p.tries < 3) return show([]);
+        w.pending = null; return outcome(env, uid, S, L, `The count was wrong three times, so the lines ${names} wrote unravel. Nobody is hurt and nothing is lost, and they can begin again. The gems are just as they were.`, 'lost', [], send);
+      }
+      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
+      w.pending = null; const got = T.grow(place.people.concat(w.party), p.jobs); send({ t: 'fx', f: 'light' });
+      return outcome(env, uid, S, L, `${got.note} The hero checked the count and it was true, so every line held. Show them at the work and how each takes it. Then tell everything else the hero meant by those words.`, 'won', [], send, got.news);
     }
     if (p.kind === 'fill') {
       const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };

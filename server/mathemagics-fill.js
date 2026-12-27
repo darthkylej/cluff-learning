@@ -37,6 +37,7 @@ const ASKS = /\b(?:(?:re)?fill|(?:re)?charge|top (?:it |them )?(?:off|up))\b|\b(
 export function fillOf(w, text, near = '', folk = []) {
   const t = String(text || '').toLowerCase(), gems = w.gems || [];
   if (!ASKS.test(t) || !gems.length || /^\s*(?:i\s+)?(?:tell|ask|say|order|command)\b/.test(t)) return null;
+  if (/\b(?:their|his|her)\s+(?:own\s+)?(?:\w+\s+){0,2}(?:gems?|stones?)\b/.test(t) && !/\bmy\b/.test(t)) return null;      // a friend's own stone
   const all = /\b(gems|all (?:my |the )?(?:stones|gems))\b/.test(t), last = /\b(it|them|that)\b/.test(t) && gems.find(g => g.id === w.lastEnch?.id);
   if (!all && !last && !/\b(gem|gemstone|jewel|stone)\b/.test(t)) return null;
   const named = gems.filter(g => new RegExp(`\\b${g.name.toLowerCase().replace(/^(a|an|the) /, '')}`).test(t));
