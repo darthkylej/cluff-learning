@@ -262,8 +262,8 @@ test('every kind of energy asks a true question', () => {
     for (let n = 1; n < 60; n++) { const w = { items: [], gems: [], book: [], laws: [], strain: 0, health: 100 }, s = R.spellOf({ form, thing: what[form] || form, stuff: 'other', speed: 2, height: 1, change: 5, mass: 0.01 }, place, w), st = Q.stepsOf(s, { known: n > 5, seen: [], text: form, rand: rnd(n * 7919) });
       assert(st.length >= 1 && st.length <= 5, form); assert(s.energy > 0, form); assert(Q.inWords(s), form); asked.add(st.at(-1).key);
       for (const q of st) { assert(Number.isFinite(q.answer) && q.answer !== 0, `${form} ${q.key}`); assert(q.facts.length && q.ask && q.unit && q.found, form); assert.equal(Q.judge(q, q.answer), 'true'); assert(!/undefined|NaN/.test(JSON.stringify(Q.askOf(st, 0, 1))), form); }
-      const own = { light: s.a * s.b, dark: s.a * s.b, sound: s.a * s.b, hush: s.a * s.b, spark: s.a * s.b, melt: s.a * 334, freeze: s.a * 334, spring: 0.5 * s.a * s.b ** 2, slick: 0.4 * 120 * s.b, grip: 0.4 * 120 * s.b, wind: 0.5 * s.mass * s.b ** 2, shape: s.mass * 10 * s.b, fall: s.mass * 10 * s.height }[form]; if (own) assert(Math.abs(own - s.energy) / s.energy < 0.01, `${form} ${own} ${s.energy}`);
-      if (!['fall', 'lift', 'heat', 'cool', 'stop'].includes(form)) assert(s.energy <= 45.01, `${form} ${s.energy}`); }
+      const own = { light: s.a * s.b, dark: s.a * s.b, sound: s.a * s.b, hush: s.a * s.b, spark: s.a * s.b, lightning: s.a * s.b, melt: s.a * 334, freeze: s.a * 334, spring: 0.5 * s.a * s.b ** 2, slick: 0.4 * 120 * s.b, grip: 0.4 * 120 * s.b, wind: 0.5 * s.mass * s.b ** 2, shape: s.mass * 10 * s.b, fall: s.mass * 10 * s.height }[form]; if (own) assert(Math.abs(own - s.energy) / s.energy < 0.01, `${form} ${own} ${s.energy}`);
+      if (!['fall', 'lift', 'heat', 'cool', 'stop', 'lightning'].includes(form)) assert(s.energy <= 45.01, `${form} ${s.energy}`); }
     if (!['fall', 'stop'].includes(form)) assert(asked.size > 1, form); }
 });
 

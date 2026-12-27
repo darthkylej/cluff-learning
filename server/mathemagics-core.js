@@ -56,6 +56,7 @@ export const FORMS = {
   grip:   { flow: 'give', name: 'Gripping',     eq: 'F = μ × m × g\nE = F × d', say: 'The same force, the other way. What was slipping holds fast.' },
   spring: { flow: 'give', name: 'Bending',      eq: 'E = ½ × k × x²',      say: 'Half the stiffness, times how far it bends, times how far again. Bows, latches and bars all remember their shape.' },
   spark:  { flow: 'give', name: 'Calling a spark', eq: 'E = Q × V',        say: 'How much charge jumps, times how many volts push it. A spark leaps a hand\'s width, no more.', own: true },
+  lightning: { flow: 'give', name: 'Calling lightning', eq: 'E = Q × V', say: 'A spark grown huge. Coulombs of charge, pushed by millions of volts, along the whole road from your hand to where you point.', own: true },
   wind:   { flow: 'give', name: 'Raising wind', eq: 'm = 1.2 × V\nE = ½ × m × v²', say: 'Air has weight, 1.2 kilograms for each cubic meter. After that it is a push like any other.', own: true },
   shape:  { flow: 'give', name: 'Shaping',      eq: 'm = density × V\nE = m × g × h', say: 'Measure the piece you mean to move, weigh it, and lift it where you want it. The rest stays as it was.' },
 };
@@ -99,6 +100,8 @@ export function reachOf(v, text, w, place, here) {
 export const kgIn = t => { const m = /([\d.,]+)\s*(?:kg|kilo(?:gram)?s?)\b/i.exec(t || ''); return m ? Number(m[1].replace(',', '')) : null; };
 
 // What is being moved, from the record of it. The steps to solve are made in mathemagics-sums.js.
+// Lightning is not a hand's-width spark, whatever the storyteller called it.
+export const asLightning = (form, text) => ['spark', 'light', 'heat', 'push'].includes(form) && /\b(?:lightning|thunderbolts?)\b(?![- ](?:fast|quick))/i.test(text || '') ? 'lightning' : form;
 export function spellOf(v, place, w, here = []) {
   const form = FORMS[v.form] ? v.form : null; if (!form) return null;
   const thing = find(w?.items || [], v.thing) || find(list(place?.things), v.thing) || heldBy(here, v.thing)?.t, person = !thing && find(here, v.thing), exit = !thing && !person && (find(list(place?.exits), v.thing) || list(place?.exits).find(x => x.blocked && inTheWay(x, v.thing)));
@@ -125,7 +128,7 @@ const DOES = {
   lift: /lift|rais|float|weigh|hoist|levitat/i, fall: /catch|soften|slow|cushion|fall/i, push: /push|throw|hurl|shov|slid|knock|fling|send|mov|launch|toss|shoot|roll|drive|force/i, stop: /stop|halt|still|freeze/i,
   heat: /heat|warm|burn|boil|ignite|light|fire|flame|kindl|alight|ablaze|scorch|sear/i, cool: /cool|chill|cold|douse|snuff|put .{0,30}out|quench/i, melt: /melt|thaw/i, freeze: /freez|frost|ice/i,
   light: /light|glow|flash|shine|glare|bright|blind/i, dark: /dark|dim|snuff|put .{0,30}out|drink/i, sound: /sound|voice|shout|noise|bang|hum|speak|call|yell|echo/i, hush: /hush|silen|quiet|muffle/i,
-  slick: /slick|slip|grease|friction/i, grip: /grip|stick|hold|friction/i, spring: /bend|spring|latch|bow|flex|snap/i, spark: /spark|lightning|shock|jolt|zap/i,
+  slick: /slick|slip|grease|friction/i, grip: /grip|stick|hold|friction/i, spring: /bend|spring|latch|bow|flex|snap/i, spark: /spark|lightning|shock|jolt|zap/i, lightning: /lightning|thunderbolt/i,
   wind: /wind|gust|blow|air|breeze/i, shape: /carv|shap|cut|split|break|crack|hollow|dig/i,
 };
 export function asksMagic(text, form, thing) {
