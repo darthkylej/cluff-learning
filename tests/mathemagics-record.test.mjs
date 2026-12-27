@@ -143,3 +143,10 @@ test('a whole lake can be frozen, and other words are not mistaken for filling',
   for (const t of ['Take a moment to enchant my green gem repeatedly until it holds at least 5 trillion joules', 'Take a moment to enchant my green gem repeatedly until its capacity is at least 5 trillion joules']) { assert.equal(F.fillOf(w, t, near), null); assert.equal(E.enchantOf(w, t).thing.id, 'g'); assert.equal(T.goalOf(t).until, 5e12); }
   assert.equal(E.enchantOf({ ...w, lastGem: 'r' }, 'Now enchant the gem repeatedly').thing.id, 'r');
 });
+
+test('joules are joules, however they are spelled, and nothing is stopped as hate', async () => {
+  const G = await import('../server/mathemagics-guard.js'); assert.ok(!G.CATEGORIES.includes('hate'));
+  for (const w of ['jews', 'jelws', 'jools', 'joles', 'jules', 'jewls', 'jouls', 'jouels', 'joule', 'joules', 'jooles']) assert.equal(R.spelled(`a sound using 50 ${w} on a tree`), 'a sound using 50 joules on a tree', w);
+  assert.equal(R.spelled('hold 20k jools.'), 'hold 20k joules.'); assert.equal(R.spelled('use fifty jelws'), 'use fifty joules');
+  for (const t of ['I take 3 jewels', 'give her 2 jewel rings', 'go to jail', 'wait until 5 july', 'I put 2 jars down', 'fill 3 jugs', '10 jumps', 'many joyful songs', '3 jolly men']) assert.equal(R.spelled(t), t);
+});

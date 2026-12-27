@@ -634,3 +634,8 @@ export function reader(wantVerdict = true, gemMayBreak = false) {
 export const PRICE = { input: 0.10, output: 0.50, write: 0.125, read: 0.01 };     // the storyteller (Haiku), dollars a million tokens
 export const PRICES = { 'claude-sonnet-5-6': { input: 2, output: 10, write: 4, read: 0.10 } };      // the director, who keeps its cache an hour
 export const costOf = (u, model, p = PRICES[model] || PRICE) => ((u.input_tokens || 0) * p.input + (u.output_tokens || 0) * p.output + (u.cache_creation_input_tokens || 0) * p.write + (u.cache_read_input_tokens || 0) * p.read) / 1e6;
+
+// Readers who spell by ear: "50 jews", "20k jools" and "fifty jelws" are joules. A number of jewels stays jewels.
+const COUNT = '(?:\\d[\\d,.]*\\s*(?:k|thousand|million|billion|trillion)?|(?:ten|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|trillion|many|more))';
+const JOULE = new RegExp(`(\\b${COUNT}\\s*)(?:jou?w?e?l(?!ly)[eszw]*|jool[esz]*|joo?les?|jule?s?|jull?s|jewl[esz]*|jelw[esz]*|jew[sz]|jouels?|jolues?|juols?|joul[a-z]{0,3})\\b`, 'gi');
+export const spelled = t => String(t || '').replace(JOULE, (all, n) => /jewels?$/i.test(all) ? all : `${n}joules`);
