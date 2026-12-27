@@ -470,7 +470,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
   Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}. Holding: ${(p.holds || []).map(desc).join(', ') || 'nothing that matters'}.${mem.length ? `\n  Carries with them, the weightiest first: ${mem.map(F).join(' / ')}` : ''}`; };
     const mine = about('hero', 8, f => f.fact_type === 'event' || f.status === 'settled' || f.fact_type === 'condition'), spot = about(place.id, 6, () => true).filter(x => !mine.some(y => y.fact === x.fact)), settled = [...mine, ...spot].filter(x => x.fact.status === 'settled'), live = [...mine, ...spot].filter(x => x.fact.status !== 'settled');
     const moving = K.motionsNear(rec, place.id, map.nameOf); if (forKeeper) for (const x of moving) ids.motions.push(x.m.id);
-    const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
+    const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?:['’]?s)?(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
     const text = `THE PLACE: ${place.name}. How it ${S.first ? 'looks' : 'looked'} on arriving: ${place.look}${S.came && !S.first ? ' They have been here before. Whatever was happening here then is long over: show it as it is now, quiet unless the lists say otherwise.' : ''}
 Outside it is ${w.sky || 'night'}. What is going on here, for you alone: ${place.trouble || 'nothing special'}${live.length ? `\nTrue now: ${live.map(F).join(' / ')}` : ''}${settled.length ? `\nSETTLED, over and done, never news again: ${settled.map(F).join(' / ')}` : ''}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ') || 'nothing that matters'}
@@ -819,6 +819,15 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
     // Energy for the stones of friends, out of the hero's own or from something hot.
     const mates = place.people.concat(w.party).filter(p => (p.state || 'ok') === 'ok' && !p.count), near = `${place.name} ${place.look} ${place.things.map(t => t.name).join(' ')} ${past.slice(-4).map(l => l.text).join(' ')}`;
+    // A whole lake is not a few grams.
+    const vast = T.vastOf(w, text, near);
+    if (vast) {
+      const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
+      const say = `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;
+      send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
+      w.pending = { kind: 'spell', stage: 'sum', what: vast.what, spell: vast.spell, steps: vast.steps, at: 0, tries: 0, quality: 'true', wave: false, fact: vast.fact, aim: text };
+      const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
+    }
     const gift = T.giftOf(w, text, mates, near, [...mates.map(p => ({ id: p.id, name: p.name, person: true, woman: R.isWoman(p) })), ...place.things]), poured = gift && T.giftPlan(gift);
     if (gift) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
@@ -837,6 +846,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const made = !fill.none && !full && F.fillSteps(fill.gems, fill.source);
       const say0 = fill.none ? 'You feel about for something hot to draw on, and there is nothing here.' : full ? 'There is no room left to fill. The stone is as full as it can be.' : `You hold ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name} and fix your mind on the heat of ${fill.source.name}. It will come only as fast as your numbers are true.`, say = fill.source?.alive && made ? `You lay a hand on ${fill.source.name} and feel the warmth there, deep and steady. You will take only what your gems have room for. It will come only as fast as your numbers are true.` : say0;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
+      if (made) w.lastGem = fill.gems.length === 1 ? fill.gems[0].id : w.lastGem;
       if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}${fill.source.alive ? ` from ${fill.source.name}` : ''}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name, alive: !!fill.source.alive }, steps: made.steps, at: 0, tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
@@ -1048,7 +1058,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // A thing that stood in the way, or the way itself, has been moved.
     if (p.wave) { const n = R.learn(w, 'wave'); if (n) out.news.push(n); }
     if (/^(lift|push|slick|shape|melt)$/.test(p.spell.form)) for (const x of place.exits.filter(e => e.blocked && !e.key && (e.id === p.spell.exit || R.inTheWay(e, p.spell.thing)))) if (x.id !== p.through) out.news.push(R.openWay(w, x));
-    return done(`The mathemagics worked: ${p.what.toLowerCase()}, ${Q.inWords(p.spell) || 'exactly as asked'}. ${out.notes.join(' ')} ${SCALE[p.spell.form] || SCALE.push} ${CANNOT[p.spell.form] || ''}${p.spell.recoil ? ` The push also shoves the hero back at ${p.spell.recoil} m/s: ${p.spell.recoil < 0.3 ? 'a rock on the heels' : 'a stagger'}.` : ''} ${p.quality === 'close' ? 'It goes clumsily, and what it leads to may be unwanted.' : 'The number was right, so it happens cleanly and exactly where the hero aimed, and hurts nobody they did not mean to hurt. It does what that much energy of that kind truly does and no more. If the hero hoped for more than that, the rest simply does not happen: show plainly what it did and what it left as it was. Then show how people take it.'} Show it plainly and physically.${out.learned ? ' It is the first time the hero has done this on purpose.' : ''}${p.wave ? ' It crossed the air as a wave.' : ''}`, 'won', (out.learned ? [`New page in your spellbook: ${R.FORMS[out.learned].name}`] : []).concat(out.news));
+    if (p.fact) S.map.rec.addFact({ statement: p.fact, status: 'settled', links: ['hero', place.id, ...place.exits.map(e => e.id).filter(id => /water|marsh|lake|river|reed|flats|bog|shore/i.test(S.map.nameOf(id) || ''))].map(entity => ({ entity, core: true, importance: 8 })) });
+    return done(`The mathemagics worked: ${p.what.toLowerCase()}, ${Q.inWords(p.spell) || 'exactly as asked'}. ${out.notes.join(' ')} ${p.spell.vast || `${SCALE[p.spell.form] || SCALE.push} ${CANNOT[p.spell.form] || ''}`}${p.spell.recoil ? ` The push also shoves the hero back at ${p.spell.recoil} m/s: ${p.spell.recoil < 0.3 ? 'a rock on the heels' : 'a stagger'}.` : ''} ${p.quality === 'close' ? 'It goes clumsily, and what it leads to may be unwanted.' : 'The number was right, so it happens cleanly and exactly where the hero aimed, and hurts nobody they did not mean to hurt. It does what that much energy of that kind truly does and no more. If the hero hoped for more than that, the rest simply does not happen: show plainly what it did and what it left as it was. Then show how people take it.'} Show it plainly and physically.${out.learned ? ' It is the first time the hero has done this on purpose.' : ''}${p.wave ? ' It crossed the air as a wave.' : ''}`, 'won', (out.learned ? [`New page in your spellbook: ${R.FORMS[out.learned].name}`] : []).concat(out.news));
   });
 
   /* ── After a death ──────────────────────────────────────────── */

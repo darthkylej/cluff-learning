@@ -7,7 +7,7 @@
 ============================================================ */
 import { fillSteps, sourceOf } from './mathemagics-fill.js';
 const first = n => String(n || '').toLowerCase().replace(/^(?:(?:the|a|an|old|young|captain|corporal|sergeant) )+/, '').split(' ')[0], esc = t => t.replace(/[^\p{L}\p{N}'-]/gu, '');
-const show = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 }), cap1 = t => t.replace(/^./, c => c.toUpperCase());
+const show = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 1 }), show2 = n => Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 }), cap1 = t => t.replace(/^./, c => c.toUpperCase());
 const LINES = /\b(?:enchant\w*|imbue\w*|equations?|cubic|quadratic|capacity)\b/i, GEM = /\b(?:gems?|gemstones?|stones?|jewels?)\b/i, ON = /\b(?:the same|keep\s+(?:going|at it|practi\w+|working|writing|enchanting)|practi[sc]\w*|carry on|go on|again)\b/i;
 const THEM = /\b(?:them|they|their|theirs|both of you|each other|his|him|her|hers)\b/i, WORDS = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, fifteen: 15, twenty: 20, thirty: 30, half: 0.5, 'a couple': 2, 'a couple of': 2, 'a few': 3, few: 3, several: 3 };
 const num = t => WORDS[t] ?? Number(String(t).replace(/,/g, ''));
@@ -22,14 +22,29 @@ export function goalOf(text) {
   return { until: goal ? num(goal[1]) * (scale[goal[2]] || 1) : 0, count: dozen ? num((dozen[1] || 'a').replace('half a', 'half')) * 12 : some ? num(some[1]) : 0, open: /\b(?:until|till|enough|as (?:much|many|far))\b/.test(t) };
 }
 // Water has a size, a weight, and a price for turning to ice.
-const WATERS = [[/\blakes?\b/, 'the lake', 100, 100, 1], [/\b(?:pond|pool)s?\b/, 'the pond', 10, 10, 1], [/\b(?:rivers?|streams?)\b/, 'a stretch of the river', 50, 10, 1], [/\b(?:well|moat)s?\b/, 'the water', 20, 5, 1]];
+const WATERS = [[/\blakes?\b/, 'the lake', 100, 100, 1], [/\b(?:pond|pool)s?\b/, 'the pond', 10, 10, 1], [/\b(?:rivers?|streams?)\b/, 'a stretch of the river', 50, 10, 1], [/\b(?:well|moat)s?\b/, 'the water', 20, 5, 1], [/\b(?:black water|marsh|bog|swamp|water)\b/, 'the water', 100, 100, 1]];
+const SMALL = /\b(?:bucket|pail|cup|mug|bowl|jar|jug|barrel|cask|kettle|pot|flask|bottle|puddle|trough|basin|drops?)\b/, UNIT = { cm: 0.01, centimeter: 0.01, centimeters: 0.01, centimetre: 0.01, centimetres: 0.01, inch: 0.025, inches: 0.025, m: 1, meter: 1, meters: 1, metre: 1, metres: 1 }, LONG = '(\\d+(?:\\.\\d+)?|half a|a|one|two|three|four|five|ten|twenty)\\s*(cm|centimet(?:er|re)s?|inch(?:es)?|m|met(?:er|re)s?)';
+const long = m => m ? num(m[1].replace('half a', 'half')) * UNIT[m[2]] : 0;
 const PRICE = { freeze: [334000, 'gives up', 'turns to ice'], melt: [334000, 'drinks', 'melts'], boil: [336000, 'drinks', 'goes from cool to boiling'] };
 export function deedOf(text) {
-  const t = String(text || '').toLowerCase(), verb = /\bfree?z/.test(t) || /\bfroze/.test(t) ? 'freeze' : /\bmelt/.test(t) ? 'melt' : /\bboil/.test(t) ? 'boil' : '', water = WATERS.find(([r]) => r.test(t)); if (!verb || !water) return null;
-  const [, name, l, w, h] = water, V = l * w * h, kg = V * 1000, [per, does, how] = PRICE[verb], J = kg * per;
-  return { J, steps: [
-    { facts: [`Call ${name} ${show(l)} meters long, ${show(w)} wide and ${show(h)} deep`, 'Each cubic meter of water weighs 1,000 kg'], eq: 'V = length × width × depth\nm = 1,000 × V', say: 'First you must know how much water there is.', ask: 'What does the water weigh?', unit: 'kilograms', answer: kg, found: `The water weighs ${show(kg)} kg`, hint: `${show(l)} times ${show(w)} times ${show(h)}, then times 1,000.` },
+  const t = String(text || '').toLowerCase(), verb = /\bfree?z/.test(t) || /\bfroze/.test(t) ? 'freeze' : /\bmelt/.test(t) ? 'melt' : /\bboil/.test(t) ? 'boil' : '', water = WATERS.find(([r]) => r.test(t)); if (!verb || !water || SMALL.test(t)) return null;
+  // Only the top of it, or only a road across, costs far less.
+  const path = /\b(?:path|road|bridge|way|strip|track)\b/.test(t), deep = long(new RegExp(`\\btop\\s+${LONG}\\b`).exec(t) || new RegExp(`\\b${LONG}\\s+(?:deep|thick|of (?:the |its )?(?:water|ice|surface|top|it))\\b`).exec(t)), wide = long(new RegExp(`\\b${LONG}\\s+(?:wide|across)\\b`).exec(t));
+  const name = water[1], l = water[2], w = path ? wide || 2 : water[3], h = deep || (path || /\b(?:surface|top)\b/.test(t) ? 0.2 : water[4]), V = Math.round(l * w * h * 1e4) / 1e4, kg = Math.round(V * 1000), [per, does, how] = PRICE[verb], J = kg * per;
+  return { J, kg, verb, name, l, w, h, path, steps: [
+    { facts: [`${path ? `Call the road across ${name}` : `Call ${name}`} ${show2(l)} meters long, ${show2(w)} wide and ${show2(h)} deep`, 'Each cubic meter of water weighs 1,000 kg'], eq: 'V = length × width × depth\nm = 1,000 × V', say: 'First you must know how much water there is.', ask: 'What does the water weigh?', unit: 'kilograms', answer: kg, found: `The water weighs ${show(kg)} kg`, hint: `${show2(l)} times ${show2(w)} times ${show2(h)}, then times 1,000.` },
     { facts: [`The water weighs ${show(kg)} kg`, `Each kilogram ${does} ${show(per)} joules as it ${how}`], eq: 'E = m × L', say: 'Now its energy.', ask: 'How many joules is that?', unit: 'joules', answer: J, found: `It takes ${show(J)} joules`, hint: 'Multiply the front digits first, then count the zeros of both.' }] };
+}
+
+/* The deed itself, done now: "freeze the lake by putting its energy in the red gem". null when it is only talk,
+   when the words are about enchanting, or when no such water has been seen. */
+export function vastOf(w, text, near = '') {
+  const t = String(text || '').toLowerCase(); if (LINES.test(t) || /\b(?:room for|enough to|able to|until)\b|\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|threaten|warn|explain|teach|show|wonder|look|watch|wait)\b|\b(?:could|would|might)\b/.test(t)) return null;
+  const d = deedOf(t); if (!d || !/\b(?:lake|pond|pool|river|stream|marsh|bog|swamp|water|moat|well)\b/i.test(near)) return null;
+  const take = d.verb === 'freeze', gems = w.gems || [], said = gems.filter(g => t.includes(g.name.toLowerCase().replace(/^(a|an|the) /, ''))), best = gems.slice().sort((a, b) => take ? (b.cap - b.held) - (a.cap - a.held) : b.held - a.held)[0], names = (said.length ? said : best ? [best] : []).map(g => g.name).join(' and ');
+  const what = d.path ? `a road ${show2(d.w)} meters wide across ${d.name}` : d.h < 1 ? `the top ${show2(d.h * 100)} centimeters of ${d.name}` : `all of ${d.name}`, turns = take ? 'turned to solid ice' : d.verb === 'melt' ? 'melted to water' : 'brought to a rolling boil';
+  const bears = !take ? '' : d.h >= 0.2 ? 'It bears riders, horses and loaded carts.' : d.h >= 0.1 ? 'It bears people on foot, and a led horse.' : 'It is thin, and cracks under more than a careful child.';
+  return { ...d, spell: { form: d.verb === 'boil' ? 'heat' : d.verb, flow: take ? 'take' : 'give', thing: d.name, stuff: 'water', mass: d.kg, energy: d.J, from: take ? '' : names, to: take ? names : '', words: `${what}, ${show(d.kg)} kilograms of water, ${turns}`, vast: `This is no small thing: ${what} is ${turns}, for good or until the weather changes it. ${bears} Show the sight and the sound of it, and what it opens.` }, fact: `The hero ${take ? 'froze' : d.verb === 'melt' ? 'melted' : 'boiled'} ${what} with mathemagic. ${bears}`.trim(), what: `${take ? 'Freezing' : d.verb === 'melt' ? 'Melting' : 'Boiling'} ${d.path ? `a road across ${d.name}` : d.name}` };
 }
 
 /* Whose work do the words mean? null: the hero's own, or none of this.
@@ -39,11 +54,11 @@ export function deedOf(text) {
 export function practiceOf(w, text, people) {
   const t = String(text || '').toLowerCase(), named = people.filter(p => first(p.name).length > 1 && new RegExp(`\\b${esc(first(p.name))}\\b`, 'iu').test(t));
   if (!(named.length || THEM.test(t))) return null;
-  const about = LINES.test(t) || (ON.test(t) && (GEM.test(t) || w.taught)); if (!about) return null;
+  const about = LINES.test(t) || (ON.test(t) && GEM.test(t)) || (w.taught && /\bkeep\s+(?:practi\w+|enchanting|at it)\b|\bpractice (?:more|again|some more)\b/.test(t)); if (!about) return null;
   // "Enchant my red gem while they watch" is the hero's own work.
   if (/^\s*(?:i\s+|then\s+|now\s+)*(?:enchant|imbue|write)\b/.test(t) && !/\b(?:their|his|her)\s+(?:\w+\s+){0,2}(?:gems?|stones?)\b/.test(t) && !named.some(p => new RegExp(`\\b${esc(first(p.name))}['’]?s\\b`, 'iu').test(t))) return null;
   if (/\bmy\s+(?:\w+\s+){0,3}(?:gems?|stones?|sword|coat|knife|cloak|boots|shield)\b/.test(t) && !/\b(?:their|his|her)\b/.test(t)) return null;
-  if (/^\s*(?:i\s+)?ask\b|\?\s*$|\bhow (?:much|many)\b/.test(t)) return { talk: true };
+  if (/^\s*(?:i\s+)?ask\b|\?\s*$|\bhow (?:much|many)\b|\bask\b[^.]*\b(?:how|what|if|whether)\b/.test(t)) return { talk: true };
   const { until, count } = goalOf(t);
   // Teaching how it is done is a lesson. Doing it is work.
   if (/\b(?:teach|explain|show|describe)\b/.test(t) && !count && !until && !/\b(?:keep|practi[sc]\w*|the same|have them|let them|make them|watch|tell them to)\b/.test(t)) return { talk: true };
@@ -91,9 +106,9 @@ export function grow(people, jobs) {
 /* ── Energy for a friend's stone ────────────────────────────── */
 // "Fill Ivo's gem", "pour my green gem into theirs", "give them some energy". null when the words mean something else.
 export function giftOf(w, text, people, near = '', folk = []) {
-  const t = String(text || '').toLowerCase(); if (/^\s*(?:i\s+)?ask\b|\?\s*$|\bhow (?:much|many)\b/.test(t)) return null;
+  const t = String(text || '').toLowerCase().replace(/\b(?:in|take|takes|took|the|of) charge\b/g, ' '); if (/^\s*(?:i\s+)?ask\b|\?\s*$|\bhow (?:much|many)\b/.test(t) || LINES.test(t)) return null;
   const nm = p => esc(first(p.name)), named = people.filter(p => nm(p).length > 1 && new RegExp(`\\b${nm(p)}\\b`, 'iu').test(t)), any = named.map(nm).concat('them', 'both', 'my friends').join('|');
-  const does = /\b(?:(?:re)?fill\w*|(?:re)?charg\w*|top (?:it |them )?(?:off|up)|give|giving|pour\w*|share|sharing|transfer\w*|put|move|send|load|pass)\b/.test(t), energy = /\b(?:energy|joules?|power|heat|warmth|charge)\b/.test(t);
+  const does = /\b(?:(?:re)?fill\w*|(?:re)?charg\w*|top (?:it |them )?(?:off|up)|give|giving|pour\w*|share|sharing|transfer\w*|put|move|send|load|pass)\b/.test(t), energy = /\b(?:give|giving|pour\w*|shar\w*|send|transfer\w*|put|move|lend|pass|load|charg\w*|fill\w*)\b(?:[^.,;]|[.,]\d){0,45}\b(?:energy|joules?)\b/.test(t);
   const theirs = new RegExp(`\\b(?:their|theirs|his|her|hers|each other's${named.map(p => `|${nm(p)}['’]?s?`).join('')})\\s+(?:own\\s+)?(?:\\w+\\s+){0,2}(?:gems?|stones?|gemstones?)\\b|\\b(?:into|to)\\s+(?:theirs|his|hers)\\b`, 'iu').test(t), to = new RegExp(`\\b(?:to|into|with|give|for)\\s+(?:${any})\\b`, 'iu').test(t);
   if (!does || !(theirs && /\b(?:fill|charg|top|pour|energy|joules?|power|heat|refill|recharg)/.test(t) || to && energy)) return null;
   const who = (named.some(gemOf) ? named : people.filter(p => p.with)).filter(gemOf).slice(0, 4); if (!who.length) return null;

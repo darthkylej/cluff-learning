@@ -13,14 +13,14 @@ export function enchantOf(w, text) {
   const named = list => list.find(x => t.includes(x.name.toLowerCase().replace(/^(a|an|the) /, '')));
   if (/\b(gems?|gemstones?|jewels?|stone)\b/.test(t) && gems.length) {
     const by = gems.slice().sort((a, b) => a.cap - b.cap);
-    return { gem: true, order, thing: named(gems) || (/\b(largest|biggest)\b/.test(t) ? by.at(-1) : by[0]) };
+    return { gem: true, order, thing: named(gems) || (/\b(largest|biggest)\b/.test(t) ? by.at(-1) : /\b(smallest)\b/.test(t) ? by[0] : gems.find(g => g.id === w.lastGem) || by[0]) };
   }
   const items = w.items || [], word = (t.match(/\b(sword|knife|blade|dagger|bow|axe|spear|coat|armou?r|shield|boots|cloak|helmet|ring|rope)\b/) || [])[1];
   const thing = named(items) || (word && items.find(i => i.name.toLowerCase().includes(word === 'blade' ? 'sword' : word.startsWith('arm') ? 'coat' : word)));
   if (thing) return { order, thing };
   // "Enchant it again" means the thing worked on last.
   const gem = again && last && gems.find(g => g.id === last.id), item = again && last && items.find(i => i.id === last.id);
-  return gem ? { gem: true, order, thing: gem } : item ? { order, thing: item } : { missing: true };
+  return gem ? { gem: true, order, thing: gem } : item ? { order, thing: item } : /\b(?:enchant|imbue)\b/.test(t) ? { missing: true } : null;
 }
 
 /* Three equations of the chosen order. The answer is always a whole number. */
@@ -43,7 +43,7 @@ export const softened = (w, hurt) => Math.round(hurt * (1 - turned(armorOf(w))))
 /* The third equation is solved. Returns what to tell. */
 export function finish(w, job) {
   const thing = (job.gem ? w.gems : w.items).find(x => x.id === job.id); if (!thing) return { story: 'The thing you were working on is no longer in your hands, and the lines fade.', news: [] };
-  const o = job.order; thing.ench = (thing.ench || 0) + (job.n || 1); w.lastEnch = { id: thing.id, order: o };
+  const o = job.order; thing.ench = (thing.ench || 0) + (job.n || 1); w.lastEnch = { id: thing.id, order: o }; if (job.gem) w.lastGem = thing.id;
   if (job.gem) {
     if (job.n > 1) { const was = thing.cap; thing.cap = Math.max(was, job.to); return { story: `Line after line settles into ${line(thing.name, 40)}, ${job.n} of them, each finding more room than the one before. When the last one holds, the stone looks no different, and it is vast inside.`, news: [`${thing.name} grew through ${job.n} lines: from ${was.toLocaleString('en-US')} to ${thing.cap.toLocaleString('en-US')} joules.`] }; }
     // Compound interest: a share of what it holds now, so each one adds more than the last. No ceiling.
