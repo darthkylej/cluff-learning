@@ -694,7 +694,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   // Each reader has so many turns a day. The count starts when the limit did.
   async function spent(env, uid, send) {
     if (env.TRIAL) return false;
-    const from = (await lore(env)).limits?.from || '1970-01-01';
+    const limits = (await lore(env)).limits || {}, from = limits.from || '1970-01-01'; if (limits.no_limit?.includes(uid)) return false;      // readers let off the count, by id
     const n = (await rows(env, `SELECT count(*)::int AS n FROM mathemage_log WHERE user_id=$1 AND who='hero' AND text <> 'Look around' AND at >= GREATEST($2::timestamptz, date_trunc('day', NOW() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago')`, [uid, from]))[0].n;
     if (n < PER_DAY) return false; send({ t: 'err', m: `That is ${PER_DAY} turns today. The book opens again tomorrow.` }); return true;
   }
