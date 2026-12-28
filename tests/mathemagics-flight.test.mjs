@@ -16,3 +16,6 @@ test('the company is thrown, sums come out, and a soft landing gives the energy 
   assert.ok(s.energy > 1000 && s.energy < 1e7, String(s.energy)); assert.equal(Q.judge(steps.at(-1), steps.at(-1).answer), 'true');
   const out = R.cast(w, s, 'true', { things: [] }); assert.ok(out.worked); assert.equal(w.gems[0].held, 2e13);
 });
+test('flying off somewhere and landing is setting out', () => {
+  for (const t of ['fly up and east to his master', 'Change course and fly the three of you towards wick', 'Land gently right outside the building', 'catapult us to crale']) assert.ok(R.setsOut(t), t);
+});
