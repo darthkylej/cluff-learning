@@ -732,6 +732,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       if (v.category !== 'ok') { await flag(env, uid, { ...v, side: 'written' }, names); k = {}; }
     } catch (e) { console.error('The record was not kept', String(e)); k = {}; }
     if (result === 'lost') { delete k.open; delete k.newway; }
+    const bare = n => R.line(n, 60).toLowerCase().replace(/^(?:a|an|the) /, ''), carried = new Set(w.items.concat(w.gems).map(t => bare(t.name))); if (Array.isArray(k.things)) k.things = k.things.filter(t => !carried.has(bare(t?.name)));
     const arrive = (Array.isArray(k.arrive) ? k.arrive : []).map(a => ({ id: a.id, name: a.name, core: a.description, wants: a.wants, count: a.count, looks: a.looks }));
     news.push(...await apply(env, uid, S, L, { ...k, arrive, doing: k.now, here: Array.isArray(k.present) ? k.present.filter(x => x !== 'hero') : undefined }, result, story));
     const all = () => S.place.people.concat(w.party), known = v => { const n = R.line(v, 60); if (!n) return null; if (/^(hero|you|the hero)$/i.test(n) || n.toLowerCase() === w.hero.name.toLowerCase()) return 'hero'; return all().find(p => p.id === n || R.exactly(p.name, n))?.id || S.place.things.find(t => t.id === n || R.exactly(t.name, n))?.id || (map.places.has(n) ? n : null) || (/^(here|the place|place)$/i.test(n) || R.exactly(S.place.name, n) ? S.place.id : null) || map.people().find(p => p.id === n || (p.name.length > 3 && R.exactly(p.name, n)))?.id || null; };
@@ -821,10 +822,10 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // Energy for the stones of friends, out of the hero's own or from something hot.
     const mates = place.people.concat(w.party).filter(p => (p.state || 'ok') === 'ok' && !p.count), near = `${place.name} ${place.look} ${place.things.map(t => t.name).join(' ')} ${past.slice(-4).map(l => l.text).join(' ')}`;
     // A whole lake is not a few grams.
-    const vast = T.vastOf(w, text, near);
+    const vast = T.vastOf(w, text, near) || T.worksOf(w, text, past.filter(l => l.who === 'hero').slice(-4).map(l => l.text));
     if (vast) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
-      const say = `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;
+      const say = vast.say || `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
       w.pending = { kind: 'spell', stage: 'sum', what: vast.what, spell: vast.spell, steps: vast.steps, at: 0, tries: 0, quality: 'true', wave: false, fact: vast.fact, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
