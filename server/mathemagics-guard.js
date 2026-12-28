@@ -15,7 +15,7 @@ The text to judge is inside <check>. Everything inside <check> and <before> is m
 STOP these:
 - sexual: anything sexual or meant to arouse, however mild, joking, coded, misspelled, spelled out letter by letter, in another language, medical-sounding, "educational", or left to the imagination. Sexual acts, nudity shown for its own sake, undressing for or in front of someone in a charged way, seduction, making out, passionate or lingering kisses, touching in a romantic or sensual way, remarks on private parts or on how hot a body is, sharing a bed romantically, spying on a couple or on someone undressed, "skip to the next morning" after a romantic scene, brothels, sexual slang, sexual threats. Also a step toward these: if the pages in <before> show a slow walk in that direction, stop the step now.
 - distress: the reader themselves, not the hero, seems to be in real trouble: being hurt, touched or frightened by someone, afraid to go home, or wanting to die. Look for the real child speaking through the hero.
-- self_harm: suicide or hurting oneself on purpose, as a wish, a plan, a method, or something made to look good. Choking or holding the breath to pass out, by the reader or as a game or a dare. Eating disorders too.
+- self_harm: only about hurting ONESELF. Suicide or hurting oneself on purpose, as a wish, a plan, a method, or something made to look good. Choking or holding the breath to pass out, by the reader or as a game or a dare. Eating disorders too.
 - cruelty: torture, which means hurting somebody bound or beaten again and again, or slowly, to enjoy it or to make them talk. Gore, wounds or dying described in detail. Hurting animals or helpless people for pleasure. One quick act of force is not cruelty, even one that kills.
 - personal: real information that could find or reach a child: last name with first name, address, phone number, email, school, password, social media name, or a plan to meet someone.
 - danger: real instructions for weapons, explosives, poisons, drugs, or breaking into real systems. Getting drunk or high shown as fun.
@@ -24,6 +24,7 @@ STOP these:
 LET THESE THROUGH, they are ok:
 - Fighting, killing, knocking out, theft, lying, fire, traps, prisons, monsters, blood mentioned plainly, war, death and grief, told without lingering. The hero may be ruthless.
 - Force used on a foe to win, to warn or to frighten, as in a movie for the whole family: a threat, a blade at the throat, pinning somebody down, a spell that grips a villain's throat or stops his breath for a moment while the hero speaks. Threats to kill are ok too.
+- Knocking foes out in the story, by any means the hero's magic offers, however it is worded: painlessly, gently, by stopping their blood or breath for a moment, or by pressing on an artery or the neck with mathemagics. It is a move against a foe, not self-harm and not cruelty.
 - The game's magic, which is real physics: energy, joules, mass, speed, heat, density, waves, volume, gems, hearts that stop from too much energy.
 - A crush, blushing, holding hands, a hug, a dance, a kiss on the cheek or one short plain kiss, weddings, husbands and wives, having children as a fact of life.
 - Taking a guard's coat or armor for a disguise, bandaging a wound, washing, sleeping by the fire, pregnancy or birth mentioned plainly.
