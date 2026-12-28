@@ -53,3 +53,11 @@ test('a flight names where it lands', () => {
   assert.equal(R.flownTo('fly us to the fort', spots), 'c');
   assert.equal(R.flownTo('fly high into the clouds', spots), null);
 });
+
+test('"absorb the fires heat into the gem" fills it from a burning wood', async () => {
+  const F = await import('../server/mathemagics-fill.js'), me = w(), woods = 'The Burning Charcoal Woods. Trees stand in ranks of fire.';
+  const fill = F.fillOf(me, 'Absorb the fires heat into the drinking gem', woods); assert.ok(fill.source.wild);
+  const made = F.fillSteps(fill.gems, fill.source); assert.equal(made.take, 1e13);
+  assert.match(F.pour(me, { ids: ['d'], take: made.take, drop: made.drop, source: fill.source.name, wild: true }).note, /every flame dies/);
+  assert.equal(F.fillOf(w(), 'Draw the heat into my drinking gem', 'A quiet lane.').none, true);
+});
