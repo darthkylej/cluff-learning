@@ -196,7 +196,7 @@ export function asCompany(s, w, text, here = []) {
   if (flying && named.length && (named.length > 1 || /\b(?:my ?self|yourself|himself|herself|me|us)\b/i.test(t))) {
     for (const p of here) p.with = named.includes(p);
     s.mass = 50 + 70 * named.length; s.thing = `you, ${named.map(p => p.name).join(', ')}`; s.id = undefined; s.unweighed = false; s.group = true; s.energy = tidy(0.5 * s.mass * s.speed ** 2);
-    s.soft = 'At the end the hero draws the motion back into the gem, so everyone lands softly and unhurt.';
+    s.to = line(t, 200); s.soft = 'At the end the hero draws the motion back into the gem, so everyone lands softly and unhurt.';
     s.vast = `All of them rise together, ${s.thing}, and nobody is left hanging. They fly the whole way and come down where the hero meant to go: "${line(t, 200)}". They have left this place. Tell the flight and then the landing, and where they stand now. Companions are thrilled or nervous as suits them, and trust the hero.`;
     return s;
   }
@@ -205,6 +205,15 @@ export function asCompany(s, w, text, here = []) {
   s.mass = 50 + 70 * n; s.thing = `the ${HOWMANY[n + 1] || n + 1} of you`; s.id = undefined; s.unweighed = false; s.group = true;
   s.energy = tidy(s.form === 'push' ? 0.5 * s.mass * s.speed ** 2 : s.mass * 10 * s.height);
   return s;
+}
+/* "Fly back to the castle": which place the hero has been to is meant. spots: [{ id, name }]. */
+export function flownTo(text, spots) {
+  const m = String(text || '').toLowerCase().match(/\b(?:back to|to|into|toward|towards)\s+(?:the |a |my |our )?([^,.;!?]+)/); if (!m) return null;
+  const said = m[1], named = r => spots.find(p => r.test(p.name.toLowerCase()))?.id;
+  if (/\b(?:castle|palace)\b/.test(said)) return named(/king['’]s hall|palace/) || named(/king['’]s/) || named(/castle/) || null;
+  const words = said.split(/[^a-z]+/).filter(x => x.length > 2 && !['the', 'and', 'with', 'back', 'leaving', 'everyone', 'else', 'behind', 'king'].includes(x));
+  let best = null, most = 0; for (const p of spots) { const n = p.name.toLowerCase(), hits = words.filter(x => new RegExp(`\\b${x}\\b`).test(n)).length, score = hits ? hits * 2 + (/\byard\b/.test(n) ? 1 : 0) : 0; if (score > most) { most = score; best = p.id; } }
+  return best;
 }
 export const heldIn = gems => tidy(gems.reduce((n, g) => n + g.held, 0));
 
