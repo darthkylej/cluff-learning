@@ -143,7 +143,7 @@ export function onBody(s, people) {
   const named = n => String(n || '').toLowerCase().replace(/^(?:the|a|an) /, ''), p = list(people).find(q => named(q.name) === named(s?.thing));
   if (!p || !/^(heat|cool)$/.test(s.form) || !(s.change >= 30)) return '';
   const hot = s.form === 'heat';
-  return s.change >= 60 ? `This is a living body, and ${s.change} degrees of ${hot ? 'heat' : 'cold'} is far more than any body survives. ${p.name} dies of it here and now, whoever they are and whatever was planned for them. Say so plainly in one short sentence, describe nothing of the body, and show how others take it.`
+  return s.change >= 60 ? `This is a living body, and ${s.change} degrees of ${hot ? 'heat' : 'cold'} is far more than any body survives. ${p.name} dies of it here and now, whoever they are and whatever was planned for them. Tell it in one short sentence, as quick as a candle going out: a flash and they are gone. Say nothing of the body, remains or any smell. Then show how others take it.`
     : `This is a living body: ${p.name} is badly ${hot ? 'burned' : 'frozen'}, falls, and cannot fight or walk away. No gore.`;
 }
 
