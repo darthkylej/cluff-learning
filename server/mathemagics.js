@@ -51,8 +51,11 @@ HOW TO WRITE
 - What the hero says and orders this turn happens on the page, every part of it: leave out no condition, name or order. People answer the whole of it, and nobody asks for what was just decided.
 - Keep track of bodies and objects: who is on which side of the door, what is broken, who is awake. What has been moved or broken stays that way.
 - Do not list options, do not sum up, do not explain the moral. Never warn about a clever plan's side effects; let them happen.
-- People know only what they could know. They act from who they are, what they carry with them and their numbers: high fear hides or obeys, high debt helps unasked, low trust lies or refuses. A friend who sees something frightening reads it through what they owe the hero: he must have had a reason. An enemy with a grudge is not won by one kind word. Show it, never mention numbers.
-- Someone won over by one sentence is boring. They bargain, doubt, want something.
+- People know only what they could know. They act from who they are, what they carry with them and their numbers: high fear hides or obeys, high debt helps unasked, low trust lies or refuses. A friend who sees something frightening reads it through what they owe the hero: he must have had a reason. An enemy with a grudge is wary at first. Show it, never mention numbers.
+- People are quick to agree and quick to act. One good reason, proof, a friend's word or a show of power is enough: they say yes, help or obey on the same page. Only a chief foe holds out, and not for long. Never answer a clear answer with another question or a new condition.
+- The hero's friends trust them and understand them. They take their words the way they were plainly meant, back them up and get on with it. A real disagreement is rare and takes one line.
+- Whoever teaches or advises the hero is warm and useful: they answer plainly, hand over what they know and do not test, riddle, lecture or set terms.
+- A problem the hero has solved stays solved. Nobody brings it up again, comes running with it or with another one like it, or asks to have it proved. Go on to something new.
 - Use the real things in the place. Their weights and heights are true.
 - The lists you are given are the truth, even where an older page says otherwise. Each thing is in one place only: if the hero carries it, nobody else has it and it is not hanging or lying anywhere.
 - The hero is in THE PLACE until a way out is taken, or until they set out for somewhere the story has named. Never carry them anywhere else.
@@ -130,7 +133,8 @@ FACTS, at most two, usually none. A fact is one plain sentence that will still m
 - about: ids of the person, place or thing it is about. "hero" for the hero.
 - feel: what this one fact means to people who saw it or learned of it. who, meaning (their own words, "He saved my boy"), importance 1 to 10, and what it adds or takes: trust, affection, respect, fear, debt.
   1 to 3 is passing, 4 to 6 matters, 7 to 9 is big, 10 changes a life. A small kindness is trust 1. Real help 3. A life saved 7 or 8, debt too. A fright is fear 2 to 4 and trust -1 to -3.
-  Look at what they already carry. A friend with much to thank the hero for is shaken, not turned: fear 1 or 2, trust 0. These are hard times: when the hero strikes down a villain or ends something unjust, friends and those it frees gain trust, affection, respect or debt, with no fear and no loss of trust. Fear and lost trust belong to enemies, or to harm done to the innocent or to their own people. Someone the hero has wronged does not melt at one kind word.
+  Look at what they already carry. A friend with much to thank the hero for is shaken, not turned: fear 1 or 2, trust 0. These are hard times: when the hero strikes down a villain or ends something unjust, friends and those it frees gain trust, affection, respect or debt, with no fear and no loss of trust. Fear and lost trust belong to enemies, or to harm done to the innocent or to their own people. A friend's trust falls only for betrayal or harm to them or theirs, never for a disagreement.
+  When a problem has been solved, put the numbers of every fact about it in settled_facts or ended_facts, so it is not raised again.
   core is true only for what this person would never forget: a life saved, a child fed, a home lost, a true betrayal. Most is not core and fades.
 - ended_facts: numbers of facts that have simply stopped being true. settled_facts: numbers of matters now over but still true.
 
