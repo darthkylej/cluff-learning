@@ -46,3 +46,10 @@ test('life poured into a field makes it grow', () => {
   assert.equal(v.what, 'Growing the field'); assert.equal(v.spell.energy, 1.7e11); assert.ok(R.cast(me, v.spell, 'true', { things: [] }).worked); assert.equal(me.gems[0].held, 2e13 - 1.7e11);
   for (const t of ['Ask Tam how the crops grow', 'could my gem make the field grow?', 'walk to the field']) assert.equal(T.worksOf(w(), t), null, t);
 });
+
+test('a flight names where it lands', () => {
+  const spots = [{ id: 'a', name: 'The Castle Yard' }, { id: 'b', name: "The King's Hall" }, { id: 'c', name: "The Yard of Veck's Fort" }, { id: 'd', name: "Veck's Office" }];
+  assert.equal(R.flownTo('Fly with pell and ivo back to the castle, leaving everyone else behind', spots), 'b');
+  assert.equal(R.flownTo('fly us to the fort', spots), 'c');
+  assert.equal(R.flownTo('fly high into the clouds', spots), null);
+});
