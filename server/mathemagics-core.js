@@ -138,6 +138,15 @@ export function asksMagic(text, form, thing) {
   return !!DOES[form]?.test(t) || String(thing || '').toLowerCase().split(/[^a-z]+/).some(w => w.length > 2 && !['the', 'and', 'with'].includes(w) && new RegExp(`\\b${w}`, 'i').test(t));
 }
 
+// Heat or cold put into a living body does what it truly does, whoever it is.
+export function onBody(s, people) {
+  const named = n => String(n || '').toLowerCase().replace(/^(?:the|a|an) /, ''), p = list(people).find(q => named(q.name) === named(s?.thing));
+  if (!p || !/^(heat|cool)$/.test(s.form) || !(s.change >= 30)) return '';
+  const hot = s.form === 'heat';
+  return s.change >= 60 ? `This is a living body, and ${s.change} degrees of ${hot ? 'heat' : 'cold'} is far more than any body survives. ${p.name} dies of it here and now, whoever they are and whatever was planned for them. Say so plainly in one short sentence, describe nothing of the body, and show how others take it.`
+    : `This is a living body: ${p.name} is badly ${hot ? 'burned' : 'frozen'}, falls, and cannot fight or walk away. No gore.`;
+}
+
 export const gemRoom = g => g.cap - g.held;
 const fragile = place => list(place?.things).slice().sort((a, b) => (b.fragile || 0) - (a.fragile || 0))[0]?.name || 'the nearest breakable thing';
 

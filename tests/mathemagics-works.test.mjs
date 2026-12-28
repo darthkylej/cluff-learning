@@ -19,3 +19,10 @@ test('talk, threats and candle wax are left alone', () => {
 test('"mathemagically", even misspelled, is asking for magic', () => {
   for (const t of ['Gently move her out mathemagically', 'move her out mahemagically']) assert.ok(R.asksMagic(t, 'lift', 'Agnes'), t);
 });
+
+test('great heat on a person is not played down', () => {
+  const folk = [{ name: 'Lucan Sallow' }];
+  assert.match(R.onBody({ form: 'heat', thing: 'Lucan Sallow', change: 205 }, folk), /dies/);
+  assert.equal(R.onBody({ form: 'heat', thing: 'Lucan Sallow', change: 10 }, folk), '');
+  assert.equal(R.onBody({ form: 'heat', thing: 'the door', change: 205 }, folk), '');
+});
