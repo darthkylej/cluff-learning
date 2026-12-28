@@ -33,3 +33,10 @@ test('"incinerate" leaves nothing, whatever change the storyteller chose', () =>
   assert.equal(s.change, 1200); assert.match(s.vast, /ledger/);
   assert.equal(R.asAsh({ form: 'heat' }, 'warm the ledger').ash, undefined);
 });
+
+test('flying named friends takes all of them, not one', () => {
+  const here = [{ name: 'Pell' }, { name: 'Ivo Brand' }, { name: 'Wick' }, { name: 'Hamo', with: true }], text = 'Use magic to fly pell ivo and wick and yourself to confront the king';
+  const v = R.asFlight({ form: 'lift' }, text);
+  const s = R.asCompany({ form: v.form, speed: v.speed, mass: 30, thing: 'Wick' }, { party: [] }, text, here);
+  assert.equal(s.mass, 260); assert.ok(s.soft); assert.equal(here[3].with, false); assert.equal(here[2].with, true);
+});
