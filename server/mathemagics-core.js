@@ -157,7 +157,25 @@ export function saidGem(w, s, text) {
 }
 // What is called a gem is one: the hero can draw on it.
 export const isGemName = name => /\b(gem|gemstone|ruby|emerald|sapphire|diamond|opal|garnet|amethyst|topaz)\s*$/i.test(name || '');
-export const wantsAll = text => /\b(all|everything|every (?:bit|scrap|drop|last)|entire|whole)\b/i.test(text || '');
+// All the energy, and not merely "all of us" or "all the lamps".
+export const wantsAll = text => /\b(?:all|everything|every (?:bit|scrap|drop|last)|entire|whole)\b[^.!?,]{0,30}?\b(?:energy|joules?|power|stored|stores?|it holds|it has|in it|inside|heat)\b|\b(?:energy|joules?|power)\b[^.!?,]{0,20}?\ball\b|\b(?:use|release|unleash|pour|spend|dump|give|draw|empty)\w*\b[^.!?,]{0,20}?\b(?:everything|all of it|it all|the lot)\b|\bempty\w*\b[^.!?,]{0,30}?\b(?:gems?|stones?)\b|\b(?:all|everything) (?:of )?(?:my|the|its) (?:\w+ )?gems?\b/i.test(text || '');
+
+// Thrown is a push, however the storyteller counted it.
+export function asFlight(v, text) {
+  const t = String(text || '');
+  if (['lift', 'push'].includes(v.form) && /\b(?:catapult|launch|fling|hurl)\w*/i.test(t)) { v.form = 'push'; if (/\b(?:incredibl\w+|great|tremendous|huge|enormous|fast|speed)\b/i.test(t)) v.speed = Math.max(Number(v.speed) || 0, 30); }
+  return v;
+}
+// Moving the whole company moves all their weight. Landing them softly takes the motion back into the gem.
+const COMPANY = /\b(?:all of (?:you|us)|us all|we all|everyone|everybody|ourselves|the (?:whole )?(?:group|party|company)|(?:two|three|four|five|six) of us)\b/i, HOWMANY = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export function asCompany(s, w, text) {
+  const t = String(text || ''); if (!s || !['push', 'lift'].includes(s.form)) return s;
+  if (/\b(?:land\w*|come down|touch(?:ing)? down|falls?)\b/i.test(t) && /\b(?:soft\w*|gentl\w*|safe\w*|absorb\w*|cushion\w*)\b/i.test(t)) s.soft = 'At the end of the flight the hero draws the motion back out into the gem, exactly as much as went in, so whatever flew comes down softly and nobody is hurt. Tell the flight and the landing both, and where they come down.';
+  const n = list(w.party).reduce((a, p) => a + (p.count || 1), 0); if (!n || !COMPANY.test(t)) return s;
+  s.mass = 50 + 70 * n; s.thing = `the ${HOWMANY[n + 1] || n + 1} of you`; s.id = undefined; s.unweighed = false; s.group = true;
+  s.energy = tidy(s.form === 'push' ? 0.5 * s.mass * s.speed ** 2 : s.mass * 10 * s.height);
+  return s;
+}
 export const heldIn = gems => tidy(gems.reduce((n, g) => n + g.held, 0));
 
 // Where the energy would run: gems if they can do it, else the heart.
@@ -199,8 +217,8 @@ export function cast(w, s, quality, place) {
   if (r.gem) {
     law('gem');
     for (const { gem, n } of r.shares) {
-      if (!r.through) gem.held = tidy(gem.held + (r.flow === 'take' ? n : -n));
-      out.notes.push(`${n} joules ${r.through ? 'ran through' : r.flow === 'take' ? 'went into' : 'came out of'} ${gem.name}. It now holds ${gem.held} of ${gem.cap}.`);
+      if (!r.through && !s.soft) gem.held = tidy(gem.held + (r.flow === 'take' ? n : -n));
+      out.notes.push(s.soft ? `${n} joules came out of ${gem.name} for the flight and went back into it at the landing. It still holds ${gem.held}.` : `${n} joules ${r.through ? 'ran through' : r.flow === 'take' ? 'went into' : 'came out of'} ${gem.name}. It now holds ${gem.held} of ${gem.cap}.`);
     }
   } else {
     w.strain = tidy(w.strain + s.energy);

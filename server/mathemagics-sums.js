@@ -229,7 +229,7 @@ export function stepsOf(s, o) {
   if (solid && opt.rand() < 0.25) solve = 'mass'; else if (solid) { solve = 'weighed'; s.mass = solid.mass; steps.push(...weighSteps(s, solid)); }
   const power = [powerStep(s, { ...opt, solve })].flat();
   if (opt.wave) { const wave = waveStep(s, opt.seen, opt.rand); steps.push(...(wave.last ? [...power, wave] : [wave, ...power])); } else steps.push(...power);
-  if (s.form === 'push' && opt.known && !opt.wave && s.mass >= 0.5 && opt.rand() < 0.35) { const back = recoilStep(s); if (back) { steps.push(back); s.recoil = back.answer; } }
+  if (s.form === 'push' && opt.known && !opt.wave && !s.group && s.mass >= 0.5 && opt.rand() < 0.35) { const back = recoilStep(s); if (back) { steps.push(back); s.recoil = back.answer; } }
   s.weighs = !!solid; return steps;
 }
 // Close enough counts: 5% is clean, so 9.8 and 10 both work. 20% wobbles.
