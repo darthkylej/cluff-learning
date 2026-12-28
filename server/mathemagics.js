@@ -32,6 +32,7 @@ import * as T from './mathemagics-practice.js';
 import * as K from './mathemagics-record.js';
 
 const MODEL = 'claude-haiku-5-5';
+const KEEPER_MODEL = 'claude-sonnet-5-6';    // the record keeper: who is where, and what is settled
 const MONTHLY_CAP = 50;                 // dollars a month, everyone together
 const PER_DAY = 50;                     // turns a day, each reader. Looking around is not counted.
 const TEXT_MAX = 600;
@@ -730,8 +731,19 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const { w, map } = S, here = S.place.people.concat(w.party), rec = map.rec; S.page = story;
     let k = {}; const { text, ids } = packet(S, here, past.slice(-4), true);
     try {
-      const t0 = Date.now(), res = await claude(env, { max_tokens: 1100, system: [{ type: 'text', text: teacherHere(L, here) ? `${KEEPER}\n\n${TEACH}` : KEEPER, cache_control: { type: 'ephemeral' } }], tools: [KEEP_TOOL], tool_choice: { type: 'tool', name: 'record' }, messages: [{ role: 'user', content: `THE RECORD, as it stood before this page:\n${text}\n\nWHAT THE HERO SET OUT TO DO: ${S.aim || 'nothing in particular'}${note ? `\nWHAT THE RULES DECIDED: ${note}` : ''}\n\nTHE PAGE:\n${story}` }] });
-      const d = await res.json(); await spend(env, uid, 'record', d.usage || {}, null, Date.now() - t0); k = (d.content || []).find(c => c.type === 'tool_use')?.input || {};
+      const t0 = Date.now(), asked = { system: [{ type: 'text', text: teacherHere(L, here) ? `${KEEPER}\n\n${TEACH}` : KEEPER, cache_control: { type: 'ephemeral' } }], tools: [KEEP_TOOL], messages: [{ role: 'user', content: `THE RECORD, as it stood before this page:\n${text}\n\nWHAT THE HERO SET OUT TO DO: ${S.aim || 'nothing in particular'}${note ? `\nWHAT THE RULES DECIDED: ${note}` : ''}\n\nTHE PAGE:\n${story}` }] };
+      // Sonnet cannot be made to call a tool, and always thinks. If it fails or only talks, the storyteller's model keeps the record.
+      let d = null, by;
+      try {
+        const res = await claude(env, { ...asked, model: KEEPER_MODEL, max_tokens: 8000, thinking: { type: 'adaptive' }, output_config: { effort: 'low' }, tool_choice: { type: 'auto' }, messages: [{ role: 'user', content: `${asked.messages[0].content}\n\nAnswer only by calling the record tool.` }] }, 45000);
+        d = await res.json(); by = KEEPER_MODEL; await spend(env, uid, 'record', d.usage || {}, null, Date.now() - t0, by);
+        if (!d.content?.some(c => c.type === 'tool_use')) d = null;
+      } catch (e) { console.error('Record keeper fell back', String(e)); d = null; }
+      if (!d) {
+        const res = await claude(env, { ...asked, max_tokens: 1100, tool_choice: { type: 'tool', name: 'record' } });
+        d = await res.json(); await spend(env, uid, 'record-small', d.usage || {}, null, Date.now() - t0);
+      }
+      k = (d.content || []).find(c => c.type === 'tool_use')?.input || {};
       // Names that will be on the reader's screen pass the same check as the page itself.
       const names = G.shownIn({ promise: k.promise, newway: k.newway, at: { place: k.place, way: k.way }, things: k.things, move: k.move, arrive: (k.arrive || []).map(a => ({ name: a.name })), people: (k.people || []).map(p => ({ name: p.name })) }), v = names.replace(/[ /]/g, '') ? await judge(env, uid, 'written', names) : { category: 'ok' };
       if (v.category !== 'ok') { await flag(env, uid, { ...v, side: 'written' }, names); k = {}; }
