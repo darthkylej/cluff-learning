@@ -26,3 +26,10 @@ test('great heat on a person is not played down', () => {
   assert.equal(R.onBody({ form: 'heat', thing: 'Lucan Sallow', change: 10 }, folk), '');
   assert.equal(R.onBody({ form: 'heat', thing: 'the door', change: 205 }, folk), '');
 });
+
+test('"incinerate" leaves nothing, whatever change the storyteller chose', () => {
+  const v = R.asAsh({ form: 'heat' }, 'Incinerate sallow mathemagically as well as the ledger');
+  const s = R.ashSpell({ form: 'heat', thing: 'Lucan Sallow', mass: 70, c: 1300, change: 10, energy: 1 }, v, 'Incinerate sallow as well as the ledger');
+  assert.equal(s.change, 1200); assert.match(s.vast, /ledger/);
+  assert.equal(R.asAsh({ form: 'heat' }, 'warm the ledger').ash, undefined);
+});
