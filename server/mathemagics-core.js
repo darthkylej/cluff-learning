@@ -552,7 +552,7 @@ export function strangers(story, seen, known) {
   return out.slice(0, 4);
 }
 // The hero means to be somewhere else, so it is worth asking where the page left them.
-export const setsOut = text => /\b(go(ing)?|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
+export const setsOut = text => /\b(go(ing)?|fly(ing)?|flight|soar|glide|catapult|launch|land(?!\s+of)|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 
 // "The merchant's yard" is not the yard of the fort. Returns whose it is, if the place picked belongs to somebody else.
 // Their first sentence says what they are; later ones may tell whom they deal with.

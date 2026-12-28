@@ -105,7 +105,7 @@ Then the story.
 const KEEPER = `You keep the record of an adventure story. The hero is "you". You are given the scene as it stood, with ids, the last pages, and THE PAGE that has just been written. Report only what THE PAGE shows has changed. Leave out everything that did not change. Most pages change little.
 
 WHERE
-- where is "same" unless THE PAGE itself shows the hero leaving and standing somewhere else at its end. A place that is mentioned, seen, planned or pointed at is not a move. Walking about in the same room, yard or riverbank is the same place. Another room is a new place.
+- where is "same" unless THE PAGE itself shows the hero leaving and standing somewhere else at its end. A place that is mentioned, seen, planned or pointed at is not a move. Walking about in the same room, yard or riverbank is the same place. Another room is a new place. Flying, riding or sailing off and coming down somewhere else is a move: if no listed way leads there, where is "new".
 - If they moved, proof is the sentence of THE PAGE that shows the hero doing it, copied word for word.
 - where is the id of a listed way they went through, or "new" with place, way and land filled in.
 
@@ -719,7 +719,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   }
   const onward = (env, uid, S) => async () => { await lookAhead(env, uid, S); await checkAgain(env, uid, S); };
   // The storyteller only tells. A second reader looks at every page and reports what changed; the code checks it and writes it down.
-  const MOVED = /\byou(?:r)?\b[^.!?]*\b(?:go|step|walk|climb|run|slip|cross|ride|follow|enter|leave|pass|duck|crawl|drop|fall|land|scramble|tumble|stumble|hurry|sprint|come|came|reach|arrive|emerge|push|squeeze|dive|swim|jump|stand|carr|drag|haul|lead|led|march|race|head|roll|slide|sail|row|spill|burst)\w*/i;
+  const MOVED = /\byou(?:r)?\b[^.!?]*\b(?:go|step|walk|climb|run|slip|cross|ride|follow|enter|leave|pass|duck|crawl|drop|fall|land|scramble|tumble|stumble|hurry|sprint|come|came|reach|arrive|emerge|push|squeeze|dive|swim|jump|stand|carr|drag|haul|lead|led|march|race|head|roll|slide|sail|row|spill|burst|fly|flies|flew|soar|glide|swoop|hurtle|streak|descend|settle|stagger|(?:boots|feet) (?:touch|hit|meet))\w*/i;
   const plainText = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   async function keep(env, uid, S, L, past, story, result, news, note = '') {
     const { w, map } = S, here = S.place.people.concat(w.party), rec = map.rec; S.page = story;
