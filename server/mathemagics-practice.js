@@ -156,8 +156,23 @@ export function castFor(people, casts) {
    said: what the hero typed before this, for "make it truly melt". null when it is only talk. */
 const WORKS = [[/\b(?:castle|fort|keep|fortress)\b/, 4000000], [/\btower\b/, 500000], [/\b(?:prison|jail|gaol|debtors['’]? house|house|building|mill|inn|cottage|hall)\b/, 200000], [/\bwalls?\b/, 30000], [/\b(?:gate|portcullis|iron door)\b/, 300]];
 const PER_KG = 1400000;
+/* Life given to growing things: "pour energy into the field and make it lush". */
+const GROWN = [[/\b(?:fields?|crops?|grain|wheat|barley|farm)\b/, 10000], [/\b(?:orchard|meadow|pasture)\b/, 8000], [/\b(?:garden|vegetables?)\b/, 200], [/\b(?:forest|wood(?:s|land))\b/, 100000]];
+const PER_M2 = 17000000;
+function growthOf(w, t) {
+  if (!/\b(?:lush|grow\w*|flourish\w*|prosper\w*|ripen\w*|bloom\w*|life energy|fertile|abundant)\b/.test(t) || LINES.test(t) || /\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|explain|teach|show|wonder|look|watch|wait|command|order)\b/.test(t) || !/\b(?:energy|gems?|magic|mathemagic\w*|joules?)\b/.test(t)) return null;
+  const hit = GROWN.find(([r]) => r.test(t)); if (!hit) return null;
+  const name = `the ${hit[0].exec(t)[0]}`, area = hit[1], J = area * PER_M2, gems = w.gems || [], named = gems.filter(g => t.includes(g.name.toLowerCase().replace(/^(a|an|the) /, ''))), gem = (named.length ? named : gems).slice().sort((a, b) => b.held - a.held)[0]; if (!gem || gem.held < J) return null;
+  return { J, what: `Growing ${name}`, say: `You feel for every root in ${name} at once, thousands of them, waiting to be fed.`,
+    fact: `The hero poured life into ${name} with mathemagic. It is lush, healthy and heavy with a rich harvest.`,
+    spell: { form: 'light', flow: 'give', thing: name, stuff: 'life', mass: area, energy: J, from: gem.name, to: '', words: `life poured into all ${show(area)} square meters of ${name}`,
+      vast: `This is a great work and it happens in full: ${name} comes alive as far as the eye can see. Water and sickness are no hindrance, roots drink deep, stems thicken, leaves turn dark green and the harvest stands tall, heavy and ripe. Nothing freezes, stiffens or floods. The people watching are delighted.` },
+    steps: [
+      { facts: ['One square meter of rich harvest holds 17,000,000 joules', `${cap1(name)} covers ${show(area)} square meters`], eq: 'E = area × each', say: 'Every square meter needs feeding.', ask: 'How many joules feed all of it?', unit: 'joules', answer: J, found: `It takes ${show(J)} joules`, hint: 'Multiply 17 by 1, then count all the zeros of both numbers.' }] };
+}
 export function worksOf(w, text, said = []) {
   const t = String(text || '').toLowerCase(), melting = x => /\b(?:melt\w*|molten|lava)\b/.test(x);
+  const grown = growthOf(w, t); if (grown) return grown;
   if (!melting(t) || LINES.test(t) || /\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|threaten|warn|explain|teach|show|wonder|look|watch|wait|bellow|shout|yell|announce|command|order)\b|\b(?:could|would|might|going to|will|i['’]ll|about to)\b|\b(?:wax|candle|snow|ice|lead|coin|lock|hinge|nail|butter)\b/.test(t)) return null;
   const found = x => WORKS.find(([r]) => r.test(x)); let hit = found(t), where = t;
   if (!hit && /\b(?:it|this place|the place|the stones?)\b/.test(t)) for (const old of said.slice().reverse()) { const o = String(old).toLowerCase(); if (melting(o) && (hit = found(o))) { where = o; break; } }

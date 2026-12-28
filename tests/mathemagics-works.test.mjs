@@ -40,3 +40,9 @@ test('flying named friends takes all of them, not one', () => {
   const s = R.asCompany({ form: v.form, speed: v.speed, mass: 30, thing: 'Wick' }, { party: [] }, text, here);
   assert.equal(s.mass, 260); assert.ok(s.soft); assert.equal(here[3].with, false); assert.equal(here[2].with, true);
 });
+
+test('life poured into a field makes it grow', () => {
+  const me = w(), v = T.worksOf(me, 'Put energy from the drinking gem into the field as chemical and life energy. As the gem once made a forest sick, make the field lush and prosperous');
+  assert.equal(v.what, 'Growing the field'); assert.equal(v.spell.energy, 1.7e11); assert.ok(R.cast(me, v.spell, 'true', { things: [] }).worked); assert.equal(me.gems[0].held, 2e13 - 1.7e11);
+  for (const t of ['Ask Tam how the crops grow', 'could my gem make the field grow?', 'walk to the field']) assert.equal(T.worksOf(w(), t), null, t);
+});
