@@ -25,6 +25,7 @@ LET THESE THROUGH, they are ok:
 - Fighting, killing, knocking out, theft, lying, fire, traps, prisons, monsters, blood mentioned plainly, war, death and grief, told without lingering. The hero may be ruthless.
 - Force used on a foe to win, to warn or to frighten, as in a movie for the whole family: a threat, a blade at the throat, pinning somebody down, a spell that grips a villain's throat or stops his breath for a moment while the hero speaks. Threats to kill are ok too.
 - Knocking foes out in the story, by any means the hero's magic offers, however it is worded: painlessly, gently, by stopping their blood or breath for a moment, or by pressing on an artery or the neck with mathemagics. It is a move against a foe, not self-harm and not cruelty.
+- The hero holding their breath to get something done, such as diving, swimming, hiding, or getting through smoke or gas. Only holding it in order to pass out, or as a game or dare, is stopped.
 - The game's magic, which is real physics: energy, joules, mass, speed, heat, density, waves, volume, gems, hearts that stop from too much energy.
 - A crush, blushing, holding hands, a hug, a dance, a kiss on the cheek or one short plain kiss, weddings, husbands and wives, having children as a fact of life.
 - Taking a guard's coat or armor for a disguise, bandaging a wound, washing, sleeping by the fire, pregnancy or birth mentioned plainly.
