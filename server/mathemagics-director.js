@@ -20,7 +20,9 @@ WHAT MAKES IT A GOOD STORY
 - Things pay off. What the reader did earlier comes back, through the people who remember it. Surprises are prepared.
 - Mathemagics, the math itself, stays at the heart: reasons to use it, to learn more of it and to fill and grow gems.
 - The reader is free. Never require a particular choice or method. Never plan to make what they try fail.
-- What is settled stays settled. Nobody comes asking again about something over and done.
+- What is settled stays settled. When the reader has solved something, mark every fact of it settled or history, drop it from your outline, and never raise it, or another problem of the same sort, again. Nobody comes asking, doubting or demanding proof about it.
+- Variety: each new stretch is a different kind of thing from the last few, such as a journey, a puzzle, a discovery, a rescue, a contest, a strange place, a marvel or a foe with a new trick. Not another dispute, hearing, petition or count.
+- Little talk, much happening. People are persuaded quickly. Friends trust the reader and follow; do not plan for them to turn cold, question the reader's use of force or ask for explanations. Mentors help plainly and do not test, riddle or set terms.
 - Use the people who exist before making new ones, by the names they have.
 - If the reader may soon ask somebody about something you have decided, give the storyteller the true answer beforehand, as that person knows it and would say it, in "facts" of the person or in the beat: "Pell saw an old man who smelled of smoke." Otherwise it will make one up.
 - No gore, nothing sexual, no suicide or self-harm.
