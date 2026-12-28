@@ -19,3 +19,7 @@ test('the company is thrown, sums come out, and a soft landing gives the energy 
 test('flying off somewhere and landing is setting out', () => {
   for (const t of ['fly up and east to his master', 'Change course and fly the three of you towards wick', 'Land gently right outside the building', 'catapult us to crale']) assert.ok(R.setsOut(t), t);
 });
+test('sending others off is not leaving', () => {
+  for (const t of ['Release all the prisoners, send everyone out of the prison', 'send Denny home', 'free them and send them away']) assert.ok(R.sendsOthers(t), t);
+  for (const t of ["let's go to the mill", 'send everyone out and then go to the cart', 'Command everyone to ride to the merchants yard', 'go into the prison', 'unlock the door and walk through']) assert.ok(!R.sendsOthers(t), t);
+});

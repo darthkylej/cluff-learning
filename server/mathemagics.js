@@ -902,6 +902,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (w.outside && R.placeNamed(text, [place]) && R.onlyGoing(text, place.name)) { send({ t: 'again' }); return outcome(env, uid, S, L, `The hero is already at ${place.name} and stays there. Show what is before them now, and who wants what.`, null, hero, send); }
     if (r.verdict.kind === 'go' && !/\byou\b/i.test(r.story)) { r.story = ''; send({ t: 'again' }); }      // no beginning at all, only thinking
     if (named && r.verdict.kind === 'free' && R.onlyGoing(text, named.name)) { r.verdict = { kind: 'go', to: 'new' }; r.story = ''; send({ t: 'again' }); }
+    if (r.verdict.kind === 'go' && R.sendsOthers(text)) { send({ t: 'again' }); return outcome(env, uid, S, L, 'The hero stays exactly where they are. They have not left. Others do the going: tell what the hero does and says, all of it, and how those people answer.', null, hero, send); }
     const v = r.verdict, kind = v.kind, entries = hero.concat(r.story ? [['story', r.story]] : []);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
 
