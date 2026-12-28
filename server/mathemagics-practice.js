@@ -151,3 +151,24 @@ export function castFor(people, casts) {
   const told = []; for (const c of castersOf(people)) { let n = Math.max(0, Math.min(60, Math.floor(Number(casts?.[c.id]) || 0))), used = 0; const p = people.find(q => q.id === c.id), g = gemOf(p); while (n-- > 0 && g.held >= LEAST) { const J = Math.min(SPEND, g.held); g.held = r2(g.held - J); used = r2(used + J); } if (used) told.push({ name: p.name, used, held: g.held, stone: g.name }); }
   return { news: told.map(t => `${cap1(t.name)} cast ${show(t.used)} joules. ${show(t.held)} left in the gem.`), note: told.map(t => `${t.name} fought beside the hero with mathemagics out of ${t.stone}, ${show(t.used)} joules of it, pushing and stopping things as the hero taught.`).join(' ') };
 }
+
+/* A whole building is not a few grams of wax. "Melt the prison into lava" is done to all of it.
+   said: what the hero typed before this, for "make it truly melt". null when it is only talk. */
+const WORKS = [[/\b(?:castle|fort|keep|fortress)\b/, 4000000], [/\btower\b/, 500000], [/\b(?:prison|jail|gaol|debtors['’]? house|house|building|mill|inn|cottage|hall)\b/, 200000], [/\bwalls?\b/, 30000], [/\b(?:gate|portcullis|iron door)\b/, 300]];
+const PER_KG = 1400000;
+export function worksOf(w, text, said = []) {
+  const t = String(text || '').toLowerCase(), melting = x => /\b(?:melt\w*|molten|lava)\b/.test(x);
+  if (!melting(t) || LINES.test(t) || /\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|threaten|warn|explain|teach|show|wonder|look|watch|wait|bellow|shout|yell|announce|command|order)\b|\b(?:could|would|might|going to|will|i['’]ll|about to)\b|\b(?:wax|candle|snow|ice|lead|coin|lock|hinge|nail|butter)\b/.test(t)) return null;
+  const found = x => WORKS.find(([r]) => r.test(x)); let hit = found(t), where = t;
+  if (!hit && /\b(?:it|this place|the place|the stones?)\b/.test(t)) for (const old of said.slice().reverse()) { const o = String(old).toLowerCase(); if (melting(o) && (hit = found(o))) { where = o; break; } }
+  if (!hit) return null;
+  const name = `the ${hit[0].exec(where)[0]}`, kg = hit[1], J = kg * PER_KG, gems = w.gems || [], named = gems.filter(g => t.includes(g.name.toLowerCase().replace(/^(a|an|the) /, ''))), gem = (named.length ? named : gems).slice().sort((a, b) => b.held - a.held)[0]; if (!gem || gem.held < J) return null;
+  const back = /\b(?:recover|reclaim|absorb|take (?:the heat |it )?back|back (?:in)?to)\b/.test(`${t} ${where}`);
+  return { J, what: `Melting ${name}`, say: `You face ${name} and take in all of it at once, stone, timber and iron, one great weight waiting to be counted.`,
+    fact: `The hero melted ${name} into a pool of ${back ? 'rock that cooled to black slag as the heat was drawn back' : 'molten rock and iron'} with mathemagic. It is gone.`,
+    spell: { form: 'heat', flow: 'give', thing: name, stuff: 'stone', mass: kg, energy: J, from: gem.name, to: '', words: `all of ${name}, ${show(kg)} kilograms of stone and iron, melted into lava`, ...(back ? { recover: true, soft: 'Then the hero draws the heat back into the gem, and the pool of lava goes dark and sets hard as black glass.' } : {}),
+      vast: `This is a great work and it happens in full: ${name} slumps and runs into a glowing pool, walls, roof, bars and all. Whoever the pages show safely outside is unhurt, though the heat drives them back. Anyone the pages show still inside dies in an instant: say who, plainly and in one short sentence, describe nothing of their body, and show how the others take it. Nothing of the building is left standing.` },
+    steps: [
+      { facts: ['Stone must be heated 1,250 degrees before it melts', 'Each kilogram takes 800 joules for each degree', 'Then melting it takes 400,000 joules more for each kilogram'], eq: 'E = c × change + L', say: 'First, what one kilogram needs.', ask: 'How many joules melt one kilogram of stone?', unit: 'joules', answer: PER_KG, found: `Each kilogram takes ${show(PER_KG)} joules`, hint: '800 times 1,250, then add 400,000.' },
+      { facts: [`${cap1(name)} weighs ${show(kg)} kg`, `Each kilogram takes ${show(PER_KG)} joules`], eq: 'E = m × each', say: 'Now all of it.', ask: 'How many joules is that?', unit: 'joules', answer: J, found: `It takes ${show(J)} joules`, hint: 'Multiply the front digits first, then count the zeros of both.' }] };
+}
