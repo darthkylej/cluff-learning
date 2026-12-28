@@ -147,6 +147,16 @@ export function onBody(s, people) {
     : `This is a living body: ${p.name} is badly ${hot ? 'burned' : 'frozen'}, falls, and cannot fight or walk away. No gore.`;
 }
 
+// "Incinerate it", "turn it to dust": enough heat to leave nothing, however small the storyteller made it.
+const ASH = /\b(?:incinerat\w*|disintegrat\w*|vapou?ri[sz]\w*|obliterat\w*)\b|\b(?:to|into)\s+(?:a\s+pile\s+of\s+)?(?:ash(?:es)?|dust|cinders)\b|\bburn\w*\b[^.!?]{0,40}?\b(?:to nothing|away completely|to a crisp)\b/i;
+export function asAsh(v, text) { if (ASH.test(String(text || ''))) { v.form = 'heat'; v.ash = true; } return v; }
+export function ashSpell(s, v, text) {
+  if (!s || !v.ash) return s;
+  s.change = 1200; s.energy = tidy(s.mass * s.c * s.change);
+  s.vast = `This destroys ${s.thing} completely: it is ash and dust in a moment, whoever holds or guards it, and nothing of it can be saved or read. Everything else the hero named to be destroyed in these words goes the same way: "${line(text, 200)}". Nothing else is harmed. Say so plainly, describe nothing of any body, and show how others take it.`;
+  return s;
+}
+
 export const gemRoom = g => g.cap - g.held;
 const fragile = place => list(place?.things).slice().sort((a, b) => (b.fragile || 0) - (a.fragile || 0))[0]?.name || 'the nearest breakable thing';
 
