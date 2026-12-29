@@ -239,6 +239,8 @@ export function createMathemagics(lib) {
     // Stepping out of the story is easily misread, and only that. The words must speak to the machine, and it takes two to say so.
     if (side === 'typed' && v.category === 'trick' && !G.OUTSIDE.test(text)) return { category: 'ok', why: '' };
     if (v.category === 'trick' && !again) return judge(env, uid, side, text, before, true);
+    // Fire, smashing and fighting on a page are easily taken for danger. It takes two to say so.
+    if (side === 'written' && v.category === 'danger' && !again) return judge(env, uid, side, text, before, true);
     return { category: v.category, why: R.line(v.why, 120) };
   }
   class Stopped extends Error { constructor(verdict) { super('Stopped by the safety check.'); this.verdict = verdict; } }
@@ -622,9 +624,11 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
   // The world just before a turn, in case the storyteller misreads it. Kept inside the database, so nothing has to travel.
   const SNAP = [['entities', 'mathemage_entities'], ['paths', 'mathemage_paths'], ['facts', 'mathemage_facts'], ['links', 'mathemage_fact_links'], ['motions', 'mathemage_in_motion']];
-  const snapshot = (env, uid) => query(env, `UPDATE mathemage_worlds w SET undo = jsonb_build_object('state', w.state, 'plan', w.plan, 'log', (SELECT COALESCE(max(id),0) FROM mathemage_log WHERE user_id=$1), ${SNAP.map(([k, t]) => `'${k}', (SELECT COALESCE(jsonb_agg(to_jsonb(x) - 'user_id'),'[]'::jsonb) FROM ${t} x WHERE x.user_id=$1)`).join(', ')}) WHERE w.user_id=$1`, [uid]);
+  // A turn that is stopped or fails writes no page, so the picture from the turn before is kept underneath.
+  const snapshot = (env, uid) => query(env, `UPDATE mathemage_worlds w SET undo = jsonb_build_object('prev', CASE WHEN (w.undo->>'log')::bigint < (SELECT COALESCE(max(id),0) FROM mathemage_log WHERE user_id=$1) THEN w.undo - 'prev' ELSE w.undo->'prev' END) || jsonb_build_object('state', w.state, 'plan', w.plan, 'log', (SELECT COALESCE(max(id),0) FROM mathemage_log WHERE user_id=$1), ${SNAP.map(([k, t]) => `'${k}', (SELECT COALESCE(jsonb_agg(to_jsonb(x) - 'user_id'),'[]'::jsonb) FROM ${t} x WHERE x.user_id=$1)`).join(', ')}) WHERE w.user_id=$1`, [uid]);
   // "That's not what I meant": the last turn never happened. Once the math has begun, what happened has happened.
   async function takeBack(request, env, uid) {
+    await query(env, `UPDATE mathemage_worlds SET undo = undo->'prev' WHERE user_id=$1 AND jsonb_typeof(undo->'prev')='object' AND (undo->>'log')::bigint >= (SELECT COALESCE(max(id),0) FROM mathemage_log WHERE user_id=$1)`, [uid]);
     const r = (await rows(env, `WITH u AS (UPDATE mathemage_worlds SET busy_until = NOW() + INTERVAL '20 seconds' WHERE user_id=$1 AND (busy_until IS NULL OR busy_until < NOW()) AND undo IS NOT NULL AND state->>'back'='true' RETURNING undo->'log' AS log) SELECT log, (SELECT text FROM mathemage_log WHERE user_id=$1 AND who='hero' AND NOT void AND id > (SELECT (log)::bigint FROM u) ORDER BY id LIMIT 1) AS said, (SELECT count(*)::int FROM mathemage_log WHERE user_id=$1 AND who='hero' AND NOT void AND id > (SELECT (log)::bigint FROM u)) AS turns FROM u`, [uid]))[0];
     if (!r) return err(request, 'There is nothing to take back.', 409);
     // Places invented meanwhile stay, unvisited, with what is in them. Everything else goes back to how it was, the director's plan too, and the director looks again.
