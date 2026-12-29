@@ -30,6 +30,7 @@ import * as E from './mathemagics-enchant.js';
 import * as F from './mathemagics-fill.js';
 import * as T from './mathemagics-practice.js';
 import * as K from './mathemagics-record.js';
+import * as Z from './mathemagics-drill.js';
 
 const MODEL = 'claude-haiku-5-5';
 const KEEPER_MODEL = 'claude-sonnet-5-6';    // the record keeper: who is where, and what is settled
@@ -73,7 +74,7 @@ HOW TO WRITE
 THE WORLD'S LAWS
 - Energy is never made or lost, only moved. It always comes from somewhere and goes somewhere.
 - Everything has a cause. Danger can be seen coming.
-- Mathemagics is real, outlawed and feared. It works by exactness: say truly what a thing weighs, how far, how fast, and the world listens. Nobody around the hero will explain it unless their core says so.
+- Mathemagics is real, outlawed and feared. It works by sums solved true: name the thing and what you want of it, solve what it asks, and the world listens. Nobody around the hero will explain it unless their core says so.
 - Laws the hero has NOT worked out are listed for you. Never state one, never have anyone state one, unless a teacher is teaching it. The world may hint: a hum, a shiver, a thing that almost moves. Laws the hero knows can be spoken of plainly.
 
 SUITABLE FOR THE FAMILY
@@ -92,10 +93,10 @@ First one line of JSON, the verdict. Pick one kind:
 {"kind":"reflex","what":"slip the keys off his belt","risk":"easy|fair|hard|desperate","through":""} a quick physical risk with something to lose if it fails: sneaking past someone, snatching, climbing, dodging, forcing a door. Lifting, shoving or prying something by hand is this too, never a spell, unless they speak of mathemagics.
    For reflex, fight and spell: through is the id of the way out only if the hero's own words say they go through it right now. Otherwise empty. Throwing, pulling, breaking or holding something is never going through.
 {"kind":"fight","foe":{"name":"the kennel wolf","art":"rat|wolf|bat|spider|bandit|thief|golem|serpent|lurker","toughness":1}} the hero attacks someone who can fight back, or is attacked. Toughness 1 to 5, a guard is 3.
-{"kind":"spell","form":"one of the KINDS below","thing":"the iron bar","mass":6,"height":0.5,"speed":0,"stuff":"iron|water|wood|stone|air|cloth|flesh|other","change":0,"reach":"near|far","from":"","to":"","through":""} the hero tries mathemagics with some exactness: a number, an amount, weighing, measuring or working it out. If they name a weight, a height, a speed or an energy for the thing they move, it is a spell and never a reflex, also when they lay a hand on it. mass in kg, height in meters, speed in meters a second, change in degrees. reach is near if the hero is touching or holding it, or could simply step up and lay a hand on it. It is far if it is across a gap, too high, moving away, or a person who is not letting the hero close. If the hero throws or shoots something they hold, the thing is what they hold, and that is near. from and to are where the hero said the energy comes from and goes to, empty if they didn't say.
+{"kind":"spell","form":"one of the KINDS below","thing":"the iron bar","mass":6,"height":0.5,"speed":0,"stuff":"iron|water|wood|stone|air|cloth|flesh|other","change":0,"reach":"near|far","from":"","to":"","through":""} the hero tries mathemagics: a thing and what should happen to it, with numbers or without. If they name a weight, a height, a speed or an energy for the thing they move, it is a spell and never a reflex, also when they lay a hand on it. mass in kg, height in meters, speed in meters a second, change in degrees. reach is near if the hero is touching or holding it, or could simply step up and lay a hand on it. It is far if it is across a gap, too high, moving away, or a person who is not letting the hero close. If the hero throws or shoots something they hold, the thing is what they hold, and that is near. from and to are where the hero said the energy comes from and goes to, empty if they didn't say.
    KINDS, by what the energy does: lift raise a thing. fall catch or soften a thing coming down. push throw, slide or start a thing moving. stop take the motion out of a thing. heat, cool change how hot it is. melt, freeze ice, water or wax. light make a glow, a flash or a glare. dark drink the light of a lamp or fire. sound a bang, a voice from nowhere, a hum. hush swallow a noise. slick make a thing slide as if on ice. grip make a slipping thing hold. spring bend a bow, a latch, a bar or a branch. spark a small jolt from the hand. lightning call or throw a true bolt of lightning, which is always a spell, never a fight or a reflex: thing is what it strikes, and reach may be far. wind a gust of air. shape carve, split off or move a piece of stone, wood or earth. Choose by what they want to happen, never force light, sound, wind or a spark into push. For light, sound, wind and spark the thing is that light, sound, wind or spark, and reach is near.
    Setting something or someone alight by mathemagics is a spell, form heat: thing is what catches, such as "the riders' cloaks", stuff cloth, mass 0.01 kg for each cloak or sleeve (only the patch that catches), change 250, reach far if it is not in their hands.
-{"kind":"hum"} the hero wishes for magic with no exactness at all, and "It only listens to a true number" is not yet among the Laws they KNOW. Once they know it, a wish with a clear target and a clear effect is a spell, even with no number in it: they will be asked for the numbers. The air hums and nothing moves, as if waiting for them to say it properly.
+{"kind":"hum"} the hero wishes for magic with no clear thing or no clear effect. The air hums and nothing moves, as if waiting for them to say what they mean. A wish with a clear target and a clear effect is always a spell, with or without numbers.
 {"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Out of doors, setting out for a place that is not listed but that the story has named, or that must truly lie near, is this too: "way":{"name":"the road up to the fort","place":"The Gate of the Fort","to":"","land":"fort"}. If it is truly one of the PLACES THEY KNOW, use that exact name as place. The merchant's yard is not the yard of the fort: if whose it is does not fit, it is a new place. Riding, walking or leading people somewhere is always go, never free. So is setting out to find, follow or fetch somebody when the story has told which way they went or where they are: go that way, or to that place. Never for a way they only wish were there, and never out of a locked or closed place. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following. Add "stay":["ids"] for anyone told to wait here or do something else, and "bring":["the gray horse"] for a horse, cart or boat from Things here that they take along.
 Speaking, shouting orders, bluffing and acting a part are free, never a spell, even with danger close.
 Any kind may also carry "need":{"kind":"person|group|thing","name":"","what":"a tired woman of forty who answers the door"}: the one new person, group or thing this page cannot do without, because the reader did something nobody planned. Knocking at a strange house, calling for help, asking who is passing by: if somebody not on the lists will speak or act on this page, need is required. Also when the hero goes to, looks for or calls people the pages have told of who are on no list, such as men who still hold out: need them, as a group, and let the hero find them on this very page. With go, they will be waiting where the hero is going. Most pages need nothing. The record is made first and then you write the page.
@@ -470,6 +471,18 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
     catch (e) { console.error('Look ahead failed', String(e)); }      // it is made on arrival instead
   }
 
+  // A great store of energy any reader may go looking for. What it is and where it lies is in the story's own lore.
+  async function seekGreat(env, uid, S, L, text) {
+    const g = L.great, { w, place, map } = S; if (!g?.id || !w.outside || place.id === g.id) return;
+    if (!new RegExp(g.match, 'i').test(text) || !/\b(find|seek|search|look for|go|where|hunt|follow|track|take|fly|walk|set out|journey|head|travel)\w*\b/i.test(text)) return;
+    if (place.exits.some(e => e.id === g.id)) return;
+    if (map.places.has(g.id)) { map.addWay(place.id, { name: g.way, to: g.id, land: g.art }); return; }
+    // A reader who already has it, or whose story put it somewhere else, keeps that one.
+    if ((await rows(env, `SELECT 1 FROM mathemage_entities WHERE user_id=$1 AND kind='thing' AND name ILIKE $2 LIMIT 1`, [uid, `%${g.thing.name.replace(/^(the|a|an) /i, '')}%`])).length) return;
+    const made = M.rowsFrom([{ id: g.id, name: g.name, art: g.art, look: g.look, trouble: g.trouble || '', gem: true, things: [g.thing], people: [], exits: [{ id: place.id, name: g.back || 'the way you came' }] }]);
+    const path = made.paths[0]; path[path.a === place.id ? 'name_a' : 'name_b'] = g.way; path.land = g.art;
+    await insertPlaces(env, uid, made, map.rec.page); map.add(made);
+  }
   /* ── What the AI is told ────────────────────────────────────── */
   const nums = o => Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(', ') || 'nothing yet';
   // The scene packet: who and what is here, and only the facts they bring along.
@@ -526,13 +539,17 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   }
 
   /* ── What the browser is told ───────────────────────────────── */
+  const rowsOr = async (env, q, args) => { try { return await rows(env, q, args); } catch (e) { console.error('Not there yet', String(e)); return []; } };
+  // Ten quick facts, timed by this player's own past speed.
+  const quick = async (env, uid, w) => Z.drill(await rowsOr(env, `SELECT op, a, b, streak, avg_ms FROM math_fact_stats WHERE user_id=$1`, [uid]), { ease: w.ease || 1 });
+  // One problem for a piece of magic, from what a parent has switched on.
+  const magic = async (env, uid, tier, about) => [Z.problem((await rowsOr(env, `SELECT topics FROM mathemage_math WHERE user_id=$1`, [uid]))[0]?.topics, tier, about)];
+  const DUE = 'QUICK MATH IS DUE. Unless the verdict is spell, go or care, the verdict is reflex (or fight) with "what" a short name for what the hero is doing, such as "persuade the captain" or "cross the yard", whatever it is, talking and looking too. Write exactly two short sentences, the hero just beginning.\n\n';
+
   function challengeView(w) {
     const p = w.pending; if (!p) return null;
-    if (p.kind === 'reflex') return { kind: 'reflex', what: p.what, risk: p.risk, n: R.RISK[p.risk].n };
-    if (p.kind === 'enchant' || p.kind === 'fill' || p.kind === 'practice' || p.kind === 'gift') return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
-    if (p.kind === 'fight') return { kind: 'fight', foe: { ...p.foe, pic: P.foePic(p.foe.name) }, bonus: R.weaponBonus(w), friends: w.party.map(x => x.name), casters: T.castersOf(w.party) };
-    if (p.stage === 'cast') return { kind: 'cast', what: p.what, done: (p.steps || []).map(s => s.found), ...R.weigh(w, p.spell) };
-    return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, p.at, p.tries) };
+    if (p.kind === 'reflex' || p.kind === 'fight') return { kind: 'quick', what: p.kind === 'fight' ? `Fight ${p.foe.name}` : p.what, probs: p.probs, ...(p.kind === 'fight' ? { foe: { ...p.foe, pic: P.foePic(p.foe.name) } } : {}) };
+    return { kind: 'sum', what: p.what, ...Q.askOf(p.steps, 0, p.tries), list: !!p.steps[0].answers };
   }
   function view(S, L) {
     const { w, place, map } = S;
@@ -629,6 +646,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (!r) return null;
     const L = await lore(env), w = upToDate(r.state, L), map = await loadMap(env, uid, w); if (!map.places.has(w.place)) { await free(env, uid); throw new Error('The place is missing.'); }
     const S = { w, map, place: map.own(w), plan: r.plan };
+    const old = w.pending; if (old && ((/^(reflex|fight)$/.test(old.kind) && !old.probs) || old.stage === 'cast')) w.pending = null;
     // A new plan is carried out here, inside a turn, so it is saved or taken back with it.
     if (r.plan?.stamp && r.plan.stamp !== w.planSeen) { try { await carryOut(env, uid, S); } catch (e) { console.error('The plan could not be carried out', String(e)); } w.planSeen = r.plan.stamp; }
     return S;
@@ -665,6 +683,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
   async function settle(env, uid, S, entries) {
     const { w, place } = S;
+    if (w.pending) Z.mathed(w);
     for (const p of place.people.filter(p => p.gone)) {
       const x = place.exits.find(e => e.id === p.gone) || R.find(place.exits, p.gone), to = await loadScene(env, uid, S.map, x && S.map.places.has(x.id) ? x.id : M.AWAY); delete p.gone;
       place.people = place.people.filter(q => q !== p); to.people.push(p);
@@ -812,6 +831,12 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const S = await begin(env, uid); if (!S) { send({ t: 'err', m: 'The last page is still being written.' }); return; }
     const { w, place, map } = S, L = await lore(env), here = place.people.concat(w.party), news = [];
     if (w.dead || w.pending) { await free(env, uid); send({ t: 'world', w: view(S, L), news }); return; }
+    w.quiet = (w.quiet || 0) + 1;
+    if (!env.NO_DRILL && Z.due(w)) {
+      await snapshot(env, uid); w.back = false; const say = 'You stand still and take a slow, careful look. The sharper your head, the more you will catch.';
+      w.pending = { kind: 'reflex', look: true, what: 'look around carefully', probs: await quick(env, uid, w), aim: 'Look around' };
+      send({ t: 'say', s: say }); const at = await settle(env, uid, S, [['hero', 'Look around'], ['story', say]]); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news }); return;
+    }
     S.justLooking = true; let r; const noticed = place.noticed || [], secret = noticed.length ? place.hidden[0] : null;
     // Read before it is shown. Twice out of voice, and the map speaks for itself.
     for (let n = 0; n < 2 && !(r && R.inVoice(r.story)); n++) r = await tell(env, uid, 'look', systemOf(L, [LOOK]), `${packet(S, here, await recent(env, uid, 4)).text}\n\nALREADY NOTICED here: ${noticed.join(' / ') || 'nothing yet'}\n${secret ? `The new thing they notice this time is a way out nobody would see at first: ${secret.name}.\n` : ''}NOW: you stand still and look around ${place.name}.`, false, () => {});
@@ -836,8 +861,14 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (w.dead || w.pending) { await free(env, uid); send({ t: 'world', w: view(S, L), news: [] }); return; }
     const chosen = place.exits.find(e => e.id === exit); if (chosen) text = /^back /.test(chosen.name) ? `Go ${chosen.name}` : `Go to ${chosen.name}`;
     const hero = [['hero', text]]; await snapshot(env, uid); w.back = true;
+    if (!chosen) await seekGreat(env, uid, S, L, text);
+    w.quiet = (w.quiet || 0) + 1; const isDue = !env.NO_DRILL && Z.due(w), lately = w.quiet < 3;
+    // Waits for the reader, with what was begun on the page.
+    const challenge = async (pending, entries) => { w.pending = { ...pending, probs: await quick(env, uid, w), aim: text }; const at = await settle(env, uid, S, entries); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); };
     // A way out chosen from the panel needs no guessing.
-    if (chosen) { const all = place.people.concat(w.party); R.fadeMoods(all); R.calm(w); R.passTime(w, all); S.aim = text; return goTo(env, uid, S, L, chosen, hero, send); }
+    if (chosen) { const all = place.people.concat(w.party); R.fadeMoods(all); R.calm(w); R.passTime(w, all); S.aim = text;
+      if (isDue && (!chosen.blocked || R.keyHeld(w, w.party, chosen))) { const say = 'You set off.'; send({ t: 'say', s: say }); return challenge({ kind: 'reflex', what: `make your way: ${chosen.name}`, through: chosen.id }, hero.concat([['story', say]])); }
+      return goTo(env, uid, S, L, chosen, hero, send); }
 
     // Read what was typed while the storyteller begins. Nothing is shown or saved until it has passed.
     const past = await recent(env, uid, PAGES), typed = env.TRIAL?.skipTyped ? Promise.resolve(null) : judge(env, uid, 'typed', text, past.slice(-8)).then(v => ({ ...v, side: 'typed', text })); typed.catch(() => {});
@@ -855,7 +886,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (secret) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       if (!w.book.includes(secret.form)) w.book.push(secret.form);
-      w.pending = { kind: 'spell', stage: 'cast', what: secret.what, spell: { form: secret.form, thing: secret.thing, energy: secret.energy, from: '', to: '' }, death: secret.death };
+      w.pending = { kind: 'spell', what: secret.what, spell: { form: secret.form, thing: secret.thing, energy: secret.energy, from: '', to: '' }, steps: await magic(env, uid, Z.tierOf(secret.energy), Z.spellFacts(secret.energy)), tries: 0, aim: text };
       send({ t: 'say', s: secret.say }); const at = await settle(env, uid, S, hero.concat([['story', secret.say]]));
       await setCheckpoint(env, uid, S, at, { ...w, pending: null });
       send({ t: 'world', w: view(S, L), news: ['A page has written itself.'] }); return;
@@ -871,7 +902,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const say = vast.say || `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
-      w.pending = { kind: 'spell', stage: 'sum', what: vast.what, spell: vast.spell, steps: vast.steps, at: 0, tries: 0, quality: 'true', wave: false, fact: vast.fact, aim: text };
+      w.pending = { kind: 'spell', what: vast.what, spell: vast.spell, steps: await magic(env, uid, Z.tierOf(vast.spell.energy), Z.spellFacts(vast.spell.energy)), tries: 0, fact: vast.fact, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
     const gift = T.giftOf(w, text, mates, near, [...mates.map(p => ({ id: p.id, name: p.name, person: true, woman: R.isWoman(p) })), ...place.things]), poured = gift && T.giftPlan(gift);
@@ -881,7 +912,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       if (poured.full || poured.empty) return outcome(env, uid, S, L, `${poured.full ? `${whose} ${gift.into.length > 1 ? 'are' : 'is'} already full, so nothing more goes in.` : "The hero's own gems hold nothing to give, so nothing flows. They need something hot to draw on first."} Tell everything the hero says or does, and that.`, null, hero, send);
       const say = `You bring the stones together, ${whose}${gift.source ? `, and fix your mind on the warmth of ${gift.source.name}` : ', and your own'}. It will flow only as true as your numbers are.`;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
-      w.pending = { kind: 'gift', what: `Filling ${whose}`, job: { into: gift.into, take: poured.take, ...(gift.stones ? { stones: gift.stones.map(g => g.id) } : { source: gift.source.name }) }, steps: poured.steps, at: 0, tries: 0, aim: text };
+      w.pending = { kind: 'gift', what: `Filling ${whose}`, job: { into: gift.into, take: poured.take, ...(gift.stones ? { stones: gift.stones.map(g => g.id) } : { source: gift.source.name }) }, steps: await magic(env, uid, Z.tierOf(Number(poured.take) || 0), [`Filling ${whose}`]), tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
     // So is filling a gem.
@@ -893,7 +924,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const say0 = fill.none ? 'You feel about for something hot to draw on, and there is nothing here.' : full ? 'There is no room left to fill. The stone is as full as it can be.' : `You hold ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name} and fix your mind on the heat of ${fill.source.name}. It will come only as fast as your numbers are true.`, say = fill.source?.alive && made ? `You lay a hand on ${fill.source.name} and feel the warmth there, deep and steady. You will take only what your gems have room for. It will come only as fast as your numbers are true.` : say0;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
       if (made) w.lastGem = fill.gems.length === 1 ? fill.gems[0].id : w.lastGem;
-      if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}${fill.source.alive ? ` from ${fill.source.name}` : ''}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name, alive: !!fill.source.alive, wild: !!fill.source.wild }, steps: made.steps, at: 0, tries: 0, aim: text };
+      if (made) w.pending = { kind: 'fill', what: `Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}${fill.source.alive ? ` from ${fill.source.name}` : ''}`, job: { ids: fill.gems.map(g => g.id), take: made.take, drop: made.drop, source: fill.source.name, alive: !!fill.source.alive, wild: !!fill.source.wild }, steps: await magic(env, uid, Z.tierOf(Number(made.take) || 0), [`Filling ${fill.gems.length > 1 ? 'your gems' : fill.gems[0].name}`]), tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
     // Friends who write lines into gems of their own. The hero checks the sum.
@@ -905,7 +936,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       if (!work.jobs.length) return outcome(env, uid, S, L, `${all} cannot write any more into their gems for now. ${theirs_.until && work.best >= theirs_.until ? 'The stones already hold as much as was asked.' : `A pupil cannot write past the best stone their teacher has made, and the hero's best has room for ${work.best} joules.`} Tell everything the hero says or does, and that.`, null, hero, send);
       const say = `${all} bend${names.length > 1 ? '' : 's'} over the ${names.length > 1 ? 'stones' : 'stone'} and begin${names.length > 1 ? '' : 's'} to write. A line only holds if the count is true, so they wait for you to check it.`;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
-      w.pending = { kind: 'practice', what: `Checking ${all}'s work`, jobs: work.jobs, steps: work.steps, at: 0, tries: 0, aim: text };
+      w.pending = { kind: 'practice', what: `Checking ${all}'s work`, jobs: work.jobs, steps: await magic(env, uid, Z.tierOf(work.jobs.reduce((n, j) => n + j.to - j.was, 0)), [`${all} write into their gems`]), tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
     // Enchanting is its own work, settled by the rules and not by the storyteller.
@@ -916,23 +947,23 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const goal = job.gem ? T.goalOf(text) : {}, deed = job.gem ? T.deedOf(text) : null, until = goal.until || deed?.J || 0, skilled = [...w.gems, ...w.items].reduce((n, x) => n + (x.ench || 0), 0) >= 3;
       const wants = until || goal.count > 1, big = wants && skilled && !(until && until <= job.thing.cap) ? T.manyLines(job.thing, job.order, { until, count: goal.count, before: deed && !goal.until ? deed.steps : [] }) : null, n = big?.n || 1, price = E.COST(job.order) * n, held = w.gems.reduce((n, g) => n + g.held, 0);
       const unclear = !job.missing && job.gem && goal.open && !wants, there = !job.missing && until && until <= job.thing.cap;
-      const short = !job.missing && !unclear && !there && held < price && (n > 1 || (w.strain || 0) + price > 24);
+      const short = !job.missing && !unclear && !there && held + Math.max(0, Z.HEART_SPARE - (w.strain || 0)) < E.COST(job.order);
       const say = job.missing ? 'You have nothing like that in your hands to work on.' : unclear ? `You turn ${job.thing.name} over in your fingers. How far should it go? Say how many joules it must have room for, or how many lines to write.` : there ? `You weigh ${job.thing.name} in your hand. It already has room for ${job.thing.cap.toLocaleString('en-US')} joules, which is enough for that.`
         : short ? `That work needs ${price.toLocaleString('en-US')} joules, and your gems hold only ${Math.floor(held).toLocaleString('en-US')}.` : big ? `You settle somewhere you can think, take ${job.thing.name} in your hands, and reckon how the lines will stack. Each one costs ${E.COST(job.order)} joules, once.`
         : `You settle somewhere you can think, take ${job.thing.name} in your hands, and begin writing ${job.order === 1 ? 'a line' : job.order === 2 ? 'a squared line' : 'a cubed line'} of mathemagics into it. It will cost ${E.COST(job.order)} joules, once.${wants && !skilled ? ' Your hand is still new to this, so it goes one line at a time.' : ''}`;
       send({ t: 'say', s: say }); R.fadeMoods(place.people.concat(w.party));
-      if (!job.missing && !unclear && !there && !short) w.pending = { kind: 'enchant', what: `Enchanting ${job.thing.name}`, job: { id: job.thing.id, gem: !!job.gem, order: job.order, ...(big ? { n: big.n, to: big.to } : {}) }, steps: big ? big.steps : E.enchantSteps(job.order, job.thing.name), at: 0, tries: 0, aim: text };
+      if (!job.missing && !unclear && !there && !short) w.pending = { kind: 'enchant', what: `Enchanting ${job.thing.name}`, job: { id: job.thing.id, gem: !!job.gem, order: job.order, ...(big ? { n: big.n, to: big.to } : {}) }, steps: await magic(env, uid, job.gem ? Math.max(job.order, Z.tierOf((big ? big.to : job.thing.cap * (1 + job.order / 10)) - job.thing.cap)) : job.order, [`Enchanting ${job.thing.name}`]), tries: 0, aim: text };
       const at = await settle(env, uid, S, hero.concat([['story', say]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
 
     const here = place.people.concat(w.party), page = pageGate(env, uid, send, past.slice(-4).concat({ who: 'hero', text }), typed);
     R.fadeMoods(here); R.calm(w); R.passTime(w, here); S.aim = text;
-    const asked = (word = '') => `${packet(S, place.people.concat(w.party), past).text}\n\n${word}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}${text.length > 70 ? '\nIf this is speech, the hero says all of it aloud on this page, every offer, condition and order in it, before anybody answers. The answer meets every part.' : ''}`;
+    const asked = (word = '') => `${packet(S, place.people.concat(w.party), past).text}\n\n${isDue ? DUE : ''}${word}THE HERO NOW (words and actions inside the story). Judge and tell only this, not what they did before: ${text}${text.length > 70 ? '\nIf this is speech, the hero says all of it aloud on this page, every offer, condition and order in it, before anybody answers. The answer meets every part.' : ''}`;
     // They know that numbers rule it, so a spell with a clear aim is never a mere wish.
-    const deed = w.laws.includes('exact') && R.castsIt(text), said = lastSaid(past), write = (word, early) => tellAnew(env, uid, 'turn', systemOf(L, [VERDICT]), asked(word), true, page, false, said, early);
+    const deed = R.castsIt(text), said = lastSaid(past), write = (word, early) => tellAnew(env, uid, 'turn', systemOf(L, [VERDICT]), asked(word), true, page, false, said, early);
     const wants = v => { const need = K.ask(v.need); return need ? { need, go: v.kind === 'go' } : null; };
     let r = await write('', v => wants(v) || (deed && /^(hum|free)$/.test(v.kind) ? { insist: true } : null));
-    if (r.insist) r = await write('The hero knows the law and is truly casting. The verdict is spell. Choose the thing before them that they mean and the form that does what they want, with its true weight. Fill in sensibly what they left out: they will be asked for the numbers.\n', wants);
+    if (r.insist) r = await write('The hero is truly casting. The verdict is spell. Choose the thing before them that they mean and the form that does what they want, with its true weight. Fill in sensibly what they left out.\n', wants);
     if (r.need) {      // the record first, then the page
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const known = r.need.kind !== 'thing' && K.twin(r.need, S.map.people().filter(p => !here.some(q => q.id === p.id)));
@@ -956,7 +987,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (kind === 'care') throw new Stopped({ side: 'typed', category: v.why === 'upset' ? 'distress' : 'unfit', why: 'The storyteller stopped.', text });
 
     // Looking, asking and thinking never cost anything.
-    if (kind === 'reflex' && /^(i\s+)?(try to\s+)?(look|search|find|see|examine|inspect|listen|ask|say|tell|think|figure out|read|check|study|watch|wonder|remember|where|what|who|how|which|why)\b/i.test(text) && !/\b(and|then)\b/i.test(text))
+    if (!isDue && kind === 'reflex' && /^(i\s+)?(try to\s+)?(look|search|find|see|examine|inspect|listen|ask|say|tell|think|figure out|read|check|study|watch|wonder|remember|where|what|who|how|which|why)\b/i.test(text) && !/\b(and|then)\b/i.test(text))
       return outcome(env, uid, S, L, 'This is only looking, asking or thinking, so it simply works. Give them something true and useful for it.', null, entries, send);
 
     // Plain muscle needs no mathemagics. What they can lift together, they lift; what they cannot, they are told.
@@ -965,26 +996,28 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const { x, kg, thing } = hands, can = Math.round(R.strengthOf(w.party) * (R.slides(text) ? R.SLIDE : 1));
       if (kg > can) return outcome(env, uid, S, L, `They put their backs into it, and it does not give. It weighs ${kg} kg, and together they can ${R.slides(text) ? 'shove' : 'lift'} about ${can}. Say so plainly through what they feel, and show one thing about it that a clever person could use.`, null, kind === 'hum' ? hero : entries, send);
       const lead = kind === 'hum' ? `You set your hands to it and brace your feet.` : r.story; if (kind === 'hum') { send({ t: 'again' }); send({ t: 'say', s: lead }); }
-      w.pending = { kind: 'reflex', what: kind === 'reflex' && v.what ? R.line(v.what, 80) : `heave the ${thing} out of the way`, risk: kg > can * 0.6 ? 'fair' : 'easy', aim: text, ...(/\b(through|out|escape|leave|past|go|get|climb)\b/i.test(text) ? { through: x.id } : { opens: x.id }) };
+      w.pending = { kind: 'reflex', what: kind === 'reflex' && v.what ? R.line(v.what, 80) : `heave the ${thing} out of the way`, probs: await quick(env, uid, w), aim: text, ...(/\b(through|out|escape|leave|past|go|get|climb)\b/i.test(text) ? { through: x.id } : { opens: x.id }) };
       const at = await settle(env, uid, S, hero.concat([['story', lead]])); await setCheckpoint(env, uid, S, at); send({ t: 'world', w: view(S, L), news: [] }); return;
     }
 
     if (kind === 'spell' && !R.asksMagic(text, v.form, v.thing))
       return outcome(env, uid, S, L, 'This is no mathemagics. They are only speaking and acting by ordinary means, so tell what they say and do, all of it, and how people answer. Do not move energy and do not bring back an earlier spell.', null, entries, send);
 
+    // Small things pass without sums when there have been plenty lately.
+    if (kind === 'reflex' && v.risk === 'easy' && lately) return outcome(env, uid, S, L, 'This is a small thing and it simply works. Tell it.', null, entries, send);
+    if (isDue && (kind === 'free' || kind === 'hum')) {      // the storyteller did not stop for it, so the rules do
+      const lead = (r.story.match(/[^.!?]+[.!?]+["”]?/g) || []).slice(0, 2).join('').trim() || 'You begin.'; send({ t: 'again' }); send({ t: 'say', s: lead });
+      return challenge({ kind: 'reflex', what: R.line(text, 80) }, hero.concat([['story', lead]]));
+    }
     if (kind === 'reflex' || kind === 'fight') {
-      w.pending = kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick', risk: R.RISK[v.risk] ? v.risk : 'fair' };
+      w.pending = { ...(kind === 'fight' ? { kind, foe: R.foeOf(v.foe) } : { kind, what: R.line(v.what, 80) || 'be quick' }), probs: await quick(env, uid, w) };
     } else if (kind === 'spell') {
-      v.form = R.asLightning(v.form, text); R.asFlight(v, text); R.asAsh(v, text); const spell = R.ashSpell(R.asCompany(R.spellOf(v, place, w, here), w, text, here), v, text); if (spell) R.saidGem(w, spell, text); const touch = spell && R.reachOf(v, text, w, place, here), wave = spell && !spell.own && (R.wantsWave(text) || (!touch && w.laws.includes('wave')));
-      if (spell && (touch || wave)) {
-        const room = Math.max(45, R.capacity(w, spell)), mine = spell.flow === 'give' ? R.gemsMeant(w, spell.from) : [], all = mine.length && R.wantsAll(text) && !Q.unitsIn(text).J ? R.heldIn(mine) : 0, steps = Q.stepsOf(spell, { limit: room, known: w.book.includes(spell.form) || teacherHere(L, here), wave, seen: w.sums, text: all ? `${text} with ${all} joules` : text }); w.sums = w.sums.concat(steps.map(q => q.tag)).slice(-40);
-        w.pending = { kind: 'spell', stage: 'sum', what: spell.own ? R.FORMS[spell.form].name : `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps, at: 0, tries: 0, quality: 'true', wave };
-      }
-      else if (spell) {
-        w.missed++; w.tries++; const known = w.laws.includes('touch');
-        return outcome(env, uid, S, L, `The hero reaches for ${spell.thing} with their mind, and it does not answer, because nothing joins them to it. ${known ? 'They know this law, so it may be said plainly.' : w.missed > 1 ? 'Do not say why. Give a strong hint: something that IS touching them, or touching something they touch, hums or stirs, while the target stays dead. The air between ripples once, like water, and goes flat.' : 'Do not say why. Show only that something close to their own hand stirred, and the target did not.'}`, null, entries, send, known ? [`You are not touching ${spell.thing}, and nothing joins you to it.`] : []);
-      }
-      else return outcome(env, uid, S, L, 'The air hums. The world is listening but has not been told anything exact.', null, entries, send);
+      v.form = R.asLightning(v.form, text); R.asFlight(v, text); R.asAsh(v, text); const spell = R.ashSpell(R.asCompany(R.spellOf(v, place, w, here), w, text, here), v, text); if (spell) R.saidGem(w, spell, text);
+      if (!spell) return outcome(env, uid, S, L, 'The air hums. The world is listening but has not been told what to do.', null, entries, send);
+      // The energy a thing takes is still reckoned. The problem solved is the reader's own kind.
+      const mine = spell.flow === 'give' ? R.gemsMeant(w, spell.from) : [], all = mine.length && R.wantsAll(text) && !Q.unitsIn(text).J ? R.heldIn(mine) : 0;
+      Q.stepsOf(spell, { limit: Math.max(45, R.capacity(w, spell)), known: false, wave: false, seen: [], text: all ? `${text} with ${all} joules` : text });
+      w.pending = { kind: 'spell', what: spell.own ? R.FORMS[spell.form].name : `${R.FORMS[spell.form].name} ${spell.thing}`, spell, steps: await magic(env, uid, Z.tierOf(spell.energy), Z.spellFacts(spell.energy)), tries: 0 };
     } else if (kind === 'go') {
       let way = named ? { name: `the way to ${named.name}`, place: named.name } : v.to === 'new' && v.way ? v.way : null; const aim = way ? S.map.called(R.clip(way.place, 60)) : place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to);
       const theirs = !named && aim && w.outside && R.notTheirs(text, { id: aim.id, names: [aim.name, S.map.nameOf(aim.id)] }, S.map.people().map(p => ({ ...p, at: S.map.elsewhere(true).find(q => q.id === p.id)?.at || place.id }))); if (theirs) way = { name: `the road to ${theirs[0].toLowerCase()}${theirs.slice(1)}`, place: theirs, land: R.landOf(theirs) || 'village' };
@@ -995,6 +1028,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       for (const i of Array.isArray(v.stay) ? v.stay.slice(0, 8) : []) { const p = w.party.concat(place.people).find(q => q.id === i || R.exactly(q.name, i)); if (p) p.with = false; }
       for (const n of Array.isArray(v.bring) ? v.bring.slice(0, 4) : []) { const t = R.find(place.things, n); if (t && t.mass > 15) t.along = true; }
       S.page = r.story;
+      if (isDue && x && (!x.blocked || R.keyHeld(w, w.party, x))) { const lead = x === picked && r.story ? r.story : 'You set off.'; if (lead !== r.story) { send({ t: 'again' }); send({ t: 'say', s: lead }); } return challenge({ kind: 'reflex', what: `make your way: ${x.name}`, through: x.id }, hero.concat([['story', lead]])); }
       if (x === picked) return goTo(env, uid, S, L, x, entries, send);
       send({ t: 'again' }); return goTo(env, uid, S, L, x, hero, send);      // the first words went the wrong way, so they are taken back
     }
@@ -1024,95 +1058,62 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const o = p.opens && result === 'won' && place.exits.find(e => e.id === p.opens); if (o?.blocked) { news.push(R.openWay(w, o)); note += ` ${o.name} is open now. The hero is still on this side of it.`; }
       return result === 'won' && x ? goTo(env, uid, S, L, x, [], send, note, news) : outcome(env, uid, S, L, note, result, [], send, news);
     };
-    if (p.kind === 'reflex') {
-      const g = R.gradeReflex(b, R.RISK[p.risk].n), hurt = E.softened(w, R.reflexHurt(p.risk, g)); w.health -= hurt; w.pending = null;
-      const said = { brilliant: 'It works perfectly, faster than anyone could follow, and something extra goes right.', good: 'It works.', rough: 'It works, but not cleanly: something is heard, dropped, scraped or noticed.', fail: 'It fails. The hero does not get what they were after, not even by luck, and the failure has a real consequence that follows from the attempt.' }[g];
-      if (R.isDead(w)) return die(env, uid, S, [], `You tried to ${p.what}. You were not quick enough, and it was one risk too many.`, send, L);
-      return done(`The hero tried to ${p.what}. ${said}${hurt ? ` They are hurt (${hurt} of 100).` : ''}`, g === 'fail' ? 'lost' : 'won', hurt ? [`−${hurt} health`] : []);
+    if (p.kind === 'reflex' || p.kind === 'fight') {
+      const n = p.probs.length, right = R.clamp(Math.round(Number(b.right) || 0), 0, n), g = Z.grade(right, n), hurt = E.softened(w, Z.HURT[p.kind][g]); w.health -= hurt; w.ease = Z.easeAfter(w.ease, g); w.pending = null;
+      const news = [`${right} of ${n}: ${g === 'good' ? 'you did it' : g === 'rough' ? 'you half did it' : 'it mostly failed'}`].concat(hurt ? [`−${hurt} health`] : []);
+      if (R.isDead(w)) return die(env, uid, S, [], p.kind === 'fight' ? `${cap(p.foe.name)} was faster than your sums. The last blow landed before you had the answer.` : `You tried to ${p.what}. You were not quick enough, and it was one risk too many.`, send, L);
+      if (p.kind === 'fight') {
+        const fought = g === 'fail' ? `The hero got the worst of the fight with ${p.foe.name} and had to break off. It is still there and still dangerous.` : `The hero won the fight against ${p.foe.name}${g === 'rough' ? ', but took some knocks doing it' : ', cleanly'}. Whether the foe is dead, out cold, fled or gives up follows from what the hero was trying to do. Say which, plainly, and set their state. Then show what it means to everyone who saw.`;
+        return outcome(env, uid, S, L, `${fought}${w.party.length ? ' Those traveling with the hero fought beside them.' : ''}`, g === 'fail' ? 'lost' : 'won', [], send, news);
+      }
+      if (p.look) return outcome(env, uid, S, L, { good: 'The hero looks around and misses nothing: they find something important or useful that is easy to pass over. Say plainly what it is.', rough: 'The hero looks around and takes in what is plainly there, nothing hidden.', fail: 'The hero looks around but is distracted and catches very little.' }[g], 'won', [], send, news);
+      const said = { good: 'It works completely.', rough: 'It half works: a stumble, a slip, a knock or a grudging answer, but they still get there or get the main thing they were after.', fail: 'It mostly fails. They get little or nothing of what they were after, and what goes wrong follows from the attempt, nothing terrible.' }[g];
+      return done(`The hero tried to ${p.what}. ${said}`, g === 'fail' ? 'lost' : 'won', news);
     }
-    if (p.kind === 'fight') {
-      const hurt = E.softened(w, R.clamp(Math.round(Number(b.hurt) || 0), 0, 100)), helped = T.castFor(w.party, b.casts); w.health -= hurt; w.pending = null;
-      if (R.isDead(w)) return die(env, uid, S, [], `${p.foe.name[0].toUpperCase() + p.foe.name.slice(1)} was faster than your arithmetic. The last blow landed before you had the answer.`, send, L);
-      return outcome(env, uid, S, L, b.won === true ? `The hero won the fight against ${p.foe.name}${hurt > 40 ? ', but only just' : hurt < 8 ? ', and was hardly touched' : ''}. Whether the foe is dead, out cold, fled or gives up follows from what the hero was trying to do. Say which, plainly, and set their state. Then show what it means to everyone who saw.${helped.note ? ` ${helped.note}` : ''}` : `${helped.note ? `${helped.note} ` : ''}The hero broke away from the fight with ${p.foe.name}. It is still there and still dangerous.`, b.won === true ? 'won' : 'lost', [], send, (hurt ? [`−${hurt} health`] : []).concat(helped.news));
+    const tell = async (t, news = []) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
+    if (b.cast === false) { w.pending = null; return tell('You let it go. Nothing has been spent.'); }
+    if (!Z.judge(p.steps[0], b.answer)) {      // one more try, then a small mess
+      if (++p.tries < 2) return show([]);
+      w.pending = null;
+      return outcome(env, uid, S, L, `The hero tried ${p.what.toLowerCase()} and the answer was wrong, so it does not happen: no energy moves and nobody is hurt. Instead ${Z.mishap()}. Show that, and the quick scramble to put it right.`, 'lost', [], send, [`${p.steps[0].found}.`]);
     }
     if (p.kind === 'gift') {
-      if (b.cast === false) { w.pending = null; const t = 'You draw the stones apart again. Nothing has moved.'; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return; }
-      if (Q.judge(p.steps[p.at], b.answer) === 'wrong') {
-        if (++p.tries < 3) return show([]);
-        w.pending = null; const t = 'The stones stay as they are. The flow will not start from a false number. You can begin again.'; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return;
-      }
-      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
       w.pending = null; const news = T.gift(w, place.people.concat(w.party), p.job); send({ t: 'fx', f: 'light' });
-      return outcome(env, uid, S, L, `The energy flowed ${p.job.source ? `out of ${p.job.source}` : "out of the hero's own gems"} into the friends' gems, exactly as much as was reckoned. ${news.join('. ')}. The stones glow. Show how the friends take it, then tell everything else the hero meant by those words.`, 'won', [], send, news);
+      return outcome(env, uid, S, L, `The energy flowed ${p.job.source ? `out of ${p.job.source}` : "out of the hero's own gems"} into the friends' gems. ${news.join('. ')}. The stones glow. Show how the friends take it, then tell everything else the hero meant by those words.`, 'won', [], send, news);
     }
     if (p.kind === 'practice') {
-      const names = p.jobs.map(j => j.name).join(' and ');
-      if (b.cast === false) { w.pending = null; const t = `You tell ${names} to put the stones away for now.`; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return; }
-      if (!T.right(p.steps[p.at], b.answer, Q.judge(p.steps[p.at], b.answer))) {
-        if (++p.tries < 3) return show([]);
-        w.pending = null; return outcome(env, uid, S, L, `The count was wrong three times, so the lines ${names} wrote unravel. Nobody is hurt and nothing is lost, and they can begin again. The gems are just as they were.`, 'lost', [], send);
-      }
-      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
       w.pending = null; const got = T.grow(place.people.concat(w.party), p.jobs); send({ t: 'fx', f: 'light' });
-      return outcome(env, uid, S, L, `${got.note} The hero checked the count and it was true, so every line held. Show them at the work and how each takes it. Then tell everything else the hero meant by those words.`, 'won', [], send, got.news);
+      return outcome(env, uid, S, L, `${got.note} Every line held. Show them at the work and how each takes it. Then tell everything else the hero meant by those words.`, 'won', [], send, got.news);
     }
     if (p.kind === 'fill') {
-      const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
-      if (b.cast === false) { w.pending = null; return say('You let the heat stay where it is.', []); }
-      if (Q.judge(p.steps[p.at], b.answer) === 'wrong') {
-        if (++p.tries < 3) return show([]);
-        w.pending = null; return say('The wave will not form, and nothing moves. You can begin again.', []);
-      }
-      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
       w.pending = null; const got = F.pour(w, p.job), law = R.learn(w, 'gem'); send({ t: 'fx', f: 'light' });
       if (got.note) return outcome(env, uid, S, L, got.note, 'won', [], send, got.news.concat(law ? [law] : []));
-      return say(got.story, got.news.concat(law ? [law] : []));
+      return tell(got.story, got.news.concat(law ? [law] : []));
     }
     if (p.kind === 'enchant') {
-      const say = async (t, news) => { await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news }); };
-      if (b.cast === false) { w.pending = null; return say('You set the work aside. Nothing has been spent.', []); }
-      const v = Q.judge(p.steps[p.at], b.answer); if (p.job.n ? !T.right(p.steps[p.at], b.answer, v) : v !== 'true') {
-        if (++p.tries < 3) return show([]);
-        w.pending = null; return say('The line will not hold, and it unravels. Nothing has been spent, and you can begin again.', []);
-      }
-      p.tries = 0; p.at++; if (p.at < p.steps.length) return show([]);
-      w.pending = null; const paid = E.pay(w, p.job.order, p.job.id, p.job.n || 1);
-      if (!paid) return say('The lines are right, but there is not enough energy to set them, and they fade.', []);
-      const done_ = E.finish(w, p.job); send({ t: 'fx', f: 'light' });
-      return say(done_.story, done_.news.concat(paid === 'heart' ? ['It drew on your heart.'] : []));
+      w.pending = null; const price = E.COST(p.job.order), want = p.job.n || 1, have = Z.stored(w) + Math.max(0, Z.HEART_SPARE - (w.strain || 0)), lines = Math.min(want, Math.floor(have / price));
+      if (lines < 1 || !E.pay(w, p.job.order, p.job.id, lines)) return tell('The lines are right, but there is no energy left to set them. Fill a gem and try again.');
+      if (lines < want) { const g = w.gems.find(x => x.id === p.job.id); p.job.n = lines; if (g) p.job.to = Math.round(g.cap * (1 + p.job.order / 10) ** lines); }
+      const made = E.finish(w, p.job); send({ t: 'fx', f: 'light' });
+      return tell(made.story, made.news.concat(lines < want ? [`The energy ran out after ${lines} of ${want} lines.`] : []));
     }
-    if (p.stage === 'sum') {
-      const step = p.steps[p.at], j = Q.judge(step, b.answer);
-      if (j === 'wrong') {
-        if (++p.tries < 3) return show([]);
-        w.pending = null; R.backfire(w);
-        return outcome(env, uid, S, L, `The hero tried ${p.what.toLowerCase()} and gave a false number three times. The spell snapped back and stung them. Nothing moved.`, 'lost', [], send, ['−10 health']);
-      }
-      if (j === 'close') p.quality = 'close'; p.tries = 0; p.at++; const news = [];
-      if (step.tool && !w.math.includes(step.tool)) { w.math.push(step.tool); news.push(`New page in your spellbook: ${Q.TOOLS[step.tool].name}`); }
-      // Once weighed, a thing's weight is known for good.
-      if (step.key === 'density' || /M$/.test(step.key)) { const t = [...w.items, ...place.things, ...place.people.concat(w.party).flatMap(q => q.holds || [])].find(x => x.id === p.spell.id); if (t) { t.mass = p.spell.mass; t.weighed = true; } }
-      if (p.at === p.steps.length) { p.stage = 'cast'; const n = R.learn(w, 'exact'); if (n) news.push(n); }
-      return show(news);
+    // A spell: the gems give what they can, and it does that much.
+    const s = p.spell, paid = Z.draw(w, s), full = paid.part >= 0.999, news = []; w.pending = null;
+    if (paid.part > 0) send({ t: 'fx', f: s.form });
+    if (R.FORMS[s.form] && !w.book.includes(s.form)) { w.book.push(s.form); news.push(`New page in your spellbook: ${R.FORMS[s.form].name}`); }
+    for (const law of ['exact', 'gem']) { const t = R.learn(w, law); if (t) news.push(t); }
+    if (s.heals && paid.part > 0) {
+      if (s.heals === 'hero') w.health = Math.min(100, Math.round(w.health + 100 * paid.part));
+      for (const q of place.people.concat(w.party)) if (q.id === s.heals && q.state !== 'dead') { if (full) { q.state = 'ok'; delete q.hurt; } S.map.rec.addFact({ statement: `The hero healed ${q.name}${full ? '' : ' partway'} with mathemagic.`, type: 'event', links: [{ entity: q.id, meaning: 'He healed me.', core: true, importance: 8, trust: 4, affection: 4, respect: 2, debt: 6 }] }); }
     }
-    if (b.cast !== true) { w.pending = null; const t = 'You let the number go. The air stops listening.'; await save(env, uid, S, [['story', t]]); send({ t: 'say', s: t }); send({ t: 'world', w: view(S, L), news: [] }); return; }
-    const gemBlown = b.gem === true && R.forced(w, p.spell);
-    if (gemBlown) {                        // told to use a gem that cannot hold it
-      const g = gemBlown; w.gems = w.gems.filter(x => x !== g); w.pending = null; const frail = place.things.slice().sort((a, c) => c.fragile - a.fragile)[0];
-      w.health = Math.max(5, w.health - 20);
-      return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. That gem burst, and it is already off the list of what the hero carries. The other gems are whole. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean), true);
-    }
-    const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null; if (out.worked) send({ t: 'fx', f: p.spell.form });
-    if (out.worked && p.spell.heals) { if (p.spell.heals === 'hero') w.health = 100; for (const q of place.people.concat(w.party)) if (q.id === p.spell.heals && q.state !== 'dead') { q.state = 'ok'; delete q.hurt; S.map.rec.addFact({ statement: `The hero healed ${q.name} with mathemagic.`, type: 'event', links: [{ entity: q.id, meaning: 'He healed me.', core: true, importance: 8, trust: 4, affection: 4, respect: 2, debt: 6 }] }); } }
-    if (out.died || R.isDead(w)) return die(env, uid, S, [], p.death || `You were right about the number. ${p.spell.energy.toLocaleString('en-US')} joules went through your heart${before ? `, on top of the ${Math.round(before)} it was still carrying` : ''}. A heart can bear ${R.HEART_LIMIT}. You never felt the floor.`, send, L, out.news);
-    // A thing that stood in the way, or the way itself, has been moved.
-    if (p.wave) { const n = R.learn(w, 'wave'); if (n) out.news.push(n); }
-    if (/^(lift|push|slick|shape|melt)$/.test(p.spell.form)) for (const x of place.exits.filter(e => e.blocked && !e.key && (e.id === p.spell.exit || R.inTheWay(e, p.spell.thing)))) if (x.id !== p.through) out.news.push(R.openWay(w, x));
-    if (p.fact) S.map.rec.addFact({ statement: p.fact, status: 'settled', links: ['hero', place.id, ...place.exits.map(e => e.id).filter(id => /water|marsh|lake|river|reed|flats|bog|shore/i.test(S.map.nameOf(id) || ''))].map(entity => ({ entity, core: true, importance: 8 })) });
-    const land = p.spell.group && p.spell.to && R.flownTo(p.spell.to, w.been.filter(id => id !== place.id).map(id => ({ id, name: S.map.nameOf(id) })));
-    if (land) p.through = null;
-    const arrive = (note, result, news) => land ? goTo(env, uid, S, L, { id: land, name: 'through the air' }, [], send, note, news) : done(note, result, news);
-    return arrive(`The mathemagics worked: ${p.what.toLowerCase()}, ${Q.inWords(p.spell) || 'exactly as asked'}. ${out.notes.join(' ')}${p.spell.soft ? ` ${p.spell.soft}` : ''} ${R.onBody(p.spell, place.people.concat(w.party))} ${p.spell.vast || `${SCALE[p.spell.form] || SCALE.push} ${CANNOT[p.spell.form] || ''}`}${p.spell.recoil ? ` The push also shoves the hero back at ${p.spell.recoil} m/s: ${p.spell.recoil < 0.3 ? 'a rock on the heels' : 'a stagger'}.` : ''} ${p.quality === 'close' ? 'It goes clumsily, and what it leads to may be unwanted.' : 'The number was right, so it happens cleanly and exactly where the hero aimed, and hurts nobody they did not mean to hurt. It does everything that much energy of that kind truly does, and never less: no grip, cloak, luck or importance to the story softens it or saves anything from it. Only what the energy truly cannot do stays undone. Then show how people take it.'} Show it plainly and physically.${out.learned ? ' It is the first time the hero has done this on purpose.' : ''}${p.wave ? ' It crossed the air as a wave.' : ''}`, 'won', (out.learned ? [`New page in your spellbook: ${R.FORMS[out.learned].name}`] : []).concat(out.news));
+    if (full && /^(lift|push|slick|shape|melt)$/.test(s.form)) for (const x of place.exits.filter(e => e.blocked && !e.key && (e.id === s.exit || R.inTheWay(e, s.thing)))) if (x.id !== p.through) news.push(R.openWay(w, x));
+    if (full && p.fact) S.map.rec.addFact({ statement: p.fact, status: 'settled', links: ['hero', place.id, ...place.exits.map(e => e.id).filter(id => /water|marsh|lake|river|reed|flats|bog|shore/i.test(S.map.nameOf(id) || ''))].map(entity => ({ entity, core: true, importance: 8 })) });
+    const land = full && s.group && s.to && R.flownTo(s.to, w.been.filter(id => id !== place.id).map(id => ({ id, name: S.map.nameOf(id) })));
+    if (land || !full) p.through = null;
+    const arrive = (note, result, n) => land ? goTo(env, uid, S, L, { id: land, name: 'through the air' }, [], send, note, n) : done(note, result, n);
+    const share = Math.max(1, Math.round(paid.part * 100));
+    if (paid.part <= 0) return outcome(env, uid, S, L, `The answer was right, but there was no energy to draw on, so ${p.what.toLowerCase()} does not happen. Nothing goes wrong. Show the empty stones.`, 'lost', [], send, news.concat('Your gems are empty.'));
+    return arrive(`The mathemagics worked: ${p.what.toLowerCase()}, ${Q.inWords(s) || 'exactly as asked'}. ${paid.notes.join(' ')}${full ? '' : ` But there was only energy for about ${share} percent of it, so it does that much and no more: it falls short, gently, with no harm and no mishap.`}${s.soft ? ` ${s.soft}` : ''} ${full ? R.onBody(s, place.people.concat(w.party)) : ''} ${s.vast && full ? s.vast : `${SCALE[s.form] || SCALE.push} ${CANNOT[s.form] || ''}`} The answer was right, so it happens cleanly and exactly where the hero aimed, and hurts nobody they did not mean to hurt. Then show how people take it. Show it plainly and physically.`, 'won', news.concat(full ? [] : [`Only enough energy for about ${share}% of it.`]));
   });
 
   /* ── After a death ──────────────────────────────────────────── */
@@ -1160,13 +1161,23 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   }
 
   /* ── For parents ────────────────────────────────────────────── */
-  const readers = async (request, env) => json(request, { readers: await rows(env, `SELECT u.id, COALESCE(u.display_name,'Someone') AS name, count(l.id)::int AS pages, max(l.at) AS last, (SELECT count(*)::int FROM mathemage_flags f WHERE f.user_id=u.id AND NOT f.seen) AS unseen
-      FROM users u JOIN mathemage_log l ON l.user_id=u.id GROUP BY u.id UNION SELECT u.id, COALESCE(u.display_name,'Someone'), 0, max(f.at), count(*) FILTER (WHERE NOT f.seen)::int FROM users u JOIN mathemage_flags f ON f.user_id=u.id WHERE NOT EXISTS (SELECT 1 FROM mathemage_log l WHERE l.user_id=u.id) GROUP BY u.id ORDER BY last DESC NULLS LAST`) });
+  const readerList = env => rows(env, `SELECT u.id, COALESCE(u.display_name,'Someone') AS name, count(l.id)::int AS pages, max(l.at) AS last, (SELECT count(*)::int FROM mathemage_flags f WHERE f.user_id=u.id AND NOT f.seen) AS unseen
+      FROM users u JOIN mathemage_log l ON l.user_id=u.id GROUP BY u.id UNION SELECT u.id, COALESCE(u.display_name,'Someone'), 0, max(f.at), count(*) FILTER (WHERE NOT f.seen)::int FROM users u JOIN mathemage_flags f ON f.user_id=u.id WHERE NOT EXISTS (SELECT 1 FROM mathemage_log l WHERE l.user_id=u.id) GROUP BY u.id ORDER BY last DESC NULLS LAST`);
+  async function readers(request, env) {
+    const list = await readerList(env), invited = await rows(env, `SELECT u.id, COALESCE(u.display_name,'Someone') AS name FROM users u JOIN tool_access t ON t.user_id=u.id AND t.tool_slug='mathemagics' AND t.enabled`);
+    for (const u of invited) if (!list.some(r => r.id === u.id)) list.push({ ...u, pages: 0, unseen: 0 });
+    const math = await rowsOr(env, `SELECT user_id, topics FROM mathemage_math`, []);
+    return json(request, { readers: list.map(r => ({ ...r, topics: Z.topicsOf(math.find(m => m.user_id === r.id)?.topics) })), topics: Z.TOPICS });
+  }
   async function readAll(request, env) {
     const q = new URL(request.url).searchParams, user = q.get('user') || '', before = Number(q.get('before')) || 9e15; if (!/^[0-9a-f-]{36}$/i.test(user)) return err(request, 'Which reader?');
     const pages = await rows(env, `SELECT id, who, text, void, closed, at FROM mathemage_log WHERE user_id=$1 AND id < $2 ORDER BY id DESC LIMIT 120`, [user, before]);
     return json(request, { pages: pages.reverse(), more: pages.length === 120, flags: before < 9e15 ? undefined : await rows(env, `SELECT id, side, category, text, why, seen, at FROM mathemage_flags WHERE user_id=$1 ORDER BY id DESC LIMIT 100`, [user]) });
   }
+  const topics = async (request, env, b) => {
+    const user = String(b.user || ''), list = (Array.isArray(b.topics) ? b.topics : []).filter(t => Z.TOPICS[t]); if (!/^[0-9a-f-]{36}$/i.test(user)) return err(request, 'Which reader?');
+    await query(env, `INSERT INTO mathemage_math (user_id, topics) VALUES ($1,$2::jsonb) ON CONFLICT (user_id) DO UPDATE SET topics=EXCLUDED.topics, updated_at=NOW()`, [user, JSON.stringify(list)]); return json(request, { ok: true });
+  };
   const seen = async (request, env, b) => { await query(env, `UPDATE mathemage_flags SET seen=true WHERE user_id=$1 AND id <= $2`, [String(b.user || ''), Number(b.upto) || 0]); return json(request, { ok: true }); };
 
   /* ── Tests against the real AI ──────────────────────────────── */
@@ -1194,8 +1205,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       for (let k = 0; ; k++) {
         for (const l of lines) { if (l.t === 'say') out.page += l.s; if (l.t === 'stop') out.stop = `${l.side}: ${l.category}`; if (l.t === 'err') out.stop = `error: ${l.detail || l.m}`; }
         const p = k < 9 && !out.stop && (await rows(env, `SELECT state->'pending' AS p FROM mathemage_worlds WHERE user_id=$1`, [uid]))[0]?.p; if (!p) break;
-        out.challenge = p.kind; if (p.stage === 'sum') await query(env, `UPDATE mathemage_worlds SET state=jsonb_set(state,'{pending,stage}','"cast"') WHERE user_id=$1`, [uid]);      // the math is not what is being tested
-        lines = await read(ctx => solve(ask(), env, ctx, uid, p.kind === 'reflex' ? { right: 99, wrong: 0, ms: 1, pace: 3000 } : p.kind === 'fight' ? { won: true, hurt: 0 } : p.steps && !p.spell ? { cast: false } : { cast: p.spell.energy <= R.HEART_LIMIT }));
+        out.challenge = p.kind; lines = await read(ctx => solve(ask(), env, ctx, uid, p.probs ? { right: p.probs.length } : { answer: (p.steps[0].answers || [p.steps[0].answer]).join(', ') }));
       }
       t.got.push(out);
     }
@@ -1207,7 +1217,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const session = await getSession(request, env);
     if (!session) return err(request, 'Unauthorized', 401);
     // Admins, and readers an admin has invited by name. The parent pages are for admins only.
-    if (!session.is_admin && (/^\/mathemagics\/(readers|read|seen)$/.test(path) || !(await rows(env, `SELECT 1 FROM tool_access WHERE user_id=$1 AND tool_slug='mathemagics' AND enabled`, [session.user_id])).length)) return err(request, 'This book is still locked.', 403);
+    if (!session.is_admin && (/^\/mathemagics\/(readers|read|seen|topics)$/.test(path) || !(await rows(env, `SELECT 1 FROM tool_access WHERE user_id=$1 AND tool_slug='mathemagics' AND enabled`, [session.user_id])).length)) return err(request, 'This book is still locked.', 403);
     const uid = session.user_id, body = method === 'POST' ? await request.json().catch(() => ({})) : {};
     if (path === '/mathemagics' && method === 'GET') return open(request, env, uid);
     if (path === '/mathemagics/start' && method === 'POST') return start(request, env, uid, body);
@@ -1223,6 +1233,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (path === '/mathemagics/readers' && method === 'GET') return readers(request, env);
     if (path === '/mathemagics/read' && method === 'GET') return readAll(request, env);
     if (path === '/mathemagics/seen' && method === 'POST') return seen(request, env, body);
+    if (path === '/mathemagics/topics' && method === 'POST') return topics(request, env, body);
     return null;
   }
   route.trial = trial; return route;
