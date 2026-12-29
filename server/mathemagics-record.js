@@ -86,7 +86,7 @@ export function makeRecord({ facts = [], links = [], motions = [] } = {}, turn =
 export function report(rec, got, { known, place, ids = { facts: [], motions: [] } }) {
   const c = got && typeof got === 'object' ? got : {}, num = (v, l, arr) => arr[parseInt(String(v ?? '').replace(new RegExp(`^${l}`, 'i'), ''), 10) - 1] || null, wrote = [];
   for (const f of list(c.facts).slice(0, 3)) {
-    const about = [...new Set(list(f?.about).map(known).filter(Boolean))], feels = list(f?.feel).map(x => ({ ...x, entity: known(x?.who) })).filter(x => x.entity && x.entity !== HERO).slice(0, 6);
+    const about = [...new Set(list(f?.about).map(known).filter(Boolean))], feels = list(f?.feel).map(x => ({ ...x, entity: known(x?.who) })).filter(x => x.entity && x.entity !== HERO).slice(0, 16);
     const lasting = f?.type === 'condition' && !(Number(f.check_in) > 0), links = new Map(about.map(e => [e, { entity: e, core: lasting, importance: lasting ? 6 : 5 }]));
     for (const x of feels) links.set(x.entity, { entity: x.entity, meaning: x.meaning, core: x.core === true, importance: int(x.importance, 1, 10, 4), ...Object.fromEntries(FEEL.map(k => [k, int(x[k], -10, 10, 0)])) });
     if (!links.size) links.set(place, { entity: place, importance: 4 });
