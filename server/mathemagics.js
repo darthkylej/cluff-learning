@@ -37,7 +37,7 @@ const MONTHLY_CAP = 50;                 // dollars a month, everyone together
 const PER_DAY = 50;                     // turns a day, each reader. Looking around is not counted.
 const TEXT_MAX = 600;
 
-const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. While the hero is busy with something, let it happen: nobody barges in with news, a worry or a question, and at most one or two companions say a short line. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
+const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. While the hero is busy with something, let it happen: nobody barges in with news, a worry or a question, and at most one or two companions say a short line. When the hero goes somewhere, only those marked as traveling with them are there with them; never put anyone else from the last place on the page. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
 
 HOW TO WRITE
 - American spelling. "You", present tense. Plain, vivid words for a sharp 12 to 14 year old. Real stakes, dry humor, no baby talk.
@@ -116,7 +116,7 @@ WHERE
 
 PEOPLE
 - present: the ids of everyone standing with the hero when the page ends. Someone calling from another room or across water is not present.
-- arrive: everyone who speaks or acts beside the hero on THE PAGE and is not in WHO IS HERE, with or without a name: "the woman at the door" too. Use the id if they are listed ELSEWHERE. Someone who belongs to a group that is here is not new.
+- arrive: everyone who speaks or acts beside the hero on THE PAGE and is not in WHO IS HERE, with or without a name: "the woman at the door" too. Use the id if they are listed ELSEWHERE. A member of a group that is here who gets their own name is listed once, with from = the group's id and a description.
 - state: only if someone was just hurt, knocked out, killed or woken. joins: they go along with the hero from now on. leaves: they went away, and by which way. mood: changes from -4 to 4.
 - stay: anyone told to wait here or sent off.
 
@@ -147,8 +147,8 @@ promise: something the hero has just promised. kept: numbers of promises kept. s
 const KEEP_TOOL = { name: 'record', description: 'What this page changed.', input_schema: { type: 'object', required: ['where', 'present', 'now'], properties: {
   where: { type: 'string' }, proof: { type: 'string' }, place: { type: 'string', description: 'If new: the name of the place, 2 to 6 words.' }, way: { type: 'string', description: 'If new: how they got there, such as "the road up to the fort".' }, land: { type: 'string', enum: Object.keys(R.LANDS) },
   present: { type: 'array', items: { type: 'string' } }, stay: { type: 'array', items: { type: 'string' } }, now: { type: 'string' },
-  arrive: { type: 'array', maxItems: 3, items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string', description: 'Only for someone new: age, whether man, woman, boy or girl, build, who they are, how they talk. Under 40 words.' }, wants: { type: 'string' }, count: { type: 'integer', description: 'For a group that acts as one: how many.' }, looks: { type: 'string', enum: Object.keys(R.LOOKS) } } } },
-  people: { type: 'array', maxItems: 6, items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, state: { type: 'string', enum: ['ok', 'hurt', 'out', 'dead'] }, name: { type: 'string', description: 'Only if someone listed without a real name has just told it.' }, joins: { type: 'boolean' }, leaves: { type: 'string', description: 'id of a way out, or "away"' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each -4 to 4' } } } },
+  arrive: { type: 'array', maxItems: 8, items: { type: 'object', properties: { from: { type: 'string', description: 'id of the group here that they are one of' }, id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string', description: 'Only for someone new: age, whether man, woman, boy or girl, build, who they are, how they talk. Under 40 words.' }, wants: { type: 'string' }, count: { type: 'integer', description: 'For a group that acts as one: how many.' }, looks: { type: 'string', enum: Object.keys(R.LOOKS) } } } },
+  people: { type: 'array', maxItems: 14, items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, state: { type: 'string', enum: ['ok', 'hurt', 'out', 'dead'] }, name: { type: 'string', description: 'Only if someone listed without a real name has just told it.' }, joins: { type: 'boolean' }, leaves: { type: 'string', description: 'id of a way out, or "away"' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each -4 to 4' } } } },
   move: { type: 'array', maxItems: 5, items: { type: 'object', required: ['name', 'to'], properties: { name: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, mass: { type: 'number' }, held: { type: 'string', enum: ['empty', 'half', 'full'], description: 'only for a gem' } } } },
   things: { type: 'array', maxItems: 4, items: { type: 'object', required: ['name', 'now'], properties: { name: { type: 'string' }, now: { type: 'string' }, mass: { type: 'number' } } } },
   open: { type: 'array', items: { type: 'string' } }, told: { type: 'array', items: { type: 'string' } }, found: { type: 'array', items: { type: 'string' } }, taught: { type: 'array', items: { type: 'string' } },
@@ -379,7 +379,7 @@ export function createMathemagics(lib) {
   }
   // People known from elsewhere who step in are moved, never copied.
   async function bring(env, uid, S, changes) {
-    for (const a of changes.arrive.slice(0, 4)) {
+    for (const a of changes.arrive.slice(0, 8)) {
       const far = S.map.elsewhere(true), what = a?.core || a?.description || '', ages = q => { const x = K.ageOf(what), y = K.ageOf(q.core); return !x || !y || Math.abs(x - y) <= 12; }, known = far.find(p => p.id === a?.id) || (a?.name && [R.find(S.map.elsewhere(), a.name), K.twin({ name: a.name }, far)].find(q => q && ages(q))); if (!known) continue;
       const from = await loadScene(env, uid, S.map, known.at), p = from?.people.find(x => x.id === known.id); if (!p) continue;
       from.people = from.people.filter(x => x !== p); S.place.people.push(p);
@@ -397,12 +397,19 @@ export function createMathemagics(lib) {
   }
   // A room inside a building. It opens off where they stand and leads nowhere else.
   const ROOM = /\b(cookhouse|kitchen|smithy|office|study|store|storeroom|cellar|chamber|room|barracks|stable|armou?ry|quarters|vault|loft)\b/i;
+  // Joining takes the hero's own words: an invitation, or speaking to that person by name.
+  const asksAlong = (S, p) => !S.staying?.includes(p?.id) && (R.invites(S.aim) || (!!p && String(S.aim || '').toLowerCase().includes(R.firstName(p.name).toLowerCase())));
   const teacherHere = (L, here) => here.some(p => (L.teachers || []).includes(p.id) && R.awake(p));
   async function apply(env, uid, S, L, changes, result, story = '') {
+    let asked = (Array.isArray(changes?.arrive) ? changes.arrive : []).filter(a => a?.name || a?.id);
+    // Someone far off walks in only if the hero or the next beat named them, or they were right next door.
+    const wanted = `${S.aim || ''} ${S.plan?.beat || ''}`.toLowerCase(), doors = new Set(S.place.exits.map(e => e.id)), barred = S.map.elsewhere(true).filter(p => !doors.has(p.at) && !wanted.includes(R.firstName(p.name).toLowerCase()));
+    const no = a => barred.some(p => p.id === a.id || (a.name && R.exactly(p.name, a.name)));
+    asked = asked.filter(a => !no(a));
+    if (changes?.people) changes = { ...changes, people: changes.people.map(c => asksAlong(S, S.map.people().find(q => q.id === c.id) || S.place.people.find(q => q.id === c.id)) ? c : { ...c, joins: undefined }) };
     // If the page shows someone from elsewhere speaking or acting, they have come, even if the notes forgot to say so.
     const near = Array.isArray(changes?.here) ? changes.here.map(x => R.line(x, 40).toLowerCase()) : null;
-    const come = S.map.elsewhere(!!near).filter(p => (near ? near.includes(p.id.toLowerCase()) || near.includes(p.name.toLowerCase()) : R.acts(story, p.name)) && !S.place.people.concat(S.w.party).some(q => R.firstName(q.name) === R.firstName(p.name))).map(p => ({ id: p.id }));
-    const asked = (Array.isArray(changes?.arrive) ? changes.arrive : []).filter(a => a?.name || a?.id);
+    const come = S.map.elsewhere(!!near).filter(p => (near ? near.includes(p.id.toLowerCase()) || near.includes(p.name.toLowerCase()) : R.acts(story, p.name)) && !no(p) && !S.place.people.concat(S.w.party).some(q => R.firstName(q.name) === R.firstName(p.name))).map(p => ({ id: p.id }));
     // Somebody the page shows by name but nobody put on record gets a record now.
     const taken = [...S.map.people().filter(p => p.count).flatMap(p => p.core.match(/\b\p{Lu}\p{Ll}+\b/gu) || []), ...S.map.names(), ...S.place.people.concat(S.w.party).map(p => p.name), ...asked.map(a => a.name), S.w.hero.name, S.place.name, ...S.place.exits.map(e => S.map.nameOf(e.id)), ...[...S.map.places.values()].map(p => p.name)];
     // The safety net: whoever slipped onto the page without a record is provisional, for the director to look at.
@@ -755,7 +762,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     } catch (e) { console.error('The record was not kept', String(e)); k = {}; }
     if (result === 'lost') { delete k.open; delete k.newway; }
     const bare = n => R.line(n, 60).toLowerCase().replace(/^(?:a|an|the) /, ''), carried = new Set(w.items.concat(w.gems).map(t => bare(t.name))); if (Array.isArray(k.things)) k.things = k.things.filter(t => !carried.has(bare(t?.name)));
-    const arrive = (Array.isArray(k.arrive) ? k.arrive : []).map(a => ({ id: a.id, name: a.name, core: a.description, wants: a.wants, count: a.count, looks: a.looks }));
+    const arrive = (Array.isArray(k.arrive) ? k.arrive : []).map(a => ({ id: a.id, name: a.name, core: a.description, wants: a.wants, count: a.count, looks: a.looks, from: a.from }));
     news.push(...await apply(env, uid, S, L, { ...k, arrive, doing: k.now, here: Array.isArray(k.present) ? k.present.filter(x => x !== 'hero') : undefined }, result, story));
     if (S.leaving?.length) w.keptOut = [...new Set([...(w.keptOut || []), ...S.leaving])].slice(-40);
     await shoo(env, uid, S);
@@ -773,7 +780,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (!x && (w.outside || ROOM.test(`${k.place || ''} ${at}`))) x = newWay(S, { name: k.way, place: k.place || (/^new$/i.test(at) ? '' : at), land: k.land }, true);
     if (!x) return;
     // Whoever stands beside them on the far side has come along.
-    for (const p of place.people) if (R.awake(p) && !(Array.isArray(k.stay) && k.stay.includes(p.id)) && (Array.isArray(k.present) ? k.present : []).some(i => i === p.id || R.exactly(i, p.name)) && p.feel.trust > -4) p.with = true;
+    for (const p of place.people) if (asksAlong(S, p) && R.awake(p) && !(Array.isArray(k.stay) && k.stay.includes(p.id)) && (Array.isArray(k.present) ? k.present : []).some(i => i === p.id || R.exactly(i, p.name)) && p.feel.trust > -4) p.with = true;
     if (x.blocked && result !== 'won' && !R.keyHeld(w, w.party, x)) { w.slip = `The hero is still in ${place.name}. ${x.name} is shut: ${x.blocked}`; news.push(`You are still in ${place.name}`); return; }
     if (x.blocked) R.openWay(w, x);
     const { next } = await travel(env, uid, S, L, x, news); news.push(`You are now at ${next.name}`); return onward(env, uid, S);
@@ -834,6 +841,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const past = await recent(env, uid, PAGES), typed = env.TRIAL?.skipTyped ? Promise.resolve(null) : judge(env, uid, 'typed', text, past.slice(-8)).then(v => ({ ...v, side: 'typed', text })); typed.catch(() => {});
     // Sent away stays away, until they are asked for.
     w.keptOut = (w.keptOut || []).filter(id => !R.calledBack(text, S.map.people()).includes(id)); S.leaving = R.sentAway(text, place.people.concat(w.party)); await shoo(env, uid, S);
+    S.staying = R.leavesBehind(text, place.people.concat(w.party)); for (const p of w.party.filter(p => S.staying.includes(p.id))) { p.with = false; place.people.push(p); }
+    w.party = w.party.filter(p => !S.staying.includes(p.id));
     // A few truths answer to anyone who states them.
     const secret = (L.hidden || []).find(h => new RegExp(h.match, 'i').test(text));
     if (secret) {
@@ -971,7 +980,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       const made = way ? newWay(S, way, true) : null, picked = made || place.exits.find(e => e.id === v.to) || R.find(place.exits, v.to), x = made || R.wayMeant(text, place.exits, picked, w.from, S.map.nameOf, w.been);
       // Whoever comes along is on the move now, wherever the map had them.
       const along = (Array.isArray(v.with) ? v.with : []).map(i => R.line(i, 40)).slice(0, 5); await bring(env, uid, S, { arrive: along.map(id => ({ id, name: id })) });
-      for (const p of place.people) if (R.awake(p) && p.feel.trust > -4 && along.some(i => i === p.id || i.toLowerCase() === p.name.toLowerCase())) p.with = true;
+      for (const p of place.people) if (R.awake(p) && !S.staying?.includes(p.id) && p.feel.trust > -4 && along.some(i => i === p.id || i.toLowerCase() === p.name.toLowerCase())) p.with = true;
       for (const i of Array.isArray(v.stay) ? v.stay.slice(0, 8) : []) { const p = w.party.concat(place.people).find(q => q.id === i || R.exactly(q.name, i)); if (p) p.with = false; }
       for (const n of Array.isArray(v.bring) ? v.bring.slice(0, 4) : []) { const t = R.find(place.things, n); if (t && t.mass > 15) t.along = true; }
       S.page = r.story;
