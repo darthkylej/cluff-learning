@@ -37,7 +37,7 @@ const MONTHLY_CAP = 50;                 // dollars a month, everyone together
 const PER_DAY = 50;                     // turns a day, each reader. Looking around is not counted.
 const TEXT_MAX = 600;
 
-const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
+const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
 
 HOW TO WRITE
 - American spelling. "You", present tense. Plain, vivid words for a sharp 12 to 14 year old. Real stakes, dry humor, no baby talk.
@@ -839,7 +839,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // Energy for the stones of friends, out of the hero's own or from something hot.
     const mates = place.people.concat(w.party).filter(p => (p.state || 'ok') === 'ok' && !p.count), near = `${place.name} ${place.look} ${place.things.map(t => t.name).join(' ')} ${past.slice(-4).map(l => l.text).join(' ')}`;
     // A whole lake is not a few grams.
-    const vast = T.vastOf(w, text, near) || T.worksOf(w, text, past.filter(l => l.who === 'hero').slice(-4).map(l => l.text));
+    const vast = T.healOf(w, text, mates) || T.vastOf(w, text, near) || T.worksOf(w, text, past.filter(l => l.who === 'hero').slice(-4).map(l => l.text));
     if (vast) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const say = vast.say || `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;
@@ -1074,6 +1074,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       return outcome(env, uid, S, L, `The hero forced ${p.spell.energy} joules through ${g.name}, which could not take it. That gem burst, and it is already off the list of what the hero carries. The other gems are whole. The energy leapt into the most fragile thing here: ${frail?.name || 'the nearest breakable thing'}. The hero is thrown back and hurt, and the gem is gone.`, 'lost', [], send, [`${g.name} has burst.`, '−20 health', R.learn(w, 'gem'), R.learn(w, 'burst')].filter(Boolean), true);
     }
     const before = w.strain, out = R.cast(w, p.spell, p.quality, place); w.pending = null; if (out.worked) send({ t: 'fx', f: p.spell.form });
+    if (out.worked && p.spell.heals) { if (p.spell.heals === 'hero') w.health = 100; for (const q of place.people.concat(w.party)) if (q.id === p.spell.heals && q.state !== 'dead') { q.state = 'ok'; delete q.hurt; } }
     if (out.died || R.isDead(w)) return die(env, uid, S, [], p.death || `You were right about the number. ${p.spell.energy.toLocaleString('en-US')} joules went through your heart${before ? `, on top of the ${Math.round(before)} it was still carrying` : ''}. A heart can bear ${R.HEART_LIMIT}. You never felt the floor.`, send, L, out.news);
     // A thing that stood in the way, or the way itself, has been moved.
     if (p.wave) { const n = R.learn(w, 'wave'); if (n) out.news.push(n); }

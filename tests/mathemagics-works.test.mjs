@@ -61,3 +61,11 @@ test('"absorb the fires heat into the gem" fills it from a burning wood', async 
   assert.match(F.pour(me, { ids: ['d'], take: made.take, drop: made.drop, source: fill.source.name, wild: true }).note, /every flame dies/);
   assert.equal(F.fillOf(w(), 'Draw the heat into my drinking gem', 'A quiet lane.').none, true);
 });
+
+test('healing is healing, and an order to others moves only them', () => {
+  const me = w(), v = T.healOf(me, 'Heal pell by infusing him with life energy just like we do with plants', [{ id: 'pell', name: 'Pell' }]);
+  assert.equal(v.what, 'Healing Pell'); assert.equal(v.spell.energy, 2e6); assert.ok(R.cast(me, v.spell, 'true', { things: [] }).worked);
+  assert.equal(T.healOf(w(), 'Ask Pell if he can heal', [{ id: 'pell', name: 'Pell' }]), null);
+  assert.ok(R.sendsOthers('Tell pell and Ivo to each fly and find the 7. Bring them to the throne room in the castle. I will meet them there with dunmore and hobbs.'));
+  assert.ok(!R.sendsOthers('Tell Pell to take us to the fort')); assert.ok(!R.sendsOthers('Tell the men to follow and then we ride north'));
+});

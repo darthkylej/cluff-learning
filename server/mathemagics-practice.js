@@ -170,6 +170,19 @@ function growthOf(w, t) {
     steps: [
       { facts: ['One square meter of rich harvest holds 17,000,000 joules', `${cap1(name)} covers ${show(area)} square meters`], eq: 'E = area × each', say: 'Every square meter needs feeding.', ask: 'How many joules feed all of it?', unit: 'joules', answer: J, found: `It takes ${show(J)} joules`, hint: 'Multiply 17 by 1, then count all the zeros of both numbers.' }] };
 }
+/* "Heal Pell with life energy": rebuilding what is hurt, not warming it. */
+const PER_GRAM = 20000, GRAMS = 100;
+export function healOf(w, text, people = []) {
+  const t = String(text || '').toLowerCase();
+  if (!/\b(?:heal|mend|cure)(?:s|ing)?\b/.test(t) || LINES.test(t) || /\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|explain|teach|wonder|learn|order)\b/.test(t)) return null;
+  const who = people.find(p => new RegExp(`\\b${esc(first(p.name))}\\b`, 'iu').test(t)), me = !who && /\b(?:me|my|myself)\b/.test(t); if (!who && !me) return null;
+  const J = PER_GRAM * GRAMS, gems = w.gems || [], named = gems.filter(g => t.includes(g.name.toLowerCase().replace(/^(a|an|the) /, ''))), gem = (named.length ? named : gems).slice().sort((a, b) => b.held - a.held)[0]; if (!gem || gem.held < J) return null;
+  const name = who ? cap1(who.name) : 'you';
+  return { J, what: `Healing ${name}`, say: `You lay a hand over the hurt and feel for what is torn, ready to be built again.`,
+    spell: { form: 'light', flow: 'give', thing: name, stuff: 'life', mass: GRAMS / 1000, energy: J, from: gem.name, to: '', heals: who ? who.id : 'hero', words: `life rebuilding ${GRAMS} grams of hurt flesh`,
+      vast: `${who ? name : 'The hero'} is completely healed: every wound, ache and sickness is gone and they feel strong and well. It is warm and pleasant, never a burn. The gem is hardly changed. Those watching are glad.` },
+    steps: [{ facts: ['Building one gram of flesh takes 20,000 joules', `About ${GRAMS} grams need building`], eq: 'E = grams × each', say: 'Life is built a gram at a time.', ask: 'How many joules is that?', unit: 'joules', answer: J, found: `It takes ${show(J)} joules`, hint: 'Multiply 20,000 by 100: add two zeros.' }] };
+}
 export function worksOf(w, text, said = []) {
   const t = String(text || '').toLowerCase(), melting = x => /\b(?:melt\w*|molten|lava)\b/.test(x);
   const grown = growthOf(w, t); if (grown) return grown;
