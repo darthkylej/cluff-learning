@@ -25,7 +25,7 @@ const THINGS = [
   [/\banvil\b/, 'anvil', 175, 'floor'], [/\b(forge|furnace|kiln)$/, 'forge-fire', 460, 'back'], [/\bbellows\b/, 'bellows', 195, 'floor'], [/\bgrindstone\b/, 'grindstone', 235, 'floor'], [/\btrough$/, 'trough', 145, 'floor'], [/\b(mine|ore) ?cart\b/, 'mine-cart', 235, 'floor'], [/\bpick ?axe\b|\bpick$/, 'pickaxe', 120, 'small'], [/\b(hammer|tongs|smith'?s tools)$/, 'smith-tools', 105, 'small'],
   [/\b(desk|writing table)$/, 'desk', 235, 'floor'], [/\btelescope\b|\bspyglass on a stand\b/, 'telescope', 255, 'floor'], [/\bglobe\b/, 'globe', 190, 'floor'], [/\b(shelf|rack|row) of (bottles|potions|vials)\b/, 'potion-shelf', 240, 'wall'], [/\b(open|great|huge) book\b|\blectern\b|\bbook ?stand\b/, 'book-stand', 230, 'floor'], [/\bbubbling (pot|cauldron)\b|\bcauldron$/, 'cauldron', 205, 'floor'], [/\bhourglass\b/, 'hourglass', 100, 'small'], [/\b(balance|brass|weighing|merchant'?s)? ?scales?$/, 'scales', 115, 'small'],
   [/\bcracked (\w+ )?(gem|jewel|crystal|stone)\b/, 'gem-cracked', 46, 'small'], [/\b(red|glowing|crimson) (\w+ )?(gem|jewel|crystal)\b|\bruby\b/, 'gem-red', 52, 'small'], [/\bgreen (\w+ )?(gem|jewel|crystal)\b|\bemerald\b/, 'gem-green', 46, 'small'], [/\b(gem|jewel|sapphire)\b/, 'gem-blue', 44, 'small'], [/\b(pile|heap|hoard) of (gold|treasure|coins)\b/, 'gold-pile', 120, 'floor'], [/\b(gold|golden|silver) (cup|goblet)\b|\bchalice\b/, 'gold-cup', 72, 'small'], [/(?<!key )\b(gold|silver|jeweled|signet|wedding|finger|brass) ring$/, 'ring', 36, 'small'], [/\b(map|chart)$/, 'map', 48, 'small'],
-  [/\b(knife|dagger)$/, 'knife', 82, 'small'], [/\bshort sword\b/, 'short-sword', 135, 'small'], [/\b(sword|blade)$/, 'long-sword', 150, 'small'], [/\b(long|short|hunting )?bow$/, 'bow', 160, 'small'], [/\b(quiver|arrows)\b/, 'quiver', 130, 'small'], [/\bstaff$/, 'staff', 200, 'small'], [/(?<!pick)\b(axe|hatchet)$/, 'axe', 120, 'small'], [/\b(spear|pike|halberd)$/, 'spear', 215, 'small'],
+  [/\b(knife|dagger)$/, 'knife', 82, 'small'], [/\bshort sword\b/, 'short-sword', 135, 'small'], [/\bsword$|(?<!\b(plough|plow|saw|shear|oar|scythe) )\bblade$/, 'long-sword', 150, 'small'], [/\b(long|short|hunting )?bow$/, 'bow', 160, 'small'], [/\b(quiver|arrows)\b/, 'quiver', 130, 'small'], [/\bstaff$/, 'staff', 200, 'small'], [/(?<!pick)\b(axe|hatchet)$/, 'axe', 120, 'small'], [/\b(spear|pike|halberd)$/, 'spear', 215, 'small'],
   // Animals. They breathe.
   [/\b(squirrel)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'squirrel', 62, 'floor'], [/\b(rats?|mouse)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rat', 44, 'floor'], [/\b(cat|kitten|tomcat)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cat', 88, 'floor'], [/\b(crow|raven|rook|jackdaw)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'crow', 80, 'floor'], [/\b(rabbit|hare)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'rabbit', 74, 'floor'], [/\b(hedgehog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'hedgehog', 48, 'floor'], [/\b(chicken|hen|rooster)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'chicken', 84, 'floor'], [/\b(horse|mare|pony|stallion|gelding|nag)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'horse', 470, 'floor'], [/\b(deer|stag|doe|hart)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'deer', 430, 'floor'], [/\b(hound|wolfhound|dog)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'wolfhound', 265, 'floor'], [/\b(cow|ox|bull)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'cow', 350, 'floor'], [/\b(donkey|mule|ass)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'donkey', 345, 'floor'], [/\b(bear)( (by|on|in|under|at|near|beside|behind|with|asleep|curled|tied|tethered)\b.*)?$/, 'bear', 340, 'floor'], [/\b(honey)?bees?( swarm)?$|\bswarm of bees\b/, 'bees', 185, 'air'],
   [/\b(shop|gate|inn|hanging|swinging|tavern)[ -]sign\b|\bsignboard\b/, 'shop-sign', 290, 'floor'], [/\b(signpost|sign ?post|crossroads sign|sign)\b/, 'signpost', 280, 'floor'],
@@ -33,7 +33,7 @@ const THINGS = [
   [/\bkey ?ring|ring of keys|keys\b/, 'key-ring', 52, 'small'], [/\bkey\b/, 'key', 46, 'small'], [/\b(winch|windlass)\b/, 'winch', 240, 'floor'],
   [/\b(coins?|money|gold pieces)\b/, 'coins', 44, 'small'], [/\brope\b/, 'rope', 62, 'small'], [/\b(letter|note|envelope|scroll)\b/, 'letter', 40, 'small'], [/\bspoon\b/, 'spoon', 48, 'small'], [/\bnail\b/, 'nail', 40, 'small'],
   [/\b(tin cup|cup|goblet)\b/, 'tin-cup', 44, 'small'], [/\b(flour|bread|dough|kitchen) table\b/, 'flour-table', 225, 'floor'], [/\bcard table\b/, 'card-table', 210, 'floor'], [/\btable\b/, 'round-table', 215, 'floor'], [/\brocking ?chair\b/, 'rocking-chair', 225, 'floor'], [/\b(chair|armchair)$/, 'chair', 225, 'floor'], [/\b(wardrobe|cupboard|armoire|dresser)$/, 'wardrobe', 430, 'back'], [/\b(book ?case|book ?shelf|shelf of books)\b/, 'bookcase', 430, 'back'], [/\bcounter$/, 'counter', 205, 'floor'], [/\bstool\b/, 'stool', 135, 'floor'], [/\bbench$/, 'plain-bench', 110, 'floor'], [/\bbench\b/, 'bench', 125, 'floor'],
-  [/\b(straw (bed|mattress)|pallet|cot|heap of (damp )?straw|pile of straw)\b/, 'straw-bed', 150, 'floor'], [/\bbed$/, 'bed', 280, 'back'], [/\bchains?\b/, 'chains', 190, 'wall'], [/\b(weapon|sword|empty)? ?rack\b/, 'rack', 230, 'floor'], [/\bsoup cart\b/, 'soup-cart', 235, 'floor'],
+  [/\b(straw (bed|mattress)|pallet|cot|heap of (damp )?straw|pile of straw)\b/, 'straw-bed', 150, 'floor'], [/\bbed$/, 'bed', 280, 'back'], [/\b(shackles?|manacles?|fetters)\b|\bchains?\b.*\bwall\b|\bwall chains?\b|^(an? |the )?((iron|rusty|rusted|heavy|old) )*chains$/, 'chains', 190, 'wall'], [/\b(weapon|sword|empty)? ?rack\b/, 'rack', 230, 'floor'], [/\bsoup cart\b/, 'soup-cart', 235, 'floor'],
   [/\b(hearth|fireplace)\b/, 'hearth', 500, 'back'], [/\b(copper|hanging)( \w+)? (pots?|pans?)\b/, 'copper-pots', 185, 'wall'], [/\b(loaf|loaves|bread)\b/, 'loaves', 78, 'small'], [/\b(sack|bag)\b/, 'flour-sack', 135, 'floor'],
   [/\b(shelf|shelves)\b|\bjars\b/, 'jar-shelf', 230, 'wall'], [/\b(butcher|chopping) ?block\b/, 'butcher-block', 160, 'floor'], [/\b(milk pail|pail of milk|churn)\b/, 'milk-pail', 105, 'floor'], [/\b(bucket|pail)\b/, 'bucket', 100, 'floor'],
   [/\b(keg|cask)\b/, 'keg', 130, 'floor'], [/\bbarrel\b/, 'barrel', 165, 'floor'], [/\b(crate|box)\b/, 'crate', 125, 'floor'], [/\b(chest|strongbox)\b/, 'chest', 125, 'floor'], [/\bbasket\b/, 'basket', 100, 'floor'], [/\b(jug|pitcher|clay pot|urn)\b/, 'jug', 92, 'floor'],
@@ -53,8 +53,9 @@ const BEASTS = new Set(['squirrel', 'rat', 'cat', 'crow', 'rabbit', 'hedgehog', 
 const FLAT = new Set(['knife', 'short-sword', 'long-sword', 'bow', 'staff', 'axe', 'spear', 'smith-tools', 'pickaxe']);      // lying down, not standing on their points
 const LAMP = { 'forge-fire': [0.8, 380], torch: [0.18, 300], hearth: [0.72, 420], brazier: [0.25, 280], campfire: [0.45, 280], candle: [0.2, 150], 'oil-lamp': [0.2, 130], lantern: [0.6, 210], 'lantern-hanging': [0.75, 260] };
 const OUT = /\b(out|doused|unlit|dead|snuffed|cold|empty|broken)\b/, GONE = /\b(smashed|shattered|destroyed|in pieces|burned up|burnt up|in splinters|fled|flew off|flown|ran off|bolted|scurried off|dead)\b/, SHOVED = /\b(shoved|pushed|slid|dragged|moved|aside|sideways|knocked|toppled|tipped|kicked|rolled|swung)\b/;
+const WHERE = /(,| (on|under|from|beside|behind|near|wedged|hanging|hung|leaning|swinging|dangling|overlooked|used|tied|half-buried|as big)\b).*$/;
 export function pieceOf(t) {
-  const n = low(t.name), hit = THINGS.find(([w]) => w.test(n)); if (!hit || !hit[1] || GONE.test(low(t.now))) return null;
+  const n = low(t.name), head = /\bchains?\b.*\bwall\b|\bhay on a cart\b/.test(n) ? n : n.replace(WHERE, ''), hit = THINGS.find(([w]) => w.test(head)); if (!hit || !hit[1] || GONE.test(low(t.now))) return null;
   let [, pic, h, where] = hit; if (pic === 'chest' && /\bopen/.test(low(t.now))) { pic = 'chest-open'; h = 155; } if (pic === 'torch' && OUT.test(low(t.now))) pic = 'torch-out';
   return { pic, h, where };
 }
@@ -165,6 +166,24 @@ const clash = (x, w, taken) => taken.some(t => Math.abs(t.x - x) < (t.w + w) / 2
 function free(xs, w, taken) { return xs.find(x => !clash(x, w, taken)) ?? xs[0]; }
 const ROW = [1140, 840, 1400, 1620, 1790, 300, 160, 980, 480], BACK = [700, 1230, 430, 1560, 960, 1760, 180];
 
+// How wide each way out is painted, for its height.
+const SHAPE = { 'door-oak': 0.89, 'door-iron': 0.88, 'door-cell': 1.02, portcullis: 0.97, grate: 1.78, block: 1.33, 'gate-wood': 0.92, 'gate-castle': 0.99, 'hedge-gap': 1.25, 'bridge-wood': 2.69, 'bridge-rope': 2.68, 'bridge-stone': 2.71, 'bridge-broken': 2.96, cave: 1.13, tunnel: 1.05, 'ruin-arch': 1.12, 'ruin-stairs': 1.21, 'stairs-down': 1.13, 'stairs-up': 1.09, ladder: 0.48, gatehouse: 0.93, 'castle-wall-broken': 1.21 };
+// How far two pieces cover each other. One lying below the other does not count.
+const covers = (a, b) => Math.min(a.y, b.y) - Math.max(a.y - a.h, b.y - b.h) < 30 ? 0 : Math.max(0, (a.w + b.w) / 2 + 12 - Math.abs(a.x - b.x));
+function beside(box, others) {
+  const half = Math.min(960, box.w / 2), inFrame = x => Math.max(half, Math.min(1920 - half, x)), over = x => others.reduce((n, o) => n + covers({ ...box, x }, o), 0), from = inFrame(box.x);
+  if (!over(from)) return from;
+  const xs = Array.from({ length: 65 }, (_, i) => inFrame(i * 30));
+  return Math.round(xs.map(x => [over(x), Math.abs(x - box.x), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2]);
+}
+
+// Left to right in the order they stand, each pushed only as far as it takes to clear its neighbours.
+function spread(row) {
+  const line = row.slice().sort((a, b) => a.x - b.x);
+  let edge = 0; for (const q of line) { q.x = Math.round(Math.max(q.x, edge + q.w / 2)); edge = q.x + q.w / 2 + 12; }
+  edge = 1920; for (const q of line.slice().reverse()) { q.x = Math.round(Math.min(q.x, edge - q.w / 2)); edge = q.x - q.w / 2 - 12; }
+}
+
 /* place: a scene from the map. w: the world. set: the arrangements made by hand.
    Fills in the spots that are missing and returns what the page draws. */
 export function arrange(place, w, set = {}, back = false) {
@@ -187,15 +206,27 @@ export function arrange(place, w, set = {}, back = false) {
   for (const d of own.decor || []) { pieces.push({ ...d, id: `decor-${pieces.length}`, wall: d.wall !== false }); lit(d.pic, d.x, d.y, d.h); }
 
   /* Ways out */
-  const ways = place.exits, light = w.sky || 'day', clear = (e, i) => { const set = ways.filter(q => q !== e && q.spot).map(q => q.spot.x), first = Math.round((i + 1) * 1920 / (ways.length + 1)); return [first, 480, 1440, 960, 1700, 220, 1200, 720].find(x => set.every(q => Math.abs(q - x) > 330)) ?? first; };
-  ways.forEach((e, i) => {
-    const def = own.exits?.[e.id], field = !def && outside, hit = def || (field ? openAir(e) : WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean)) || (room && { pic: room.rock ? 'cave' : 'door-oak', h: room.rock ? 375 : 420 }); if (!hit) return;
-    const spot = e.spot || { x: def?.x ?? (field && place.scene?.far.some(f => f.home) ? [940, 1440, 440][i % 3] : clear(e, i)), y: def?.y ?? (field && /^bridge/.test(hit.pic) ? 915 : null) ?? (hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL) }; if (!e.spot) e.spot = spot;
-    const open = !e.blocked, pic = open && OPENS[hit.pic] ? OPENS[hit.pic] : hit.pic, h = hit.h || 430; taken.push({ x: spot.x, w: h * (hit.pic === 'grate' ? 1.8 : 0.95), way: true });
+  const ways = place.exits, light = w.sky || 'day';
+  const plan = ways.map((e, i) => {
+    const def = own.exits?.[e.id], field = !def && outside, hit = def || (field ? openAir(e) : WAYS.map(([re, pic, h]) => re.test(low(e.name)) && { pic, h }).find(Boolean)) || (room && { pic: room.rock ? 'cave' : 'door-oak', h: room.rock ? 375 : 420 }); if (!hit) return null;
+    const x = def?.x ?? e.spot?.x ?? (field && place.scene?.far.some(f => f.home) ? [940, 1440, 440][i % 3] : Math.round((i + 1) * 1920 / (ways.length + 1)));
+    const y = def?.y ?? e.spot?.y ?? (field && /^bridge/.test(hit.pic) ? 915 : hit.pic === 'grate' ? 1010 : hit.pic === 'block' ? 650 : outside ? 880 : WALL);
+    return { e, def, field, hit, x, y, h: hit.h || 430 };
+  }).filter(Boolean);
+  // Too many to stand side by side at full size: they all draw a little smaller.
+  const wideOf = q => q.h * (SHAPE[q.hit.pic] || 0.98), total = plan.reduce((n, q) => n + wideOf(q) + 12, 0), shrink = total > 1800 ? Math.max(0.6, 1800 / total) : 1, placed = [];
+  for (const q of plan) { if (!q.def) q.h = Math.round(q.h * shrink); q.w = wideOf(q); }
+  if (plan.some(q => q.def)) for (const q of plan.slice().sort((a, b) => !!b.def - !!a.def)) { if (!q.def) q.x = beside(q, placed); placed.push(q); }      // those arranged by hand stay put
+  else { placed.push(...plan); spread(plan); }
+  for (const { e, def, field, hit, x, y, h, w: wide } of plan) {
+    const spot = { x, y }; if (e.spot?.x !== x || e.spot?.y !== y) e.spot = spot;
+    const open = !e.blocked, pic = open && OPENS[hit.pic] ? OPENS[hit.pic] : hit.pic; taken.push({ x, w: wide, way: true, y, h });
     pieces.push({ id: `way-${e.id}`, pic, x: spot.x, y: spot.y, h, wall: hit.pic !== 'grate', beyond: def?.beyond || (field && hit.pic !== 'tunnel' ? 'none' : room && !room.rock && /^back to /i.test(e.name) ? light : 'dark'), name: e.name, soft: hit.pic === 'block' });
     if (def?.behind && !open) pieces.push({ id: `shut-${e.id}`, ...def.behind, x: spot.x, y: spot.y, wall: true, z: 29, beyond: 'dark' });
     if (hit.pic === 'arch-warm') lamps.push({ x: spot.x, y: spot.y - 170, r: 330, id: 'warm' });
-  });
+  }
+  // No house or tent stands where a way out is, so no door is painted over a door.
+  if (s.far) s.far = s.far.filter(f => !(f.front && (HOUSES.includes(f.pic) || /^(tent|gatehouse)$/.test(f.pic)) && placed.some(q => Math.abs(q.x - f.x) < (q.w + f.h * 0.8) / 2)));
 
   /* A room furnishes itself once, around its doors, and stays that way. */
   if (room) { place.scene ??= { furniture: furnish(place, taken.map(t => ({ ...t, w: t.w + 20 }))) }; const doors = taken.slice(); (place.scene.furniture || []).forEach((f, i) => { if (f.wall && clash(f.x, f.h * 0.6, doors)) return; pieces.push({ ...f, id: `f-${i}`, beyond: light }); lit(f.pic, f.x, f.y, f.h); taken.push({ x: f.x, w: f.h * (SLIM[f.pic] || 1.05), way: f.wall }); }); }
@@ -205,6 +236,10 @@ export function arrange(place, w, set = {}, back = false) {
   const seen = place.things.map(t => { const def = (own.things || []).find(d => new RegExp(d.match, 'i').test(t.name)), p = pieceOf(t); return def?.pic === null || (!def && !p) || (def && !def.pic && !p) ? null : { t, def, p: { ...(p || { h: 120, where: 'floor' }), ...(def?.pic ? { pic: def.pic } : {}), ...(def?.h ? { h: def.h } : {}) } }; }).filter(Boolean).slice(0, 11);
   seen.sort((a, b) => (a.p.where === 'small') - (b.p.where === 'small'));               // tables before what lies on them
   for (const { t, def, p } of seen) {
+    const hangs = !def && (p.where === 'wall' || p.where === 'back');
+    if (!def && outside && p.where === 'wall') continue;
+    // A spot kept from when it was drawn as something that hangs.
+    if (!def && t.spot && !t.spot.on && t.spot.y < 780 && (p.where === 'floor' || p.where === 'small')) delete t.spot;
     const wide = p.h * (/^(rowboat|raft)$/.test(p.pic) ? 2.8 : /table|bench|bed|cart|wagon|seat|statue|altar|barrow/.test(p.pic) ? 1.7 : 1.05), moved = def?.aside && ways.some(e => e.id === def.aside.when && !e.blocked);
     if (moved && !t.spot?.aside) t.spot = { x: def.aside.x, y: def.y, aside: true };
     if (!t.spot) {
@@ -216,7 +251,10 @@ export function arrange(place, w, set = {}, back = false) {
       else if (p.where === 'back') t.spot = { x: free(BACK, wide, taken), y: WALL + 16 };
       else { const x = free(ROW, wide, taken.filter(k => !k.way)); t.spot = p.where === 'small' ? { x: x + seed(t.name) % 60 - 30, y: 960 + seed(t.name) % 80 } : { x, y: (s.water ? 945 : 880) + seed(t.name) % (s.water ? 35 : 60) }; }
     }
-    const under = t.spot.on && pieces.find(q => q.id === t.spot.on), x = under ? under.x + t.spot.dx : t.spot.x ?? 960, y = under ? under.y - under.h * 0.86 : t.spot.y ?? 960;
+    const under = t.spot.on && pieces.find(q => q.id === t.spot.on); let x = under ? under.x + t.spot.dx : t.spot.x ?? 960, y = under ? under.y - under.h * 0.86 : t.spot.y ?? 960;
+    if (hangs && !under && taken.some(q => q.way && Math.abs(q.x - x) < (q.w + wide) / 2)) {
+      const gap = BACK.concat(230, 1330, 100, 1850).find(c => !clash(c, wide, taken)); if (gap !== undefined) { t.spot = { ...t.spot, x: gap }; x = gap; } else if (p.where === 'wall') continue;
+    }
     if (!under) taken.push({ x, w: wide });
     pieces.push({ id: t.id, pic: p.pic, x, y: Math.round(y), h: p.h, wall: p.where === 'wall' || p.where === 'back' || p.where === 'air' || !!def?.wall, on: !!under, ...(FLAT.has(p.pic) ? { flat: true } : {}), z: under ? under.y + 1 : undefined, name: t.name });
     lit(p.pic, x, y, p.h, !OUT.test(low(t.now)));
