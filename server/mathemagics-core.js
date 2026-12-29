@@ -592,6 +592,18 @@ export function strangers(story, seen, known) {
 }
 // The hero means to be somewhere else, so it is worth asking where the page left them.
 // "Send everyone out of the prison" moves them, not the hero.
+/* "Send her away", "tell him to keep out until called": they stay gone until asked for. Names are often misspelled. */
+const loose = s => String(s || '').toLowerCase().replace(/c(?=[ei])/g, 's').replace(/([a-z])\1+/g, '$1').replace(/[^a-z0-9'.!? ]+/g, ' ');
+const callName = p => loose(String(p.name || '').replace(/^(?:(?:the|a|an|old|young|captain|corporal|sergeant|chancellor|envoy|king) )+/i, '').split(' ')[0]).replace(/[^a-z]/g, '');
+export function sentAway(text, people) {
+  const t = loose(text);
+  return list(people).filter(p => { const n = callName(p); if (n.length < 3) return false;
+    return new RegExp(`\\b(?:dismis\\w*|sho)\\s+${n}\\b|\\bsend\\s+${n}\\s+(?:away|of|out|home)\\b|\\b${n}\\b[^.!?]{0,40}?\\b(?:send (?:her|him) (?:away|of|out|home)|(?:kep|stay|wait) (?:out|outside|away))\\b|\\b(?:tel|ask|order)\\s+${n}\\b[^.!?]{0,20}?\\b(?:to leave|go away|go home|get out|leave us)\\b`).test(t); }).map(p => p.id);
+}
+export function calledBack(text, people) {
+  const t = loose(text), gone = sentAway(text, people);
+  return list(people).filter(p => { const n = callName(p); return !gone.includes(p.id) && n.length >= 3 && new RegExp(`\\b(?:cal|sumon|send for|fetch|bring|invite|find|se|visit|talk (?:to|with))\\s+(?:for\\s+|in\\s+)?${n}\\b`).test(t); }).map(p => p.id);
+}
 export const sendsOthers = text => (/^\s*(?:(?:i|then|now|and)\s+)?(?:release|free|unlock|send|let|evacuate|dismiss|usher|shoo)\b/i.test(text || '') || /^\s*(?:(?:i|then|now|and)\s+)?(?:tell|ask|order|command|instruct)\b(?!\s+(?:every(?:one|body)|us|all of us|the (?:group|party|company))\b)[^.!?]{1,60}?\bto\s+(?:(?:each|all|both)\s+)?(?:fly|go|ride|find|fetch|bring|gather|recruit|scout|carry|run|head|travel|search)\b(?!\s+(?:me|us)\b)/i.test(text || '')) && !/\b(?:let['’]?s|follow|with (?:them|me|us)|lead(?:ing)? (?:us|them|everyone|the way)|(?:i|we)(?:['’]ll| will)? (?:go|leave|walk|ride|fly|head|get)|(?:and|then) (?:i |we )?(?:go|leave|walk|ride|fly|head|lead|take|run|return))\b/i.test(text || '');
 export const setsOut = text => /\b(go(ing)?|fly(ing)?|flight|soar|glide|catapult|launch|land(?!\s+of)|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 
