@@ -175,7 +175,8 @@ const PER_GRAM = 20000, GRAMS = 100;
 export function healOf(w, text, people = []) {
   const t = String(text || '').toLowerCase();
   if (!/\b(?:heal|mend|cure)(?:s|ing)?\b/.test(t) || LINES.test(t) || /\?\s*$/.test(t) || /^\s*(?:i\s+)?(?:ask|tell|say|explain|teach|wonder|learn|order)\b/.test(t)) return null;
-  const who = people.find(p => new RegExp(`\\b${esc(first(p.name))}\\b`, 'iu').test(t)), me = !who && /\b(?:me|my|myself)\b/.test(t); if (!who && !me) return null;
+  let who = people.find(p => new RegExp(`\\b${esc(first(p.name))}\\b`, 'iu').test(t)), me = !who && /\b(?:me|my|myself)\b/.test(t);
+  const sore = people.filter(p => p.hurt); if (!who && !me && sore.length === 1 && /\b(?:her|him|them)\b/.test(t)) who = sore[0]; if (!who && !me) return null;
   const J = PER_GRAM * GRAMS, gems = w.gems || [], named = gems.filter(g => t.includes(g.name.toLowerCase().replace(/^(a|an|the) /, ''))), gem = (named.length ? named : gems).slice().sort((a, b) => b.held - a.held)[0]; if (!gem || gem.held < J) return null;
   const name = who ? cap1(who.name) : 'you';
   return { J, what: `Healing ${name}`, say: `You lay a hand over the hurt and feel for what is torn, ready to be built again.`,

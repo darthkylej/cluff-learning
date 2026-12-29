@@ -639,6 +639,12 @@ export function placeNamed(text, places) {
   const t = flat(text); if (!setsOut(text)) return null;
   return places.filter(p => flatName(p.name).trim().includes(' ') && t.includes(flatName(p.name))).sort((a, b) => b.name.length - a.name.length)[0] || null;
 }
+/* "Burst into the room", "hurry inside": deeper into where they are, not off to somewhere they left. */
+export function staysInside(text, names) {
+  const t = String(text || '').toLowerCase();
+  if (!/\b(?:burst|rush|step|go|run|walk|head|hurry|climb|charge|duck|slip|peek|look)\w*\s+(?:in(?:to)?\b|inside\b|up to the top\b|to the top\b)/.test(t) || /\b(?:back|return|leave|leaving|out|fly|ride)\b/.test(t)) return false;
+  return !names.join(' ').toLowerCase().split(/[^a-z]+/).some(w => w.length > 3 && !['room', 'hall', 'house', 'door', 'stair', 'stairs', 'the', 'with', 'from'].includes(w) && new RegExp(`\\b${w}\\b`).test(t));
+}
 export const onlyGoing = (text, name) => flat(text).replace(flatName(name), ' ').split(' ').filter(Boolean).every(w => /^(i|we|go|going|back|to|the|ride|walk|head|return|travel|with|everyone|now|then|let|us|lets)$/.test(w));
 // The hero uses mathemagics as a deed, and does not merely talk about it.
 export const castsIt = t => /\b(?:with|use|using|by|through)\s+(?:my\s+|some\s+|a\s+(?:little\s+)?)?(?:mathe)?magics?\b|\bcast\b/i.test(t || '') && !/\b(say|tell|ask|threaten|warn|explain|teach|describe|show|will|would|could|can|if)\b|\?/i.test(t || '');

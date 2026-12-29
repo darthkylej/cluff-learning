@@ -938,6 +938,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     if (w.outside && R.placeNamed(text, [place]) && R.onlyGoing(text, place.name)) { send({ t: 'again' }); return outcome(env, uid, S, L, `The hero is already at ${place.name} and stays there. Show what is before them now, and who wants what.`, null, hero, send); }
     if (r.verdict.kind === 'go' && !/\byou\b/i.test(r.story)) { r.story = ''; send({ t: 'again' }); }      // no beginning at all, only thinking
     if (named && r.verdict.kind === 'free' && R.onlyGoing(text, named.name)) { r.verdict = { kind: 'go', to: 'new' }; r.story = ''; send({ t: 'again' }); }
+    const toward = r.verdict.kind === 'go' && (place.exits.find(e => e.id === r.verdict.to) || S.map.called(R.clip(r.verdict.way?.place, 60)));
+    if (toward && w.been.includes(toward.id) && R.staysInside(text, [toward.name || '', S.map.nameOf(toward.id) || ''])) { send({ t: 'again' }); return outcome(env, uid, S, L, `The hero has not left ${place.name}: they go further into it, to what the last page showed. Tell what they find there.`, null, hero, send); }
     if (r.verdict.kind === 'go' && R.sendsOthers(text)) { send({ t: 'again' }); return outcome(env, uid, S, L, 'The hero stays exactly where they are. They have not left. Others do the going: tell what the hero does and says, all of it, and how those people answer.', null, hero, send); }
     const v = r.verdict, kind = v.kind, entries = hero.concat(r.story ? [['story', r.story]] : []);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
