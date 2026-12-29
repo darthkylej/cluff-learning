@@ -380,7 +380,7 @@ export function createMathemagics(lib) {
   }
   // People known from elsewhere who step in are moved, never copied.
   async function bring(env, uid, S, changes) {
-    for (const a of changes.arrive.slice(0, 8)) {
+    for (const a of changes.arrive.slice(0, 24)) {
       const far = S.map.elsewhere(true), what = a?.core || a?.description || '', ages = q => { const x = K.ageOf(what), y = K.ageOf(q.core); return !x || !y || Math.abs(x - y) <= 12; }, known = far.find(p => p.id === a?.id) || (a?.name && [R.find(S.map.elsewhere(), a.name), K.twin({ name: a.name }, far)].find(q => q && ages(q))); if (!known) continue;
       const from = await loadScene(env, uid, S.map, known.at), p = from?.people.find(x => x.id === known.id); if (!p) continue;
       from.people = from.people.filter(x => x !== p); S.place.people.push(p);
@@ -767,6 +767,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     news.push(...await apply(env, uid, S, L, { ...k, arrive, doing: k.now, here: Array.isArray(k.present) ? k.present.filter(x => x !== 'hero') : undefined }, result, story));
     if (S.leaving?.length) w.keptOut = [...new Set([...(w.keptOut || []), ...S.leaving])].slice(-40);
     await shoo(env, uid, S);
+    if (S.errand?.length) { const gone = place.people.concat(w.party).filter(p => S.errand.includes(p.id)), away = await loadScene(env, uid, S.map, M.AWAY); for (const p of gone) { p.with = false; delete p.spot; if (!away.people.includes(p)) away.people.push(p); } place.people = place.people.filter(p => !gone.includes(p)); w.party = w.party.filter(p => !gone.includes(p)); w.errand = gone.map(p => p.id); delete S.errand; }
     const all = () => S.place.people.concat(w.party), known = v => { const n = R.line(v, 60); if (!n) return null; if (/^(hero|you|the hero)$/i.test(n) || n.toLowerCase() === w.hero.name.toLowerCase()) return 'hero'; return all().find(p => p.id === n || R.exactly(p.name, n))?.id || S.place.things.find(t => t.id === n || R.exactly(t.name, n))?.id || (map.places.has(n) ? n : null) || (/^(here|the place|place)$/i.test(n) || R.exactly(S.place.name, n) ? S.place.id : null) || map.people().find(p => p.id === n || (p.name.length > 3 && R.exactly(p.name, n)))?.id || null; };
     const lists = [...w.items, ...S.place.things, ...all().flatMap(p => p.holds || [])]; for (const t of S.place.things) t.id ||= `t${Date.now().toString(36)}${(Math.random() * 1296 | 0).toString(36)}`;
     K.report(rec, { ...k, facts: (Array.isArray(k.facts) ? k.facts : []).filter(f => !lists.some(x => R.tellsWhere(R.line(f?.statement, 200), x.name))) }, { known, place: S.place.id, ids }); map.tint(all());
@@ -844,6 +845,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     w.keptOut = (w.keptOut || []).filter(id => !R.calledBack(text, S.map.people()).includes(id)); S.leaving = R.sentAway(text, place.people.concat(w.party)); await shoo(env, uid, S);
     S.staying = R.leavesBehind(text, place.people.concat(w.party)); for (const p of w.party.filter(p => S.staying.includes(p.id))) { p.with = false; place.people.push(p); }
     w.party = w.party.filter(p => !S.staying.includes(p.id));
+    if (w.errand?.length && R.awaitsThem(text)) { await bring(env, uid, S, { arrive: w.errand.map(id => ({ id })) }); for (const p of place.people.filter(p => w.errand.includes(p.id))) { p.with = true; w.party.push(p); } place.people = place.people.filter(p => !w.errand.includes(p.id)); delete w.errand; }
+    if (R.sendsOut(text)) S.errand = w.party.map(p => p.id);
     const gave = R.handOut(w, text, place.people.concat(w.party));
     const given = place.people.concat(w.party).filter(p => gave.some(n => n.startsWith(`${p.name} has `)));
     if (given.length) map.rec.addFact({ statement: `The hero gave ${given.map(p => p.name).join(', ')} something of their own to keep.`, type: 'event', links: given.map(p => ({ entity: p.id, meaning: 'He put it in my own hands.', core: true, importance: 6, trust: 2, affection: 2, respect: 1 })) });
@@ -861,7 +864,9 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     // Energy for the stones of friends, out of the hero's own or from something hot.
     const mates = place.people.concat(w.party).filter(p => (p.state || 'ok') === 'ok' && !p.count), near = `${place.name} ${place.look} ${place.things.map(t => t.name).join(' ')} ${past.slice(-4).map(l => l.text).join(' ')}`;
     // A whole lake is not a few grams.
-    const vast = T.healOf(w, text, mates) || T.vastOf(w, text, near) || T.worksOf(w, text, past.filter(l => l.who === 'hero').slice(-4).map(l => l.text));
+    // What others are told to do is not the hero's own spell.
+    const orders = /^\s*(?:(?:i|then|now|and)\s+)?(?:instruct|tell|order|command|send|ask|direct|charge|have|explain)\b/i.test(text);
+    const vast = !orders && (T.healOf(w, text, mates) || T.vastOf(w, text, near) || T.worksOf(w, text, past.filter(l => l.who === 'hero').slice(-4).map(l => l.text)));
     if (vast) {
       const v = await typed; if (v && v.category !== 'ok') throw new Stopped(v);
       const say = vast.say || `You kneel at the edge and lay your palm flat on the water. It goes on and on under your hand, all of it one thing, waiting to be counted.`;

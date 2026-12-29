@@ -62,7 +62,7 @@ export function practiceOf(w, text, people) {
   const { until, count } = goalOf(t);
   // Teaching how it is done is a lesson. Doing it is work.
   if (/\b(?:teach|explain|show|describe)\b/.test(t) && !count && !until && !/\b(?:keep|practi[sc]\w*|the same|have them|let them|make them|watch|tell them to)\b/.test(t)) return { talk: true };
-  const who = (named.some(gemOf) ? named : people.filter(p => p.with || named.includes(p))).filter(gemOf).slice(0, 3); if (!who.length) return { talk: true };
+  const who = (named.some(gemOf) ? named : people.filter(p => p.with || named.includes(p))).filter(gemOf).slice(0, 16); if (!who.length) return { talk: true };
   const order = /\bcub(?:ed|ic)\b|third order/.test(t) ? 3 : /\bquadratic\b|\bsquared?\b|second order/.test(t) ? 2 : /\b(?:plain|linear|simple)\b/.test(t) ? 1 : w.lastEnch?.order || 1;
   return { who, order, count: Math.max(0, Math.min(MOST, Math.round(count))), until };
 }
@@ -84,11 +84,13 @@ export function plan(w, job) {
   const best = bestOf(w), r = 1 + job.order / 10, jobs = [];
   for (const p of job.who) {
     const g = gemOf(p), top = Math.min(job.until || best, best); if (g.joules >= top) continue;
-    const need = Math.ceil(Math.log(top / g.joules) / Math.log(r) - 1e-9), fits = Math.max(1, Math.floor(Math.log(best / g.joules) / Math.log(r) + 1e-9)), n = job.until ? Math.min(need, MOST) : Math.min(job.count || 5, fits);
+    const need = Math.ceil(Math.log(top / g.joules) / Math.log(r) - 1e-9), fits = Math.max(1, Math.floor(Math.log(best / g.joules) / Math.log(r) + 1e-9)), n = job.until ? Math.min(need, 400) : Math.min(job.count || 5, fits);
     const to = Math.min(best, Math.round(g.joules * r ** n)); if (to <= g.joules) continue;
     jobs.push({ id: p.id, name: p.name, gem: g.id, stone: g.name, was: g.joules, n, to, top, goal: !!job.until && n === need });
   }
-  const steps = jobs.map(j => {
+  // A whole company is one sum, for the smallest stone, not a sum apiece.
+  const asked = jobs.length > 3 ? [jobs.reduce((a, b) => b.was < a.was ? b : a)] : jobs;
+  const steps = asked.map(j => {
     const it = `${cap1(j.name)}'s gem`, facts = [`${it} has room for ${show(j.was)} joules`, `Each ${KIND[job.order]} line adds ${job.order * 10}%. That is ${r} times as much room, every time`];
     return j.goal ? { ...countStep(j, r, facts), ask: 'How many lines must be written?', found: `${cap1(j.name)} needs ${j.n} line${j.n === 1 ? '' : 's'}` }
       : { facts: [...facts, `${cap1(j.name)} writes ${j.n} line${j.n === 1 ? '' : 's'}`], eq: `room = ${show(j.was)} × ${r}ⁿ, with n = ${j.n}`, say: `Your friends write the lines. You check the sum.`, ask: 'How many joules will it have room for then?', unit: 'joules', answer: j.to, found: `${it} will have room for ${show(j.to)} joules`, hint: `Multiply ${show(j.was)} by ${r}, ${j.n} times over.` };

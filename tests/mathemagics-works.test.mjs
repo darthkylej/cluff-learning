@@ -102,3 +102,9 @@ test('handing things out gives everyone their own', () => {
   assert.deepEqual(folk[1].holds.map(t => t.name), ['a small gem', 'a star-metal sword']); assert.equal(w.items[0].name, 'a star-metal sword'); assert.equal(folk[2].holds.length, 2);
   for (const t of ['Give them a speech', 'Give Hanna the ring', 'Ask if they want gems']) assert.deepEqual(R.handOut(w, t, folk), [], t);
 });
+
+test('an order to the company is an errand, and waiting brings them home', () => {
+  assert.equal(R.sendsOut('Instruct all 11 companions to go out into the kingdom doing good'), true);
+  for (const t of ['Send the guards out to keep everyone out', 'Tell everyone to practice', 'Go out']) assert.equal(R.sendsOut(t), false, t);
+  assert.equal(R.awaitsThem('Wait for them to report'), true); assert.equal(R.awaitsThem('Wait here'), false);
+});
