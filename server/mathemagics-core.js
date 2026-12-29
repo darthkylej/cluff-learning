@@ -675,6 +675,9 @@ export function handOut(w, text, people) {
   for (const p of to) (p.holds ||= []).push(thing());
   return to.map(p => `${p.name} has ${what === 'gem' ? 'a gem' : what === 'armor' ? 'armor' : `a ${what}`} now.`);
 }
+/* "Tell them all to go out and do good": they leave on the errand until the hero waits for them or calls. */
+export const sendsOut = text => /^\s*(?:(?:i|then|now|and)\s+)?(?:instruct|tell|order|command|send|ask|charge)\s+(?:all\s+)?(?:(?:of|the|my|these)\s+)*(?:\d+\s+|eleven\s+|twelve\s+)?(?:them|everyone|everybody|all|companions|company|men|others)(?:\s+\d+)?(?:\s+companions)?\s+(?:to\s+(?:go\s+(?:out|forth|off)|range|spread out)|out\b|forth\b|off\b)/i.test(text || '');
+export const awaitsThem = text => /\bwait\w*\b[^.!?]{0,30}?\b(?:them|companions|company|report|return|24 hours|a day|tomorrow)\b|\b(?:the next day|a day later|24 hours later|next evening)\b|\b(?:companions|company)\b[^.!?]{0,20}?\b(?:return|report|come back)/i.test(text || '');
 export const onlyGoing = (text, name) => flat(text).replace(flatName(name), ' ').split(' ').filter(Boolean).every(w => /^(i|we|go|going|back|to|the|ride|walk|head|return|travel|with|everyone|now|then|let|us|lets)$/.test(w));
 // The hero uses mathemagics as a deed, and does not merely talk about it.
 export const castsIt = t => /\b(?:with|use|using|by|through)\s+(?:my\s+|some\s+|a\s+(?:little\s+)?)?(?:mathe)?magics?\b|\bcast\b/i.test(t || '') && !/\b(say|tell|ask|threaten|warn|explain|teach|describe|show|will|would|could|can|if)\b|\?/i.test(t || '');
