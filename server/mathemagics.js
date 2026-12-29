@@ -121,7 +121,7 @@ PEOPLE
 - stay: anyone told to wait here or sent off.
 
 THINGS
-- move: every time something changes hands, is picked up, put down, thrown or used up. to is hero, here, gone or a person's id. from is who had it, or "found" when it came out of a bag or a hiding place and is on no list. A gem is rare.
+- move: every time something changes hands, is picked up, put down, thrown or used up. to is hero, here, gone or a person's id. from is who had it, or "found" when it came out of a bag or a hiding place and is on no list. A gem is rare. One move for each gem or weapon, with its new holder, never one for a whole handful.
 - things: whatever is broken, opened, lit, soaked or shifted: how it is now, by its name from the list. A new thing needs a true mass in kg. Never people or ways out.
 - open: a way out that has truly become passable. told: a way whose far end somebody has just named. newway: only a way the hero or a companion really made or found, that is not on the list.
 
@@ -149,7 +149,7 @@ const KEEP_TOOL = { name: 'record', description: 'What this page changed.', inpu
   present: { type: 'array', items: { type: 'string' } }, stay: { type: 'array', items: { type: 'string' } }, now: { type: 'string' },
   arrive: { type: 'array', maxItems: 8, items: { type: 'object', properties: { from: { type: 'string', description: 'id of the group here that they are one of' }, id: { type: 'string' }, name: { type: 'string' }, description: { type: 'string', description: 'Only for someone new: age, whether man, woman, boy or girl, build, who they are, how they talk. Under 40 words.' }, wants: { type: 'string' }, count: { type: 'integer', description: 'For a group that acts as one: how many.' }, looks: { type: 'string', enum: Object.keys(R.LOOKS) } } } },
   people: { type: 'array', maxItems: 14, items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, state: { type: 'string', enum: ['ok', 'hurt', 'out', 'dead'] }, name: { type: 'string', description: 'Only if someone listed without a real name has just told it.' }, joins: { type: 'boolean' }, leaves: { type: 'string', description: 'id of a way out, or "away"' }, mood: { type: 'object', description: 'fear, anger, joy, sadness, each -4 to 4' } } } },
-  move: { type: 'array', maxItems: 5, items: { type: 'object', required: ['name', 'to'], properties: { name: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, mass: { type: 'number' }, held: { type: 'string', enum: ['empty', 'half', 'full'], description: 'only for a gem' } } } },
+  move: { type: 'array', maxItems: 20, items: { type: 'object', required: ['name', 'to'], properties: { name: { type: 'string' }, to: { type: 'string' }, from: { type: 'string' }, mass: { type: 'number' }, held: { type: 'string', enum: ['empty', 'half', 'full'], description: 'only for a gem' } } } },
   things: { type: 'array', maxItems: 4, items: { type: 'object', required: ['name', 'now'], properties: { name: { type: 'string' }, now: { type: 'string' }, mass: { type: 'number' } } } },
   open: { type: 'array', items: { type: 'string' } }, told: { type: 'array', items: { type: 'string' } }, found: { type: 'array', items: { type: 'string' } }, taught: { type: 'array', items: { type: 'string' } },
   newway: { type: 'object', properties: { name: { type: 'string' }, to: { type: 'string', description: 'id of the listed way it comes out beside, or empty' }, land: { type: 'string', enum: Object.keys(R.LANDS) }, blocked: { type: 'string' } } },
@@ -843,6 +843,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     w.keptOut = (w.keptOut || []).filter(id => !R.calledBack(text, S.map.people()).includes(id)); S.leaving = R.sentAway(text, place.people.concat(w.party)); await shoo(env, uid, S);
     S.staying = R.leavesBehind(text, place.people.concat(w.party)); for (const p of w.party.filter(p => S.staying.includes(p.id))) { p.with = false; place.people.push(p); }
     w.party = w.party.filter(p => !S.staying.includes(p.id));
+    const gave = R.handOut(w, text, place.people.concat(w.party));
     // A few truths answer to anyone who states them.
     const secret = (L.hidden || []).find(h => new RegExp(h.match, 'i').test(text));
     if (secret) {
@@ -996,7 +997,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
       await setCheckpoint(env, uid, S, at);
       send({ t: 'world', w: view(S, L), news: [] }); return;
     }
-    delete w.slip; S.seen = past.map(l => l.text).join('\n'); const news = [], after = await keep(env, uid, S, L, past.concat({ who: 'hero', text }), r.story, null, news);
+    delete w.slip; S.seen = past.map(l => l.text).join('\n'); const news = [...gave], after = await keep(env, uid, S, L, past.concat({ who: 'hero', text }), r.story, null, news);
     await settle(env, uid, S, entries);
     send({ t: 'world', w: view(S, L), news });
     return after || (() => checkAgain(env, uid, S));
