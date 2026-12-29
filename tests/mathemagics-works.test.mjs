@@ -86,3 +86,10 @@ test('leaving people behind is taken from the hero\'s own words', () => {
   for (const t of ['Wait for Pell to return', 'Send pell to go fly and fetch them', 'Fly back to the throne room with the swords', 'Leave the forge']) assert.deepEqual(R.leavesBehind(t, folk), [], t);
   assert.equal(R.invites('Count the swords'), false); assert.equal(R.invites('Come with me'), true);
 });
+
+test('going further in is not going back', () => {
+  const throne = ['The Throne Room of the Castle'];
+  assert.equal(R.staysInside('Burst into the room to investigate', throne), true);
+  assert.equal(R.staysInside('Hurry to the top', throne), true);
+  for (const t of ['Go back into the room', 'Walk into the throne room', 'Fly to the top']) assert.equal(R.staysInside(t, throne), false, t);
+});
