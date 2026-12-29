@@ -363,6 +363,7 @@ export function handsOn(text, place, been = []) {
 }
 export function openWay(w, x) { x.blocked = ''; w.tries = 0; return `The way is open: ${x.name}.`; }
 const MOTION = /\b(?:grinding|swinging|rolling|falling|toppling|rattling|creaking|closing|opening|sliding|spinning|tumbling|rising|dropping|swaying|slamming|splintering|cracking|moving|lifting)\b/i;
+const MOST_GEMS = 24;
 export function applyChanges(w, place, here, raw, outcome, teacher = false, oneOfAKind = () => false) {
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id) || find(here, id);
@@ -395,7 +396,7 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   for (const id of list(c.stay).slice(0, 8)) { const p = who(id); if (p?.with) { p.with = false; news.push(`${p.name} stays behind.`); } const t = !p && find(place.things, id); if (t) delete t.along; }
   let paid = false;
   const moves = list(c.move).concat(list(c.take).map(t => ({ ...t, to: 'hero' })), list(c.lose).map(n => ({ name: n, to: 'gone', mine: true })), list(c.gone).map(n => ({ name: n, to: 'gone', loose: true })));
-  for (const m of moves.slice(0, 8)) {
+  for (const m of moves.slice(0, 24)) {
     if (!m?.name) continue;
     const to = /^(hero|you|me)$/i.test(m.to) ? 'hero' : /^gone$/i.test(m.to) ? 'gone' : who(m.to) || 'here';
     // Where it is now. Each thing is in one place, so it leaves there when it arrives.
@@ -405,16 +406,19 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
     if (src && to === 'gone' && box === place.things && src.joules) continue;
     if (!src) {
       // Something new may only come from somebody, and never a second one of what is already known.
-      const found = /^found$/i.test(m.from) && to !== 'here' && to !== 'gone'; if ((!found && (to !== 'hero' || !giver)) || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
+      const found = /^found$/i.test(m.from) && to !== 'here' && to !== 'gone';
+      // Out of the hero's own hands to a friend: theirs, even if a like one is elsewhere.
+      if (typeof to === 'object' && /^(hero|you|me)$/i.test(m.from)) { if (find(to.holds, m.name) || (GEMLIKE.test(m.name) && list(to.holds).some(t => t.joules > 0)) || oneOfAKind(m.name)) continue; }
+      else if ((!found && (to !== 'hero' || !giver)) || find(w.items, m.name) || find(w.gems, m.name) || find(place.exits, m.name) || find(here, m.name) || oneOfAKind(m.name)) continue;
     }
     const got = src || { name: line(m.name, 40), mass: num(m.mass, 0.01, CARRY, 0.5) };
     // A bag of stones is the stones: each one is a gem the hero can draw on.
     if (to === 'hero' && !got.coins && HOARD.test(got.name)) {
       if (src) box.splice(box.indexOf(src), 1);
-      for (const [name, cap] of HOARDED) { if (w.gems.length >= 6 || find(w.gems, name)) continue; w.gems.push({ id: `${name.replace(/\W+/g, '-')}-${Date.now().toString(36)}`, name, mass: 0.05, cap, held: cap }); news.push(w.laws.includes('gem') ? `You have ${name}. It holds ${cap} of ${cap} joules.` : `You have ${name}.`); }
+      for (const [name, cap] of HOARDED) { if (w.gems.length >= MOST_GEMS || find(w.gems, name)) continue; w.gems.push({ id: `${name.replace(/\W+/g, '-')}-${Date.now().toString(36)}`, name, mass: 0.05, cap, held: cap }); news.push(w.laws.includes('gem') ? `You have ${name}. It holds ${cap} of ${cap} joules.` : `You have ${name}.`); }
       continue;
     }
-    if (!src && GEMLIKE.test(got.name)) { if (w.gems.length >= 6) continue; const cap = [100, 150, 200][got.name.length % 3]; Object.assign(got, { mass: 0.05, joules: cap, held: m.held === 'full' ? cap : m.held === 'half' ? cap / 2 : 0 }); } if (src) box.splice(box.indexOf(src), 1);
+    if (!src && GEMLIKE.test(got.name)) { if (to === 'hero' && w.gems.length >= MOST_GEMS) continue; const cap = [100, 150, 200][got.name.length % 3]; Object.assign(got, { mass: 0.05, joules: cap, held: m.held === 'full' ? cap : m.held === 'half' ? cap / 2 : 0 }); } if (src) box.splice(box.indexOf(src), 1);
     if (box === w.items || box === w.gems) news.push(`You no longer have ${got.name}.`);
     if (to === 'gone') continue;
     delete got.now; delete got.spot; got.name = got.name.replace(/ (on|in|at|under|by) the .*$/, '');
@@ -644,6 +648,32 @@ export function staysInside(text, names) {
   const t = String(text || '').toLowerCase();
   if (!/\b(?:burst|rush|step|go|run|walk|head|hurry|climb|charge|duck|slip|peek|look)\w*\s+(?:in(?:to)?\b|inside\b|up to the top\b|to the top\b)/.test(t) || /\b(?:back|return|leave|leaving|out|fly|ride)\b/.test(t)) return false;
   return !names.join(' ').toLowerCase().split(/[^a-z]+/).some(w => w.length > 3 && !['room', 'hall', 'house', 'door', 'stair', 'stairs', 'the', 'with', 'from'].includes(w) && new RegExp(`\\b${w}\\b`).test(t));
+}
+/* "Pass out the swords to everyone": each one gets their own, decided here so none go missing. */
+const GIVEN = 'gem|sword|shield|ring|cloak|dagger|knife|knive|bow|helmet|staff|stave|armor';
+export function handOut(w, text, people) {
+  const s = String(text || '').split(/[.!?]+/).find(x => new RegExp(`^\\s*(?:(?:i|then|now|and)\\s+)?(?:pass(?:es)? out|hand(?:s)? out|distribute|give|hand|equip)\\b.*\\b(?:${GIVEN})s?\\b`, 'i').test(x));
+  if (!s) return [];
+  const t = s.toLowerCase(), noun = new RegExp(`\\b(${GIVEN})(s?)\\b`).exec(t), what = noun[1] === 'knive' ? 'knife' : noun[1] === 'stave' ? 'staff' : noun[1];
+  if (!noun[2] && !/\b(?:each|every\w*)\b/.test(t) && !new RegExp(`\\ban? (?:\\w+[ -]){0,3}${what}\\b`).test(t)) return [];
+  const [head, tail = ''] = t.split(/\b(?:but|except|other than)\b/), is = (p, x) => new RegExp(`\\b${firstName(p.name).toLowerCase().replace(/[^\p{L}'-]/gu, '')}\\b`, 'u').test(x);
+  const named = people.filter(p => is(p, head)), all = /\b(?:everyone|everybody|each|all|them|the (?:men|company|others|riders|rest)|my (?:friends|company|men))\b/.test(head);
+  const has = l => list(l).some(x => what === 'gem' ? x.joules > 0 || x.cap > 0 : new RegExp(`\\b${what}\\b`, 'i').test(x.name));
+  const to = (named.length ? named : all || /^\s*(?:\w+\s+)?(?:pass(?:es)? out|hand(?:s)? out|distribute)\b/.test(t) ? people : []).filter(p => !p.count && awake(p) && !is(p, tail) && !has(p.holds));
+  if (!to.length) return [];
+  // They must come from somewhere: gems the hero carries, or a bundle that somebody here holds.
+  let thing;
+  if (what === 'gem') { if (!list(w.gems).length) return []; thing = () => ({ name: 'a small gem', mass: 0.05, joules: 200, held: 0, height: 0, speed: 0, fragile: 6 }); }
+  else {
+    const boxes = [w.items, ...people.map(p => p.holds || [])], many = new RegExp(`\\b${what === 'knife' ? 'knives' : what === 'staff' ? '(?:staffs|staves)' : what + 's'}\\b`, 'i');
+    let bundle, box; for (const b of boxes) { bundle = list(b).find(x => many.test(x.name)); if (bundle) { box = b; break; } }
+    if (!bundle) return [];
+    const one = bundle.name.replace(/^(?:the|a|an|some|\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+/i, '').replace(many, what), mass = Math.max(0.1, Math.round(10 * (bundle.mass || 12) / (to.length + 1)) / 10);
+    thing = () => ({ name: `${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`, mass, height: 0, speed: 0 });
+    box.splice(box.indexOf(bundle), 1); if (!has(w.items)) w.items.push(thing());
+  }
+  for (const p of to) (p.holds ||= []).push(thing());
+  return to.map(p => `${p.name} has ${what === 'gem' ? 'a gem' : what === 'armor' ? 'armor' : `a ${what}`} now.`);
 }
 export const onlyGoing = (text, name) => flat(text).replace(flatName(name), ' ').split(' ').filter(Boolean).every(w => /^(i|we|go|going|back|to|the|ride|walk|head|return|travel|with|everyone|now|then|let|us|lets)$/.test(w));
 // The hero uses mathemagics as a deed, and does not merely talk about it.

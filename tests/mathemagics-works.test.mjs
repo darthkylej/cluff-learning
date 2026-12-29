@@ -93,3 +93,12 @@ test('going further in is not going back', () => {
   assert.equal(R.staysInside('Hurry to the top', throne), true);
   for (const t of ['Go back into the room', 'Walk into the throne room', 'Fly to the top']) assert.equal(R.staysInside(t, throne), false, t);
 });
+
+test('handing things out gives everyone their own', () => {
+  const folk = [{ id: 'p', name: 'Pell', holds: [{ name: 'a violet gem', joules: 9 }] }, { id: 'h', name: 'Hanna Birk' }, { id: 'l', name: 'Less', holds: [{ name: 'twelve star-metal swords', mass: 12 }] }];
+  const w = { items: [], gems: [{ name: 'a red gem', cap: 5, held: 0 }] };
+  assert.equal(R.handOut(w, 'Pass out gems to everyone but Pell', folk).length, 2); assert.equal(folk[1].holds[0].joules, 200);
+  assert.equal(R.handOut(w, 'Pass out the magical swords. Explain them.', folk).length, 3);
+  assert.deepEqual(folk[1].holds.map(t => t.name), ['a small gem', 'a star-metal sword']); assert.equal(w.items[0].name, 'a star-metal sword'); assert.equal(folk[2].holds.length, 2);
+  for (const t of ['Give them a speech', 'Give Hanna the ring', 'Ask if they want gems']) assert.deepEqual(R.handOut(w, t, folk), [], t);
+});
