@@ -35,7 +35,7 @@ import * as Z from './mathemagics-drill.js';
 const MODEL = 'claude-haiku-5-5';
 const KEEPER_MODEL = 'claude-sonnet-5-6';    // the record keeper: who is where, and what is settled
 const MONTHLY_CAP = 50;                 // dollars a month, everyone together
-const PER_DAY = 50;                     // turns a day, each reader. Looking around is not counted.
+const PER_DAY = 20;                     // turns a day, each reader, unless the lore's limits say otherwise. Looking around is not counted.
 const TEXT_MAX = 600;
 
 const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. While the hero is busy with something, let it happen: nobody barges in with news, a worry or a question, and at most one or two companions say a short line. When the hero goes somewhere, only those marked as traveling with them are there with them; never put anyone else from the last place on the page. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
@@ -734,9 +734,9 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   // Each reader has so many turns a day. The count starts when the limit did.
   async function spent(env, uid, send) {
     if (env.TRIAL) return false;
-    const limits = (await lore(env)).limits || {}, from = limits.from || '1970-01-01'; if (limits.no_limit?.includes(uid)) return false;      // readers let off the count, by id
+    const limits = (await lore(env)).limits || {}, from = limits.from || '1970-01-01', per = limits.per_day || PER_DAY; if (limits.no_limit?.includes(uid)) return false;      // readers let off the count, by id
     const n = (await rows(env, `SELECT count(*)::int AS n FROM mathemage_log WHERE user_id=$1 AND who='hero' AND text <> 'Look around' AND at >= GREATEST($2::timestamptz, date_trunc('day', NOW() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago')`, [uid, from]))[0].n;
-    if (n < PER_DAY) return false; send({ t: 'err', m: `That is ${PER_DAY} turns today. The book opens again tomorrow.` }); return true;
+    if (n < per) return false; send({ t: 'err', m: `That is ${per} turns today. The book opens again tomorrow.` }); return true;
   }
 
   // Through a way out: the hero, whoever is with them, and whoever's rounds take them there.
