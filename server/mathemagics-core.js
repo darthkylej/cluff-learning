@@ -367,11 +367,15 @@ export function applyChanges(w, place, here, raw, outcome, teacher = false, oneO
   const c = raw && typeof raw === 'object' ? raw : {}, news = [];
   const who = id => here.find(p => p.id === id) || find(here, id);
   // Someone new steps in and is remembered as a person from then on.
-  for (const a of list(c.arrive).slice(0, 5)) {
-    if (!a?.name || who(a.id) || who(a.name) || !a.core || here.length >= 12) continue;
+  for (const a of list(c.arrive).slice(0, 8)) {
+    if (!a?.name || who(a.id) || who(a.name) || !a.core || here.length >= 24) continue;
     const p = newPerson({ ...a, mem: [] }, `x${Date.now().toString(36)}${here.length}`); place.people.push(p); here.push(p);
+    // One of a group who turns out to be somebody is counted once.
+    const g = a.from && here.find(q => q.id === a.from && q.count); if (!g) continue;
+    Object.assign(p, { with: g.with, feel: { ...g.feel }, ...(g.loyal ? { loyal: g.loyal } : {}) });
+    if (--g.count < 1) { for (const l of [place.people, w.party || [], here]) { const i = l.indexOf(g); if (i >= 0) l.splice(i, 1); } }
   }
-  for (const ch of list(c.people).slice(0, 6)) {
+  for (const ch of list(c.people).slice(0, 14)) {
     const p = who(ch?.id); if (!p || p.state === 'dead') continue;
     // Death needs a cause: a fight, risk or spell that worked, or someone already helpless.
     if (ch.state === 'out' || (ch.state === 'dead' && (outcome === 'won' || p.state === 'out'))) {
@@ -604,6 +608,16 @@ export function calledBack(text, people) {
   const t = loose(text), gone = sentAway(text, people);
   return list(people).filter(p => { const n = callName(p); return !gone.includes(p.id) && n.length >= 3 && new RegExp(`\\b(?:cal|sumon|send for|fetch|bring|invite|find|se|visit|talk (?:to|with))\\s+(?:for\\s+|in\\s+)?${n}\\b`).test(t); }).map(p => p.id);
 }
+/* "Leave them all here", "go alone", "tell Ivo to stay": decided here, not left to the model. */
+export function leavesBehind(text, people) {
+  const plain = String(text || '').toLowerCase(), t = loose(text), kept = loose(plain.match(/\b(?:except|but|other than)\b[^.!?]*/)?.[0] || '');
+  const all = /\bleave (?:them|every(?:one|body)|the others|the rest|the company|the men)(?: all\b|\b[^.!?]{0,20}?\b(?:here|behind|there|practi\w+|to (?:practi\w+|train|work|rest|guard))\b)|\b(?:go|fly|walk|ride|head)\b[^.!?]{0,30}?\b(?:alone|by myself|on my own)\b|\b(?:every(?:one|body)(?: else)?|you all|all of you) (?:stays?|waits?|remains?)\b|\btell (?:them|every(?:one|body)|the others|the rest)(?: all)? to (?:stay|wait|remain)\b/.test(plain);
+  return list(people).filter(p => { const n = callName(p); if (n.length < 3) return all; const named = new RegExp(`\\b${n}\\b`);
+    if (all) return !named.test(kept);
+    return new RegExp(`\\bleav\\w*\\b[^.!?]{0,30}?\\b${n}\\b[^.!?]{0,30}?\\b(?:here|behind|there)\\b|\\b(?:tel|ask|order)\\b[^.!?]{0,30}?\\b${n}\\b[^.!?]{0,30}?\\bto (?:stay|wait|remain)\\b|\\b${n}\\b[^.!?]{0,12}?\\b(?:stays?|waits?) (?:here|behind)\\b`).test(t); }).map(p => p.id);
+}
+// Nobody takes up with the hero unless the hero's own words make room for it.
+export const invites = text => /\b(?:come|coming|join\w*|follow\w*|with (?:me|us)|bring|take|lead|hire|recruit\w*|enlist|invit\w*|welcome|swear|oath|company|companions?|yes|agreed?|fine|sure|ok(?:ay)?|let'?s|we|us|together|free|unlock|release|rescue|save|help)\b/i.test(text || '');
 export const sendsOthers = text => (/^\s*(?:(?:i|then|now|and)\s+)?(?:release|free|unlock|send|let|evacuate|dismiss|usher|shoo)\b/i.test(text || '') || /^\s*(?:(?:i|then|now|and)\s+)?(?:tell|ask|order|command|instruct)\b(?!\s+(?:every(?:one|body)|us|all of us|the (?:group|party|company))\b)[^.!?]{1,60}?\bto\s+(?:(?:each|all|both)\s+)?(?:fly|go|ride|find|fetch|bring|gather|recruit|scout|carry|run|head|travel|search)\b(?!\s+(?:me|us)\b)/i.test(text || '')) && !/\b(?:let['’]?s|follow|with (?:them|me|us)|lead(?:ing)? (?:us|them|everyone|the way)|(?:i|we)(?:['’]ll| will)? (?:go|leave|walk|ride|fly|head|get)|(?:and|then) (?:i |we )?(?:go|leave|walk|ride|fly|head|lead|take|run|return))\b/i.test(text || '');
 export const setsOut = text => /\b(go(ing)?|fly(ing)?|flight|soar|glide|catapult|launch|land(?!\s+of)|ride|walk|head|travel|lead|follow|run|climb|sail|row|march|leave|return|set (off|out)|gallop|sneak|cross|journey|hike|enter|escape|swim|dive|jump|crawl|duck|squeeze|slip|rush|dash|charge|flee|get|continue|move on|visit|take (us|them|me|everyone)|mount)\b/i.test(text || '');
 

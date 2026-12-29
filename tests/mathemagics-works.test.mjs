@@ -77,3 +77,12 @@ test('sent away stays away until called, however the name is spelled', () => {
   assert.deepEqual(R.sentAway('Send pell and ivo to go fly and bring back the 7', folk), []);
   assert.deepEqual(R.calledBack('Call Clemence back in', folk), ['c']);
 });
+
+test('leaving people behind is taken from the hero\'s own words', () => {
+  const folk = [{ id: 'p', name: 'Pell' }, { id: 'i', name: 'Ivo Brand' }];
+  for (const t of ['Leave them all here practicing and go check on the forge', 'I will go alone', 'Everyone stay here']) assert.deepEqual(R.leavesBehind(t, folk), ['p', 'i'], t);
+  assert.deepEqual(R.leavesBehind('Leave everyone here except Ivo', folk), ['p']);
+  assert.deepEqual(R.leavesBehind('Tell Pell to stay here', folk), ['p']);
+  for (const t of ['Wait for Pell to return', 'Send pell to go fly and fetch them', 'Fly back to the throne room with the swords', 'Leave the forge']) assert.deepEqual(R.leavesBehind(t, folk), [], t);
+  assert.equal(R.invites('Count the swords'), false); assert.equal(R.invites('Come with me'), true);
+});
