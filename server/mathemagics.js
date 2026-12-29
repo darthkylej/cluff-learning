@@ -37,7 +37,7 @@ const MONTHLY_CAP = 50;                 // dollars a month, everyone together
 const PER_DAY = 50;                     // turns a day, each reader. Looking around is not counted.
 const TEXT_MAX = 600;
 
-const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
+const RULES = `You are the storyteller of "The Forbidden Art of Mathemagics", an adventure book that one reader lives inside. Only the people listed as here can act or speak. Guards and followers who serve the hero stay loyal and glad to see him unless the pages have shown why not. A gem holding billions of joules does not dim from a small spell. Someone the hero left behind, flew away from or left out never turns up again unless the hero goes to them or sends for them; nobody can follow a flight. While the hero is busy with something, let it happen: nobody barges in with news, a worry or a question, and at most one or two companions say a short line. Nobody nags the hero to hurry or to set off somewhere; an errand they walk away from is left to others. The reader is the hero and may try anything. You decide what trying it leads to. Another program keeps the rules: health, energy, coins, locks and all arithmetic. Never contradict the facts you are given, and never do its job.
 
 HOW TO WRITE
 - American spelling. "You", present tense. Plain, vivid words for a sharp 12 to 14 year old. Real stakes, dry humor, no baby talk.
@@ -477,7 +477,7 @@ Things should be ordinary and useful, light and heavy, some high up, some moving
   Mood: ${nums(p.mood)}. Toward the hero: ${nums(p.feel)}. Holding: ${(p.holds || []).map(desc).join(', ') || 'nothing that matters'}.${mem.length ? `\n  Carries with them, the weightiest first: ${mem.map(F).join(' / ')}` : ''}`; };
     const mine = about('hero', 8, f => f.fact_type === 'event' || f.status === 'settled' || f.fact_type === 'condition'), spot = about(place.id, 6, () => true).filter(x => !mine.some(y => y.fact === x.fact)), settled = [...mine, ...spot].filter(x => x.fact.status === 'settled'), live = [...mine, ...spot].filter(x => x.fact.status !== 'settled');
     const moving = K.motionsNear(rec, place.id, map.nameOf); if (forKeeper) for (const x of moving) ids.motions.push(x.m.id);
-    const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?:['’]?s)?(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
+    const words = [...past.map(l => l.text), S.plan?.beat || '', forKeeper ? S.page || '' : S.aim || ''].join(' '), told = p => new RegExp(`(?<![\\p{L}])${R.firstName(p.name).replace(/[^\p{L}'-]/gu, '')}(?:['’]?s)?(?![\\p{L}])`, 'iu').test(words), far = map.elsewhere(true).filter(p => !w.keptOut?.includes(p.id) && told(p) || p.at === M.AWAY).sort((a, b) => told(b) - told(a)).slice(0, forKeeper ? 14 : 10);
     const text = `THE PLACE: ${place.name}. How it ${S.first ? 'looks' : 'looked'} on arriving: ${place.look}${S.came && !S.first ? ' They have been here before. Whatever was happening here then is long over: show it as it is now, quiet unless the lists say otherwise.' : ''}
 Outside it is ${w.sky || 'night'}. What is going on here, for you alone: ${place.trouble || 'nothing special'}${live.length ? `\nTrue now: ${live.map(F).join(' / ')}` : ''}${settled.length ? `\nSETTLED, over and done, never news again: ${settled.map(F).join(' / ')}` : ''}
 Things here, as they are now: ${place.things.map(t => `${t.name}${t.along ? ', which goes along with the hero' : ''} (${t.mass} kg${t.height ? `, ${t.height} m up` : ''}${t.speed ? `, moving ${t.speed} m/s` : ''})${t.now ? ` NOW ${t.now}` : ''}`).join('; ') || 'nothing that matters'}
@@ -488,7 +488,7 @@ By hand, the hero and those with them can lift about ${R.strengthOf(w.party)} kg
 WHO IS HERE:
 ${here.map(person).join('\n') || 'nobody'}
 Nobody else is here, whatever the description of the place says.
-${far.length ? `ELSEWHERE, not here: ${far.map(p => `[${p.id}] ${p.name}${forKeeper && p.core ? ` (${R.line(p.core, 60)})` : ''}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ')}\n` : ''}${w.outside && !forKeeper ? `PLACES THEY KNOW, not next to here: ${[...map.places.values()].filter(p => p.visited && p.id.startsWith('out') && p.id !== place.id && !place.exits.some(e => e.id === p.id)).slice(-6).map(p => p.name).join('; ') || 'none'}\n` : ''}
+${w.keptOut?.length ? `SENT AWAY by the hero, and not to appear, speak, peek in or interrupt until the hero calls for them: ${map.people().filter(p => w.keptOut.includes(p.id) && !here.some(q => q.id === p.id)).map(p => p.name).join(', ')}.\n` : ''}${far.length ? `ELSEWHERE, not here: ${far.map(p => `[${p.id}] ${p.name}${forKeeper && p.core ? ` (${R.line(p.core, 60)})` : ''}, ${p.where}${p.state === 'out' ? ', out cold' : ''}`).join('; ')}\n` : ''}${w.outside && !forKeeper ? `PLACES THEY KNOW, not next to here: ${[...map.places.values()].filter(p => p.visited && p.id.startsWith('out') && p.id !== place.id && !place.exits.some(e => e.id === p.id)).slice(-6).map(p => p.name).join('; ') || 'none'}\n` : ''}
 THE HERO is "you", a ${h.who}. Their name, ${h.name}, is only ever spoken aloud by people, never used in telling. Health ${R.healthNow(w)} of 100.${w.strain >= 25 ? ' Badly shaken by mathemagics just now.' : ''} Coins ${w.coins}. Carries${w.gems.length ? ` (${w.gems.length} gems among it)` : ''}: ${w.items.map(desc).concat(w.gems.map(g => `${g.name} (holds ${g.held} of ${g.cap} joules${w.laws.includes('gem') ? '' : ', but the hero does not know what it is for'})`)).join(', ') || 'nothing'}.
 After: ${w.goal || 'nothing certain'}. Has promised: ${w.promises.map((x, i) => `P${i + 1} ${x}`).join(' / ') || 'nothing'}.${forKeeper ? '' : `
 Mathemagics they can do: ${w.book.map(f => R.FORMS[f]?.name || f).join(', ') || 'none yet'}. Laws they KNOW: ${w.laws.map(l => R.LAWS[l].say).join(' ') || 'none'}
@@ -727,6 +727,11 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
   // The storyteller only tells. A second reader looks at every page and reports what changed; the code checks it and writes it down.
   const MOVED = /\byou(?:r)?\b[^.!?]*\b(?:go|step|walk|climb|run|slip|cross|ride|follow|enter|leave|pass|duck|crawl|drop|fall|land|scramble|tumble|stumble|hurry|sprint|come|came|reach|arrive|emerge|push|squeeze|dive|swim|jump|stand|carr|drag|haul|lead|led|march|race|head|roll|slide|sail|row|spill|burst|fly|flies|flew|soar|glide|swoop|hurtle|streak|descend|settle|stagger|(?:boots|feet) (?:touch|hit|meet))\w*/i;
   const plainText = t => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  async function shoo(env, uid, S) {
+    const { w, place } = S, out = p => w.keptOut?.includes(p.id), gone = place.people.concat(w.party).filter(out); if (!gone.length) return;
+    const away = await loadScene(env, uid, S.map, M.AWAY); for (const p of gone) { p.with = false; delete p.spot; if (!away.people.includes(p)) away.people.push(p); }
+    place.people = place.people.filter(p => !out(p)); w.party = w.party.filter(p => !out(p));
+  }
   async function keep(env, uid, S, L, past, story, result, news, note = '') {
     const { w, map } = S, here = S.place.people.concat(w.party), rec = map.rec; S.page = story;
     let k = {}; const { text, ids } = packet(S, here, past.slice(-4), true);
@@ -752,6 +757,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const bare = n => R.line(n, 60).toLowerCase().replace(/^(?:a|an|the) /, ''), carried = new Set(w.items.concat(w.gems).map(t => bare(t.name))); if (Array.isArray(k.things)) k.things = k.things.filter(t => !carried.has(bare(t?.name)));
     const arrive = (Array.isArray(k.arrive) ? k.arrive : []).map(a => ({ id: a.id, name: a.name, core: a.description, wants: a.wants, count: a.count, looks: a.looks }));
     news.push(...await apply(env, uid, S, L, { ...k, arrive, doing: k.now, here: Array.isArray(k.present) ? k.present.filter(x => x !== 'hero') : undefined }, result, story));
+    if (S.leaving?.length) w.keptOut = [...new Set([...(w.keptOut || []), ...S.leaving])].slice(-40);
+    await shoo(env, uid, S);
     const all = () => S.place.people.concat(w.party), known = v => { const n = R.line(v, 60); if (!n) return null; if (/^(hero|you|the hero)$/i.test(n) || n.toLowerCase() === w.hero.name.toLowerCase()) return 'hero'; return all().find(p => p.id === n || R.exactly(p.name, n))?.id || S.place.things.find(t => t.id === n || R.exactly(t.name, n))?.id || (map.places.has(n) ? n : null) || (/^(here|the place|place)$/i.test(n) || R.exactly(S.place.name, n) ? S.place.id : null) || map.people().find(p => p.id === n || (p.name.length > 3 && R.exactly(p.name, n)))?.id || null; };
     const lists = [...w.items, ...S.place.things, ...all().flatMap(p => p.holds || [])]; for (const t of S.place.things) t.id ||= `t${Date.now().toString(36)}${(Math.random() * 1296 | 0).toString(36)}`;
     K.report(rec, { ...k, facts: (Array.isArray(k.facts) ? k.facts : []).filter(f => !lists.some(x => R.tellsWhere(R.line(f?.statement, 200), x.name))) }, { known, place: S.place.id, ids }); map.tint(all());
@@ -825,6 +832,8 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
 
     // Read what was typed while the storyteller begins. Nothing is shown or saved until it has passed.
     const past = await recent(env, uid, PAGES), typed = env.TRIAL?.skipTyped ? Promise.resolve(null) : judge(env, uid, 'typed', text, past.slice(-8)).then(v => ({ ...v, side: 'typed', text })); typed.catch(() => {});
+    // Sent away stays away, until they are asked for.
+    w.keptOut = (w.keptOut || []).filter(id => !R.calledBack(text, S.map.people()).includes(id)); S.leaving = R.sentAway(text, place.people.concat(w.party)); await shoo(env, uid, S);
     // A few truths answer to anyone who states them.
     const secret = (L.hidden || []).find(h => new RegExp(h.match, 'i').test(text));
     if (secret) {

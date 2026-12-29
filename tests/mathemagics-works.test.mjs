@@ -69,3 +69,11 @@ test('healing is healing, and an order to others moves only them', () => {
   assert.ok(R.sendsOthers('Tell pell and Ivo to each fly and find the 7. Bring them to the throne room in the castle. I will meet them there with dunmore and hobbs.'));
   assert.ok(!R.sendsOthers('Tell Pell to take us to the fort')); assert.ok(!R.sendsOthers('Tell the men to follow and then we ride north'));
 });
+
+test('sent away stays away until called, however the name is spelled', () => {
+  const folk = [{ id: 'c', name: 'Clemence Pry' }, { id: 'p', name: 'Pell' }];
+  for (const t of ['Thank clemence and send her away', 'thank clemmense and tell her to please keep out until called']) assert.deepEqual(R.sentAway(t, folk), ['c'], t);
+  assert.deepEqual(R.sentAway('Send the guards out to keep everyone out except Ivo and pell', folk), []);
+  assert.deepEqual(R.sentAway('Send pell and ivo to go fly and bring back the 7', folk), []);
+  assert.deepEqual(R.calledBack('Call Clemence back in', folk), ['c']);
+});
