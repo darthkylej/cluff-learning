@@ -11,7 +11,8 @@
 
 import { DEFEND, SETS, SPECIAL } from './lines.js';
 
-export const CHAPTER_SECONDS = 600;           // one chapter is one school day
+export const CHAPTER_SECONDS = 600;           // a chapter with full-length fights and chases
+export const FILL_SHARE = 0.5;                // fights and chases take this much of the time that would be left for them
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
 export const newSkill = () => ({ wpm: 0, acc: 0.95, lines: 0, base: 0, baseChapter: 0, best: 0, keys: {} });
@@ -130,7 +131,8 @@ export function drill(words, weak, limit, rnd = Math.random) {
   return out.join(' ');
 }
 
-// ── Foes. hp and dmg are what the player sees. ───────────────────
+// ── Foes. dmg is what the player sees; hp is cut by foeHp. ───────────────────
+export const foeHp = f => Math.round(f.hp * (FILL_SHARE + 0.1));               // what a foe starts with
 export const powerOf = (chapter, blade = 0) => 10 + Math.floor((chapter - 1) / 12) * 2 + blade;
 export const FOES = {
   biscuit: { name: 'Biscuit', e: '🐐', hp: 20, dmg: 1, how: 'beast' }, // only ever chases
@@ -218,7 +220,8 @@ export function parseStory(text) {
 }
 
 /* About how long a scene takes this kid, in seconds, so the fights can
-   be sized to make every chapter come out near ten minutes. */
+   be sized. Story lines keep their full length, and fights and chases
+   share out FILL_SHARE of what is left of CHAPTER_SECONDS. */
 export function sceneSeconds(s, goal) {
   const speed = goal * 5 / 60;                                     // characters per second
   const one = t => whole(t, 3).length / speed + 2.5;
@@ -238,5 +241,7 @@ export function fillBudget(chapter, index, goal, spent) {
   const rest = chapter.scenes.slice(index + 1);
   const later = rest.reduce((n, s) => n + sceneSeconds(s, goal), 0);
   const fills = 1 + rest.filter(isFill).length;
-  return Math.max(40, (CHAPTER_SECONDS - spent - later) / fills);
+  const story = 62 + chapter.scenes.reduce((n, s) => n + sceneSeconds(s, goal), 0);        // 62 is the warmup
+  const target = story + Math.max(0, CHAPTER_SECONDS - story) * FILL_SHARE;
+  return Math.max(40 * FILL_SHARE, (target - spent - later) / fills);
 }

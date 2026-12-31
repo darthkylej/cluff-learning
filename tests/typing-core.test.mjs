@@ -27,20 +27,20 @@ test('two choices never start out identical at any level', () => {
   }
 });
 
-test('chapters stay near ten minutes with every line typed in full', () => {
-  for (const [w, most] of [[18, 14.5], [28, 11], [40, 11], [60, 11]]) {
+test('chapters stay near seven or eight minutes with every line typed in full', () => {
+  for (const [w, most] of [[18, 14.5], [28, 10], [40, 8.5], [60, 8]]) {
     const mins = story.map(c => {
       const g = w * 1.03; let t = 62;
       c.scenes.forEach((s, i) => { t += C.isFill(s) ? C.fillBudget(c, i, g, t) : C.sceneSeconds(s, g); });
-      assert.ok(t >= 590, `chapter ${c.n} at ${w} wpm is short`);
+      assert.ok(t >= 300, `chapter ${c.n} at ${w} wpm is short`);
       assert.ok(t / 60 <= most, `chapter ${c.n} at ${w} wpm: ${(t / 60).toFixed(1)} min`);
       return t / 60;
     }).sort((a, b) => a - b);
-    assert.ok(mins[54] < 10.7, `${w} wpm: middle chapter ${mins[54].toFixed(1)} min`);
+    assert.ok(mins[54] < (w < 20 ? 10.7 : 8.6), `${w} wpm: middle chapter ${mins[54].toFixed(1)} min`);
   }
 });
 
-test('fast typists face more foes in the same ten minutes', () => {
+test('fast typists face more foes in the same time', () => {
   const fights = w => { const g = w * 1.03; let n = 0; for (const c of story) { let t = 62; c.scenes.forEach((s, i) => { if (!C.isFill(s)) { t += C.sceneSeconds(s, g); return; } const b = C.fillBudget(c, i, g, t); t += b; n += b / C.lineSeconds(g); }); } return n / story.length; };
   assert.ok(fights(40) > fights(28) && fights(28) > fights(18));
   console.log('fight lines per chapter at 18, 28, 40, 60 wpm:', [18, 28, 40, 60].map(w => fights(w).toFixed(1)).join(', '));
