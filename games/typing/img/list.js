@@ -21,4 +21,5 @@ export const PICTURES = new Set([
   'foe-scorpion', 'foe-raider', 'foe-mirage', 'foe-wyrm', 'foe-blot',
   'foe-snowwolf', 'foe-wraith', 'foe-giant', 'foe-vorrn', 'foe-page',
   'foe-papersoldier', 'foe-forgotten', 'foe-shadow',
+  'who-hush', 'place-sky', 'place-castle', 'place-throne', 'foe-inkknight', 'foe-hound', 'foe-hush',
 ]);
