@@ -76,6 +76,7 @@ pip> I would like it noted that I am a hedgehog and carry no words at all.
 - They followed the rusty footprints | through a door shaped like a keyhole.
 
 = 29 Lost in the Dark [mine]
+[minedark]
 - The candles went out | all at the same time.
 - @ held up the quill, | and its light barely reached {s} feet.
 pip> It is the Hush. It is thick down here. Keep talking. Everybody say something true.
@@ -96,6 +97,7 @@ pip> It is the Hush. It is thick down here. Keep talking. Everybody say somethin
 +r Cold fingers caught {s} coat, | and @ tore free.
 +r Bram called out, | and @ ran toward his voice.
 - @ ran toward a tiny red spark | that grew into the mouth of a forge.
+[forge]
 - They tumbled into the warm red light | and slammed the iron gate.
 
 = 30 The Sleeping Forge [forge]
@@ -191,6 +193,7 @@ wren> Fire needs three things. Heat, air, and something to burn. We have air.
 ? Wren says she has no stories from before the inn.
 1 Tell her about the raft => "I was there for that one," Wren says. "Oh. I do have stories." The lamp jumps. @ feels ten feet tall. ; heart
 2 Say this is her first chapter => Wren rubs her eyes under her goggles. "Then I want it to be a good one." The lamp jumps, and the coins on the floor all shine. ; coins 40
+[light]
 - The Emberheart roared to life, | and the whole mountain hummed under their feet.
 * spider: The light runs through every crack, and the things that love the dark come scrambling out.
 +d @ stood back to back with the Warden | as the spiders closed in.
@@ -216,6 +219,7 @@ pip> Nine lanterns, one for each part of a good story. A beginning. A friend. A 
 +r Wren threw a handful of bolts behind her, | and something squeaked.
 - A thin line of daylight showed ahead, | and @ had forgotten how blue it was.
 *1 spider: The biggest one sits between them and the sky.
+[road]
 - They stepped out onto a green hillside | and lay down in the sun like lizards.
 - Far below, on the plain, | stood a city with a hundred white towers.
 

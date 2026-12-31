@@ -52,11 +52,11 @@ zahra> We trade water for stories. That is the law. But for a month nobody can r
 ~ Ten more steps and there was sand again.
 - Something moved under the surface, | long and slow and very deep.
 corin> Did anybody else see that?
-- Everybody else had seen it, | and nobody wanted to say so.
+- @ told him to be quiet for once in his life, | and Corin did not say another word.
 ! @ grabbed Biscuit by the horns | as the glass split open. => Goat and hero skid to a stop at the very edge. Biscuit coughs up a gold ring she has been saving. :: They both go in up to the waist. Biscuit is furious. ; coins 45
 * scorpion: The noise has called the scorpions. They walk on the glass without a sound, and there are a lot of them.
 +a @ skated in a wide circle | and swung as {e} flew past.
-- @ sat down on the warm sand | and picked bits of glass out of {s} sleeves.
+- @ sat down on the warm sand and wanted to go home, | and Bram saw it and did not tell the others.
 - Behind them the long shape turned, | and followed along underneath.
 
 = 64 The Town of Two Shadows [oasis]
@@ -73,6 +73,7 @@ pip> Something is wrong. I smell nothing. Food should smell.
 *1 mirage: The white houses melt like sugar. A knight made of hot air and moonlight steps out of the last one.
 +a @ closed {s} eyes to stop believing in it | and struck at the sound of its feet.
 +d @ let the first blade pass right through {m}, | because it was not real, and blocked the second.
+[desert]
 - When the knight faded, | there was only a dry hole and one dead tree.
 - @ dug in the hole with a tin cup | until the sand turned dark and wet.
 ? There is just enough water for one more thing.
@@ -132,6 +133,7 @@ wren> He left in a hurry. Why leave that?
 - @ climbed out through the roof | with one saved page inside {s} shirt.
 
 = 67 Sandstorm [desert]
+[sandstorm]
 - The horizon turned brown, | and then it stood up.
 zahra> RUN!
 - Zahra came over the dune at a gallop, | leading five empty camels.
@@ -154,13 +156,14 @@ corin> Knock knock.
 ! @ punched a hole in the drift | and found clean air. => Moonlight! And the storm has uncovered an old shrine, with a full flask on its step. :: @ gets a mouthful of dune first. It does not improve with time. ; potion
 *1 raider: One raider crawls out of the next drift over. He sees @. He sighs and picks up his bow.
 +d @ was too tired to jump | so {e} just sat down and the arrow went over.
+[glasstower]
 - When the sun came up, | the dunes were all in different places.
-- Right in front of them stood a tower of clear glass, | and it had not been there the day before.
+- Right in front of them stood a tower of clear glass, | flashing in the sun just as it had from the coast.
 
 = 68 The Glass Tower [glasstower]
 - The tower had no door, | so @ walked around it twice.
 - Inside the glass was a golden light, | and it was sound asleep.
-wren> The Sunlight Lantern! It should be bright enough to see from the coast. It looks like a night light.
+wren> The Sunlight Lantern! So the flash we followed was only the sun on the glass. The lantern itself is no brighter than a night light.
 - @ knocked on the wall, | and the whole tower rang.
 - Biscuit licked the glass | and walked straight through it.
 pip> Oh, it is one of those. You have to not think about it.
@@ -223,6 +226,7 @@ bram> Feet apart! No, wait. You are on a camel. Knees together!
 = 71 Morning [glasstower]
 - @ carried the lantern up what was left of the tower | and set it on the highest step.
 sun> Pancakes. You promised there would be pancakes.
+[light]
 - Bram made pancakes on a hot shield, | and the Sunlight blazed like a trumpet.
 - For the first time in a month, | the desert had a real morning.
 - All the lost hours came home at once, | and @ remembered three birthdays {e} had almost forgotten.
@@ -245,6 +249,7 @@ zahra> The next light is in the Winter Peaks. Nobody comes back from there. But 
 - The camels won, | and they were unbearable about it.
 
 = 72 The Page That Would Not Burn [foothills]
+[campnight]
 - On the last warm night, | @ took out the saved page and read it by the fire.
 - I had a daughter. I had a daughter. | I had a daughter.
 bram> Fenn never had a child. I would have known. I had supper with the man every week.
@@ -252,7 +257,7 @@ bram> Fenn never had a child. I would have known. I had supper with the man ever
 - Nothing came out, | and the old man's face went white.
 bram> There is a hole. Right there. In the middle of every supper, there is a hole.
 - Wren was very quiet | on the other side of the fire.
-wren> Fourteen years ago. A flood. A cradle on a river. And a name that ends in "lin."
+wren> Fourteen years ago. A flood. A cradle on a river. Half a name on a wall, "lin." And in the marsh he scratched, "I am sorry, Elin."
 - @ said that they did not know for sure, | but {s} heart was pounding.
 wren> If it is true, he did not lose me. He erased me. That is not the same thing.
 - @ moved over to her side of the fire | and could not find the right words, so {e} did not use any.
@@ -260,6 +265,7 @@ wren> If it is true, he did not lose me. He erased me. That is not the same thin
 *1 blot: The firelight bends. A great dark shape has been listening, and now it wants the page.
 +d @ stood in front of Wren | and the darkness broke around {m} like water.
 +a @ read the line out loud | and the blade burned gold.
+[hillnight]
 ^ blot: It does not die. It only backs away, and it follows them up into the hills until dawn.
 +r @ climbed all night | with the dark at {s} heels.
 +r Whenever @ slowed down, | the dark came closer.
@@ -267,5 +273,6 @@ wren> If it is true, he did not lose me. He erased me. That is not the same thin
 +r Bram led the way, | feeling for the path with his boot.
 +r They sang to keep awake, | and the dark did not like the song.
 +r The sky turned from black to grey, | and @ walked faster.
+[snow]
 - In the morning there was frost on the blankets, | and the mountains were white.
 - @ shook the last of the sand out of {s} boots | and started to climb.

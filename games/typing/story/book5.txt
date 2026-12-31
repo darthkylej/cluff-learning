@@ -80,6 +80,7 @@ pip> She has a calf somewhere. She has forgotten how to call him.
 - The whales swam beside them all day, | and not one of them stopped singing.
 
 = 53 A Game of Cards [ship]
+[shiprain]
 - It rained for a week, | and everyone got tired of everyone else.
 - Bram and the captain played cards, | and both of them were cheating.
 - Corin tried to teach the goat to bow. | The goat tried to teach Corin to eat rope.
@@ -102,6 +103,7 @@ sable> Straight down? Oh. Oh, that is where the Tidelight is. It must have sunk.
 wren> It is a big brass bell with a window. You sit inside. We drop you in the ocean. What could go wrong?
 - @ made a list, | and Wren said that it was too long.
 - Corin climbed in first, | with a face the color of cheese.
+[temple]
 - The water closed over the window, | and the light went from green to blue to black.
 - Little glowing jellyfish floated past | like paper lanterns at a party.
 > At two hundred feet, the bell creaks. At three hundred, it moans. At four hundred, Corin starts to list his favorite sandwiches.
@@ -158,6 +160,7 @@ corin> It is a kraken. Of course it is a kraken.
 - An arm wrapped around the bell | and squeezed it like a lemon.
 ! @ yanked the signal rope | three times, as hard as {e} could. => Up on the ship, Wren was holding the other end the whole time. The winch screams, and up they go. :: The rope snaps. Corin finds the emergency lever, which he had been sitting on. ; charm
 - The bell shot up through the dark, | and every bolt was singing.
+[ship]
 - They burst out of the water like a cork | and landed upside down on the deck.
 sable> Did you bring anything?
 - @ opened {s} coat, | and soft blue light spilled across the boards.
@@ -192,11 +195,13 @@ turtle> THE LIGHT STOOD ON A TOWER. THE TOWER STOOD AT TIDEWELL. TIDEWELL IS UND
 - @ asked if there was anywhere else | the light could live.
 - The turtle thought about it for an hour, | and nobody rushed her.
 turtle> PUT IT ON MY BACK. I AM GOING EVERYWHERE ANYWAY.
+[island]
 ? Everyone helps to build the new tower.
 1 Build it strong => Bram and Corin haul stone all day. By evening @ can lift things {e} could not lift this morning. ; heart
 2 Build it tall => Wren adds a spiral slide. She also hides her spare parts money in the wall and then tells @ exactly where. ; coins 45
 ~ @ carried the lamp up the new ladder.
 ~ {E} did not rush the last three steps.
+[light]
 - @ set the light in its place, | and a blue beam swung out over the sea.
 - Far away the whales answered, | one after another after another.
 *1 serpent: The last grey serpent rises to snap at the beam. It will not get a second try.
@@ -217,13 +222,13 @@ turtle> PUT IT ON MY BACK. I AM GOING EVERYWHERE ANYWAY.
 wren> I thought I would know which one was mine.
 > The turtle says that the wave came at night. Most of the people got out. They lived. But afterward, no one could say where they were from.
 - @ remembered the scratched wall in the marsh | and the scratched out face on the temple floor.
-pip> Fenn. He was from here. He erased it. He erased the whole village, because he could not bear to read it.
+pip> Fenn. This was his home by the sea. He erased it. He erased the whole village, because he could not bear to read it.
 - Wren did not say anything, | but she picked up an oar and rowed.
 ~ @ dove down to the sunken street.
 ~ {E} swam through a kitchen window.
 ~ {E} followed the wall to the last room.
-- On the wall was a row of pencil marks | showing how tall a child had grown.
-- Beside the lowest one, in neat dark ink, | was half of a name.
+- On the wall was one low pencil mark, | just as high as a baby held up on her toes.
+- Beside the mark, in neat dark ink, | was half of a name.
 > The first half has been scraped away. What is left is the letters "lin."
 ! @ took the little tin box | off the shelf before {s} breath ran out. => Inside, dry as toast, are a silver thimble and a drawing of a goat. Wren keeps the drawing and makes @ take the thimble. :: The box slips and falls, but @ comes up with the drawing in {s} teeth. ; charm
 *1 crab: The crab that lives in the kitchen would like everyone to leave.
@@ -253,4 +258,5 @@ corin> Which way is the lantern?
 +r Corin offered to stop and fight, | and @ pulled him along.
 +r @ scrambled up a dune on {s} hands and knees.
 - @ filled every bottle at the last spring, | and Biscuit drank hers at once.
+[desert]
 - They walked out into the sand at sunset, | in a line, with the goat in front.

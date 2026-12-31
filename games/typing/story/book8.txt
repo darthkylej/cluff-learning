@@ -294,6 +294,8 @@ shadow> Stop that.
 - @ picked it up and put it in {s} pocket, | because it was {s}, after all.
 > The water turns clear. Behind it, hung on a plain iron hook, is a small brown lantern. It is nothing special. It looks like the one by your own back door.
 pip> The Homelight. The eighth one. Oh, @. It was here the whole time. He was too ashamed to look at it.
+[light]
 - @ lit it with {s} own two hands, | and warm yellow light ran up the walls.
+[library]
 - All through the library, one after another, | ten million little drawers began to glow.
 - From somewhere below came a new sound. | The pen had stopped.

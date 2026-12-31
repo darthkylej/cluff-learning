@@ -84,5 +84,5 @@ test('warmups use weak keys', () => {
 
 test('every place in the story has a living scene', async () => {
   const { SCENES } = await import('../games/typing/scene.js');
-  for (const c of story) for (const p of [c.place, ...c.scenes.filter(s => s.t === 'place').map(s => s.place)]) assert.ok(SCENES.includes(p), p);
+  for (const c of story) for (const p of [c.place, ...c.scenes.filter(s => s.at).map(s => s.at)]) assert.ok(SCENES.includes(p), p);
 });

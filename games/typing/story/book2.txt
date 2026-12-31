@@ -56,6 +56,7 @@ wren> That clock is not broken. It just does not know what comes next.
 - @ steered into the evening | with a full stomach and a real rudder.
 
 = 16 Fog on the Water [river]
+[rivernight]
 - The fog came down so thick | that @ could not see {s} own hands.
 bram> Fog like this, you steer by sound. Hush now. The good kind of hush.
 - @ listened to the water | and turned the boat toward the quiet side.
@@ -71,6 +72,7 @@ wren> I only know the first part. It goes, light the lamp and close the door. Th
 * bandit: The guard was not so sleepy after all. Arrows start to fall out of the fog.
 +d @ dropped to the deck and rolled to the side | to avoid the incoming arrows.
 - @ cut the rope across the river | and the Friday slipped through into the dark.
+[river]
 - By dawn the fog was gold, | and the first reeds of the marsh stood all around them.
 
 = 17 The Marsh [marsh]
@@ -163,6 +165,7 @@ wren> I do not know why that makes me sad. That is silly. I do not know any Elin
 * inkling: A dozen small shapes drip from the ceiling. The Hush has been waiting here a long time.
 +d @ covered the jar with {s} own body | as the ink rained down.
 - @ tipped the light into the lantern | and shut the little glass door.
+[light]
 - The marsh turned green and gold for miles, | and every frog in it began to sing.
 - @ sat on the roof with Wren | and neither of them talked for a while.
 
@@ -217,6 +220,7 @@ wren> It is a talking lock! I have always wanted to meet one.
 - The door swung open | and warm air rushed out, smelling of coal.
 * bat: So do the bats. They have not seen the sun in a very long time, and they blame @.
 +a @ swung a torch in a wide circle | and struck at the shapes in the dark.
+[mine]
 ^ bat: The rest of the flock pours out after them. The tunnel inside is just wide enough to run.
 +r @ ran down the tunnel | with wings beating behind {m}.
 +r The lantern swung, | and shadows jumped all over the walls.
