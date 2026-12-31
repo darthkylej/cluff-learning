@@ -189,14 +189,16 @@ export function theName(foe) {
 const gift = s => { const t = (s || '').trim(); return t || null; };
 const cutGift = s => { const i = s.lastIndexOf(';'); return i < 0 ? [s.trim(), null] : [s.slice(0, i).trim(), gift(s.slice(i + 1))]; };
 export function parseStory(text) {
-  const chapters = []; let ch = null, last = null;
+  const chapters = []; let ch = null, last = null, at = null, light = false;
   for (const raw of text.split('\n')) {
     const line = raw.trim(); if (!line || line.startsWith('//')) continue;
     let m;
-    if ((m = line.match(/^= (\d+) (.+?) \[(\w+)\]$/))) { ch = { n: +m[1], title: m[2], place: m[3], scenes: [] }; chapters.push(ch); last = null; continue; }
+    if ((m = line.match(/^= (\d+) (.+?) \[(\w+)\]$/))) { if (at || light) throw new Error(`Chapter ${ch.n}: a tag with no scene after it`); ch = { n: +m[1], title: m[2], place: m[3], scenes: [] }; chapters.push(ch); last = null; continue; }
     if (!ch) throw new Error('Text before the first chapter: ' + line);
-    const add = s => { ch.scenes.push(s); last = s; };
-    if ((m = line.match(/^\[(\w+)\]$/))) add({ t: 'place', place: m[1] });
+    const add = s => { if (at) s.at = at; if (light) s.light = true; at = null; light = false; ch.scenes.push(s); last = s; };
+    // [light] and [a place] mark the next scene. They are not scenes, because the kids' saved places count scenes.
+    if (line === '[light]') light = true;
+    else if ((m = line.match(/^\[(\w+)\]$/))) at = m[1];
     else if ((m = line.match(/^> (.+)$/))) add({ t: 'tell', text: m[1] });
     else if ((m = line.match(/^- (.+)$/))) add({ t: 'type', text: m[1] });
     else if ((m = line.match(/^! (.+?) => (.+?) :: (.+)$/))) { const [lose, g] = cutGift(m[3]); add({ t: 'quick', text: m[1], win: m[2], lose, gift: g }); }

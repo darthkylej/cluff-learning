@@ -23,7 +23,7 @@ sable> All aboard! I owe everyone here money!
 +d @ lifted the Homelight | and the hound broke apart against the yellow glow.
 +a @ jumped for the ship's ladder | and swung backward at the teeth behind {m}.
 - @ rolled onto the deck | and counted. Pip, Bram, Theo, Corin, goat.
-- {E} counted again. | Wren was not there.
+- {E} counted again. | Wren had let go of {s} hand and gone back for her father.
 
 = 98 The Smallest Sound in the World [grey]
 - @ climbed back up on the rail, | and Corin grabbed {s} belt.
@@ -35,6 +35,7 @@ corin> You cannot go back in there!
 % @ listened for the music box.
 % {E} walked toward the smallest sound in the world.
 % Light the lamp. Close the door.
+[study]
 - There was the little room, | floating in the middle of nothing, with its candle still lit.
 > The Scribe is under his desk with his arms over his head. Wren sits on the floor in front of him. She has the music box open. She is not saying anything. She is just letting it play.
 - @ stopped in the doorway | and held up {s} hand to keep Corin still.
@@ -55,6 +56,7 @@ scribe> She would never sleep past four. She used to kick. She kicked like a. Sh
 scribe> Elin?
 wren> I go by Wren now. But that one is nice too.
 - @ wiped {s} eyes on {s} sleeve | and dropped an ink knight with the other hand.
+[grey]
 ^ hush: The Hush has fed on that hole for fourteen years. It just felt it close. The whole grey world comes roaring in at once.
 +r @ ran along a road | that was one word wide.
 +r The candle flickered, | and @ cupped {s} hand around it.
@@ -73,7 +75,7 @@ wren> I go by Wren now. But that one is nice too.
 - The Scribe looked around at all their faces, | and he could not meet anyone's eyes.
 bram> Aldous. You look terrible. I have soup.
 
-= 100 One Hundred [ship]
+= 100 One Hundred [sky]
 > Pip has been keeping count. This is the hundredth chapter. He has made a very small cake.
 - @ blew out the candle, | and Biscuit ate the cake before the smoke cleared.
 - The Laughing Gull was sailing across the sky, | because there was no sea left to sail on.
@@ -103,7 +105,7 @@ wren> Hold this. Not like that. Do you know anything about gears?
 = 101 The Call [sky]
 - @ stood at the rail | and looked at how much grey there was, and how few of them.
 bram> We could use some friends.
-- @ thought about that, and opened the book, | and began to write a great many letters.
+- @ gathered up the torn paper that the storm had left on deck, | and began to write a great many letters.
 - To Old Mosstooth, at the bridge. | To Baron Croak, of the marsh.
 - To Queen Orla and the Iron Warden, | down where the lamps burn red.
 - To Madame Finch, and Zahra, and Gerald the lion. | To the giant with the apron.
@@ -195,12 +197,14 @@ pip> It is taking their names! @, light the lamp! Now, now, NOW!
 ~ @ crossed the hall as the tiles fell away.
 ~ {E} jumped a hole with no bottom.
 ~ {E} ran on the wall for three long steps.
+[throne]
 - The throne room was round and bare, | and in the middle stood a lantern made of plain clear glass.
 - It was empty. | It had always been empty.
 - @ opened the little door | and did not know what to put inside.
 *1 hush: A hand of grey fog comes in under the door. It has all the time in the world.
 +a @ cut off one finger, and then another, | and they grew back.
 +d @ spread {s} coat over Wren | and shouted every name {e} could think of.
+[castle]
 ^ hush: They have to give up the room, one step at a time, and circle back around through the kitchens.
 +r @ ran through the pantry | and out the other side.
 +r Pots and pans faded away | as the grey rolled over them.
@@ -267,6 +271,7 @@ hush> give it to me. i am so quiet. nothing hurts in here. nothing ever has to h
 - @ tore the gold pages out of the Evercopy, | folded them small, and put them in the empty lantern.
 - Nothing happened. | It was the longest nothing of {s} whole life.
 - Then one corner of the paper began to shine, | without any fire at all.
+[light]
 > It is not bright, at first. It is the kind of light that comes under a bedroom door when people are still up, talking. It fills the lantern. It fills the room. Then it goes out through the windows and does not stop.
 - Color came back to the walls. | The kings in the pictures had faces, and one of them was sneezing.
 - In the yard a frog looked up and said, very clearly, | that this was HIS hat.

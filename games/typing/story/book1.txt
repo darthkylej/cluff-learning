@@ -82,7 +82,7 @@ bram> Biscuit! That map was older than I am!
 - @ grabbed the last scrap | before the goat could swallow it.
 > The scrap shows a tree shaped like an open hand, and a tiny drawing of a heart.
 - @ looked at the goat, | and the goat looked at the silver book.
-! @ hugged the book to {s} chest | and spun away from the goat. => Biscuit gets a mouthful of air. She seems to respect that. She spits out an old coin purse as a peace offering. :: Biscuit eats the blank last page. Pip faints. ; coins 15
+! @ hugged the book to {s} chest | and spun away from the goat. => Biscuit gets a mouthful of air. She seems to respect that. She spits out an old coin purse as a peace offering. :: Biscuit eats one blank page near the back. Pip faints. ; coins 15
 - Biscuit followed them out the gate | as if it had been her idea.
 ? Which way should they go?
 1 Follow the goat => Biscuit leads them straight to a patch of sweet clover. Under it is an old soldier's lunch box, with a full flask inside. ; potion
@@ -115,6 +115,7 @@ pip> The Heartwood is below. So are other things. I will be brave from inside th
 +r @ ducked under a hanging root | and kept going.
 +r Little inky feet pattered behind them like rain.
 - @ slammed the root door shut | and leaned on it with all {s} weight.
+[heartwood]
 - On this side of the door, | the golden light was even brighter.
 
 = 7 The Heartwood Spark [heartwood]
@@ -140,6 +141,7 @@ scribe> Give me the book, child. You do not know how much it hurts to remember.
 - @ carried the spark in an old jam jar | and it glowed like a tiny sun.
 bram> I know that man. Aldous Fenn. He was the royal scribe, the best there ever was. Gentle fellow. He used to read to the kitchen boys.
 - @ tried to picture the pale man | reading stories in a warm kitchen.
+[fernfire]
 - Smoke drifted between the trees, | and Bram stopped to sniff the air.
 > The road thieves have set fire to the dry ferns to flush them out.
 - @ soaked {s} scarf in the stream | and tied it over {s} nose.
@@ -151,6 +153,7 @@ bram> I know that man. Aldous Fenn. He was the royal scribe, the best there ever
 +r The thieves were coughing too hard to run straight.
 +r @ followed the goat, | because the goat seemed to know the way.
 ! @ found the old beaver dam | and kicked it as hard as {e} could. => The dam bursts. A wall of water puts out the fire and washes the thieves around the bend, along with a purse. :: The dam holds until the third kick, and by then everyone's eyebrows are a bit shorter. ; coins 25
+[wood]
 - Biscuit trotted out of the smoke | with a thief's hat in her mouth.
 *1 thief: One very wet, very hatless thief climbs out of the creek. He is not happy.
 +d @ slipped on the wet stones | but blocked the swing just in time.
@@ -224,6 +227,7 @@ pip> They are still in there. The words are only sleeping. Get that spark to the
 ~ The stairs had crumbled so {e} crossed on a beam.
 ~ One more step and {e} would be there.
 - @ opened the jar | and the spark jumped into the cold lantern.
+[light]
 > For one breath, nothing. Then gold light pours over Millbrook like a sunrise in a hurry.
 - Down in the village the signs came back | one word at a time.
 - The baker leaned out his window | and shouted the word bread.

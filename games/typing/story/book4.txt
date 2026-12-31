@@ -137,6 +137,7 @@ corin> What is this?
 > Corin looks at the sandwich for a long time. "Nobody has ever said that part," he says.
 ! @ knocked the cup away | before Corin could drink from it. => The spilled water hisses on the stone. Corin goes pale. Then he gives @ the ring from his glove. :: Corin takes one sip and turns green. He will live, but he will be cross. ; heart
 - A server in a silver collar | was walking quickly toward the gate.
+[city]
 ^> mask "the server": They chase him out of the arena and into a street full of parade floats.
 +r @ ran under a paper dragon | as long as the street.
 +r The server knocked over a fruit cart, | and @ hopped through the melons.
@@ -188,6 +189,7 @@ silver> Then you are no son of mine. I will simply have you crossed out.
 +r A guard threw its own helmet, | and @ ducked under it.
 - Corin did not talk for a long time, | so @ just sat there with him.
 * mask: The Silver Mask has a great many friends, and he has sent all of them.
+[rooftops]
 - Bram brought soup up to the Academy roof | and put his coat around the boy.
 bram> There is a spare bunk. It was my son's. It has been empty long enough.
 
@@ -241,6 +243,7 @@ wren> It is a mirror. It does not make light. It gives back whatever you show it
 ? What does @ show the mirror?
 1 A brave face => The mirror flickers politely. Then @ laughs, because {s} hair is standing straight up, and the lamp blazes at once. It likes that one better. ; heart
 2 A true face => Tired, scared, a bit proud, and missing a sleeve. The lamp blazes so bright that all the coins in Vellport wink. ; coins 50
+[light]
 - White light swept across the roofs, | and the statues got their faces back.
 - Down in the streets people read their names | out loud on their own front doors.
 * clockguard: The clock guards were never told that the war is over. A dozen of them march out of the stairwell.
@@ -249,5 +252,6 @@ wren> It is a mirror. It does not make light. It gives back whatever you show it
 isolde> The next one is the Tidelight, out beyond the harbor. My sister has a ship. Do not lend her money.
 corin> You will need someone who can actually fence.
 - @ said that there was a spare bunk, | and that the goat snored.
+[ship]
 ! @ caught the rope | as the ship was pulling away. => {E} swings aboard like a pirate. Somebody on deck throws {m} an apple. :: {E} swims the last bit. The harbor tastes just as it smells. ; potion
 - Behind them the Mirrorlight turned slowly, | and Vellport waved goodbye with ten thousand hands.

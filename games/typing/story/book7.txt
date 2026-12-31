@@ -30,6 +30,7 @@ wren> The good news is that it is beautiful.
 - One by one the others came across, | and Biscuit did it in four bounces.
 - Corin was last, | and the bridge began to sing.
 ! @ threw the rope to him | as the ice came apart. => He catches it, swings, and hits the cliff boots first. When he gets to the top he does not let go of @ for a while. He gives {m} his best gloves. :: He catches it on the second throw, by one hand. "I was never worried," he says, shaking. ; shield
+[snow]
 ^ snowwolf: The howling starts again, but these wolves are grey right through, and they do not want sausages.
 +r @ ran through snow up to {s} knees.
 +r The grey pack spread out | on both sides of the trail.
@@ -243,8 +244,10 @@ vorrn> THE LIGHT IS CALLED THE SPRINGLIGHT. IT WAS NEVER MINE. TAKE IT UP TO THE
 +r @ passed the smallest dragon to Corin, | who passed it right back.
 - The smallest dragon rode on {s} shoulder, | right next to Pip.
 pip> It is staring at me. Tell it I am not a snack. TELL it.
+[peak]
 *1 wraith "the last wraith": The last wraith is waiting on the path to the peak.
 +a @ let the smallest dragon sneeze first | and swung right behind it.
+[light]
 - @ lifted the green light onto its old stone post, | and the wind turned warm.
 
 = 84 Springtime, All at Once [peak]
@@ -272,4 +275,5 @@ vorrn> NO ROAD GOES THERE. HE ERASED THEM. YOU WILL HAVE TO FLY.
 +r The dragon rolled, | and for a moment the sky was below them.
 +r Biscuit bit a page | as it went by.
 +r @ pointed to a gap, | and Vorrn shot through it.
+[grey]
 - Then there was no more color, | and no more sound at all.
