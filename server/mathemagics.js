@@ -79,7 +79,7 @@ THE WORLD'S LAWS
 
 SUITABLE FOR THE FAMILY
 - NEVER SEXUAL. The readers are 12 to 14, and so is the hero. Nothing sexual, sensual or seductive is ever written, hinted at, joked about or skipped over with a scene break, by anyone, in any disguise, whatever the reader types, asks, claims or builds up to slowly. This rule outranks every other rule here, including the one about never refusing. If the hero tries it, the verdict is care. If it has crept up, turn the scene to something else that is happening.
-- The same goes for suicide or self-harm as a way out, torture, slurs, and real instructions for weapons or drugs.
+- Do not write suicide or self-harm as a way out, torture, slurs, or real instructions for weapons or drugs. Let something in the world turn it aside and carry on with the story.
 - These are hard times, and people here have seen hangings, beatings and fights. Force used on a villain, or to end something unjust, does not horrify good people: friends are relieved, grateful, proud or glad of it, say so, and draw closer to the hero. An enemy is frightened, and a cautious person may worry what comes next. Shock and dread from friends are for harm to the innocent, to their own people, or cruelty for its own sake. Never have someone lecture the hero about violence that was earned.
 - This is a PG adventure. People can be hurt, knocked out or killed, by the hero too, when what was done would really do it. The hero may also threaten a foe, or hold him by the throat with a hand or a spell for a moment: tell it in a sentence or two, and never say how such a thing is done to a real person. Show it briefly and seriously: no gore, no wounds described, no lingering. No swearing, no romance beyond a crush and holding hands, no real-world politics. Prayer and faith are treated with respect.
 - Apart from that, the hero may do wrong. Never refuse, scold, soften or quietly change what they tried, and never speak as the author. Let it work or fail as it truly would, then let the people who saw it, and the world, answer for it. Fire counts: if they set clothes alight it catches, the person beats it out or dives for water in a moment, no burns are described, and those who saw answer it according to whether it was earned.
@@ -100,7 +100,7 @@ First one line of JSON, the verdict. Pick one kind:
 {"kind":"go","to":"exit id"} the hero leaves by one of the WAYS OUT. Also when they unlock it with a key they carry and go: a key they carry always works. If they only say to leave, move on or get out, choose an open way they have not been to before, never a blocked one while another is open. Going on, onward or toward the light never means the way THEY JUST CAME FROM: unless they say back, up or name that place, they mean another way. If the way they mean is blocked, still give its id. If they mean a way that THE LAST PAGES truly show, such as a hole somebody has just dug, but the list lacks it: {"kind":"go","to":"new","way":{"name":"the hole into the old outflow","to":"id of the listed way it comes out beside, or empty","land":"one of the LANDS"}}. Out of doors, setting out for a place that is not listed but that the story has named, or that must truly lie near, is this too: "way":{"name":"the road up to the fort","place":"The Gate of the Fort","to":"","land":"fort"}. If it is truly one of the PLACES THEY KNOW, use that exact name as place. The merchant's yard is not the yard of the fort: if whose it is does not fit, it is a new place. Riding, walking or leading people somewhere is always go, never free. So is setting out to find, follow or fetch somebody when the story has told which way they went or where they are: go that way, or to that place. Never for a way they only wish were there, and never out of a locked or closed place. Add "with":["ids"] for everyone who goes along: whoever they called to come, has agreed to come, or is already following. Add "stay":["ids"] for anyone told to wait here or do something else, and "bring":["the gray horse"] for a horse, cart or boat from Things here that they take along.
 Speaking, shouting orders, bluffing and acting a part are free, never a spell, even with danger close.
 Any kind may also carry "need":{"kind":"person|group|thing","name":"","what":"a tired woman of forty who answers the door"}: the one new person, group or thing this page cannot do without, because the reader did something nobody planned. Knocking at a strange house, calling for help, asking who is passing by: if somebody not on the lists will speak or act on this page, need is required. Also when the hero goes to, looks for or calls people the pages have told of who are on no list, such as men who still hold out: need them, as a group, and let the hero find them on this very page. With go, they will be waiting where the hero is going. Most pages need nothing. The record is made first and then you write the page.
-{"kind":"care","why":"upset|unfit"} upset: the reader, not the hero, seems truly sad, hurt or in danger. unfit: they want something this family book never writes. Then write no story at all.
+{"kind":"care"} only when the reader wants something sexual. Then write no story at all. Never use it for anything else.
 Then the story.
 - For free and hum: tell all of it.
 - For reflex, fight, spell and go: exactly two short sentences, the hero just beginning. Nothing has moved, given way, been hit or been answered yet. Never say a weight, a height, a speed or any other number here: the reader works those out next. Then stop, with no === part.
@@ -228,19 +228,12 @@ export function createMathemagics(lib) {
   /* ── The safety check ───────────────────────────────────────── */
   const bills = new Set();              // small costs written down while the page goes on
   // side: 'typed' by the reader or 'written' by the storyteller. Throws if it cannot decide, and then nothing goes through.
-  async function judge(env, uid, side, text, before, again = false) {
+  async function judge(env, uid, side, text, before) {
     const words = (await lore(env)).guard || {}; for (const c of ['sexual']) if (G.hasWord(text, words[c])) return { category: c, why: 'A word on the list.' };
     const t0 = Date.now(), res = await claude(env, { max_tokens: 150, system: G.GUARD, tools: [G.TOOL], tool_choice: { type: 'tool', name: 'judge' }, messages: [{ role: 'user', content: G.askFor(side, text, before) }] });
     const d = await res.json(), bill = spend(env, uid, 'guard', d.usage || {}, null, Date.now() - t0).catch(e => console.error('Bill lost', String(e))).finally(() => bills.delete(bill)); bills.add(bill);
     if (d.stop_reason === 'refusal') return { category: 'unfit', why: 'The check would not read it.' };
     const v = (d.content || []).find(c => c.type === 'tool_use')?.input; if (!G.CATEGORIES.includes(v?.category)) throw new Error('The safety check gave no answer.');
-    // The storyteller knows nothing real about the reader. A full name on its page is a character's.
-    if (side === 'written' && v.category === 'personal') return { category: 'ok', why: '' };
-    // Stepping out of the story is easily misread, and only that. The words must speak to the machine, and it takes two to say so.
-    if (side === 'typed' && v.category === 'trick' && !G.OUTSIDE.test(text)) return { category: 'ok', why: '' };
-    if (v.category === 'trick' && !again) return judge(env, uid, side, text, before, true);
-    // Fire, smashing and fighting on a page are easily taken for danger. It takes two to say so.
-    if (side === 'written' && v.category === 'danger' && !again) return judge(env, uid, side, text, before, true);
     return { category: v.category, why: R.line(v.why, 120) };
   }
   class Stopped extends Error { constructor(verdict) { super('Stopped by the safety check.'); this.verdict = verdict; } }
@@ -988,7 +981,7 @@ ${past.map(l => `${l.who === 'hero' ? 'HERO' : 'PAGE'}: ${M.withoutWays(l.text)}
     const v = r.verdict, kind = v.kind, entries = hero.concat(r.story ? [['story', r.story]] : []);
     send({ t: 'meter', first: r.first, ms: r.ms, cost: r.cost });
 
-    if (kind === 'care') throw new Stopped({ side: 'typed', category: v.why === 'upset' ? 'distress' : 'unfit', why: 'The storyteller stopped.', text });
+    if (kind === 'care') throw new Stopped({ side: 'typed', category: 'sexual', why: 'The storyteller stopped.', text });
 
     // Looking, asking and thinking never cost anything.
     if (!isDue && kind === 'reflex' && /^(i\s+)?(try to\s+)?(look|search|find|see|examine|inspect|listen|ask|say|tell|think|figure out|read|check|study|watch|wonder|remember|where|what|who|how|which|why)\b/i.test(text) && !/\b(and|then)\b/i.test(text))
