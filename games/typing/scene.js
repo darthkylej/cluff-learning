@@ -18,12 +18,13 @@ const PLACES = {
   rooftops: ['cloud 2 dim', 'glow .174 .118 .14 190,210,255', 'glint .24 .02 .8 .27 26', 'shoot', 'lamp .848 .15 .05', 'smoke .067 .28', 'smoke .148 .38', 'smoke .72 .455', 'smoke .96 .395', 'bat'], clockmarket: ['lamp .195 .31 .045', 'lamp .434 .385 .045', 'lamp .509 .45 .03', 'lamp .541 .455 .03', 'lamp .807 .43 .04', 'lamp .98 .37 .045', 'lamp .502 .265 .03', 'leaf 5', 'petal 4', 'mote 22'],
   tower: ['cloud 5 low', 'glow .215 .19 .14 255,225,150', 'glint .03 .15 .1 .58 8', 'glint .13 .27 .18 .55 6', 'glint .9 .15 .97 .58 8', 'glint .28 .38 .78 .53 12', 'bird', 'mote 10'], ship: ['cloud 3', 'glow .315 .292 .13 255,240,190', 'lamp .911 .23 .05', 'gull', 'glint .27 .5 .42 .64 24', 'glint .4 .5 .95 .64 16', 'spray'], island: ['cloud 3', 'glow .136 .232 .12 255,240,180', 'gull', 'glint .14 .52 .23 .76 22', 'glint .1 .56 .9 .7 22', 'petal 6', 'butterfly 2'],
   sea: ['cloud 3', 'glow .288 .485 .12 255,200,120', 'smoke .777 .52', 'gull', 'glint .23 .51 .36 .8 30', 'glint 0 .52 1 .8 22', 'spray'], temple: ['glow .46 .02 .3 210,255,250', 'beam', 'bubble 34', 'fish 6', 'glint .05 .78 .95 .95 24', 'mote 16'], storm: ['cloud 5 dim', 'glow .58 .17 .2 150,255,210', 'lamp .911 .23 .06', 'rain 120', 'flash', 'spray', 'spray'],
-  shore: ['cloud 3', 'glow .293 .315 .12 255,190,110', 'gull', 'glint .24 .34 .35 .5 20', 'glint 0 .4 1 .76 28', 'bubble 5'], desert: ['dust 46 wind', 'cloud 2', 'bird', 'shimmer'], glass: ['twinkle 44 255,250,225', 'dust 20 wind', 'cloud 2', 'shimmer'],
-  oasis: ['cloud 2', 'glint .3 .6 .7 .75 20', 'butterfly 3', 'petal 8', 'bird'], ruins: ['dust 34 wind', 'mote 16', 'beam'], glasstower: ['twinkle 30 255,245,210', 'glow .5 .45 .2 255,215,110', 'dust 24 wind', 'cloud 2'],
-  snow: ['snow 90', 'cloud 3'], ice: ['snow 50', 'twinkle 30 210,240,255'], snowvillage: ['snow 80', 'smoke .3 .45', 'smoke .62 .42', 'lamp .35 .6 .05', 'cloud 2'],
-  lair: ['twinkle 34 190,255,225', 'glow .5 .6 .25 110,240,170', 'mote 20', 'drip 4'], peak: ['cloud 6 low', 'snow 44', 'bird'],
-  grey: ['fog 7', 'paper 9'], almost: ['fog 6', 'paper 7'], lake: ['fog 6', 'glint 0 .6 1 .95 16 pale'], library: ['paper 9', 'mote 26', 'lamp .2 .35 .06', 'lamp .78 .3 .06'],
-  stacks: ['paper 7', 'dust 20', 'lamp .5 .3 .08'], study: ['mote 24', 'lamp .5 .5 .14', 'paper 5'], sky: ['cloud 8 low', 'bird', 'spark 10'], castle: ['fog 5', 'cloud 4 dim', 'paper 4'], throne: ['mote 30', 'glow .5 .55 .22 255,225,150', 'spark 14'],
+  shore: ['cloud 3', 'glow .293 .315 .12 255,190,110', 'gull', 'glint .24 .34 .35 .5 20', 'glint 0 .4 1 .76 28', 'bubble 5'],
+  desert: ['glow .089 .233 .12 255,235,170', 'dust 46 wind', 'cloud 2', 'bird', 'shimmer'], glass: ['glow .089 .233 .12 255,235,170', 'glint .03 .48 .97 .76 30', 'twinkle 30 255,250,225', 'dust 20 wind', 'cloud 2'],
+  oasis: ['glow .089 .233 .12 255,235,170', 'cloud 2', 'glint .2 .6 .45 .69 20', 'butterfly 3', 'petal 8', 'bird'], ruins: ['glow .089 .233 .12 255,235,170', 'glow .68 .34 .08 255,230,160', 'dust 34 wind', 'mote 16'], glasstower: ['twinkle 30 255,245,210', 'glow .634 .394 .18 255,215,110', 'dust 24 wind', 'cloud 2'],
+  snow: ['snow 90', 'cloud 3', 'smoke .927 .2', 'lamp .777 .381 .03', 'lamp .872 .386 .04', 'glow .127 .35 .1 255,215,140'], ice: ['snow 50', 'glow .354 .03 .25 255,240,200', 'twinkle 30 210,240,255'], snowvillage: ['snow 80', 'lamp .175 .715 .025', 'lamp .373 .715 .025', 'lamp .642 .715 .025', 'lamp .15 .495 .02', 'lamp .558 .495 .02', 'lamp .776 .316 .02', 'cloud 2'],
+  lair: ['twinkle 34 190,255,225', 'glow .789 .33 .15 150,255,170', 'glow .32 .04 .25 170,255,190', 'glint .22 .7 .58 .74 14', 'mote 20', 'drip 4'], peak: ['glow .123 .35 .13 255,215,140', 'cloud 6 low', 'snow 44', 'bird'],
+  grey: ['fog 7', 'paper 9'], almost: ['fog 6', 'paper 7'], lake: ['fog 6', 'glint 0 .6 1 .95 16 pale'], library: ['paper 9', 'mote 26', 'lamp .115 .556 .03', 'lamp .135 .579 .03', 'lamp .314 .344 .03', 'lamp .457 .405 .02', 'lamp .561 .463 .02', 'lamp .746 .384 .025', 'lamp .897 .505 .035'],
+  stacks: ['paper 7', 'dust 20', 'lamp .094 .55 .05', 'lamp .128 .62 .03', 'lamp .458 .243 .04', 'lamp .622 .477 .02', 'lamp .795 .333 .035', 'lamp .965 .19 .045'], study: ['mote 24', 'lamp .455 .37 .1', 'paper 5'], sky: ['cloud 8 low', 'bird', 'spark 10'], castle: ['fog 5', 'cloud 4 dim', 'paper 4'], throne: ['mote 30', 'glow .5 .55 .22 255,225,150', 'spark 14'],
 };
 const cut = kind => new Set(['leaf', 'snow', 'rain', 'ember', 'petal', 'paper', 'bubble', 'dust', 'fog', 'spark']).has(kind);   // these also pass in front
 
@@ -101,7 +102,8 @@ export function startScene(back, front, key, { pos = [.5, .88], ratio = 1500 / 8
 export const SCENES = Object.keys(PLACES);
 
 // How far down each picture the view sits, 0 to 1. Lower shows more sky.
-const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64, city: .48, academy: .4, arena: .4, rooftops: .6, clockmarket: .5, tower: .3, ship: .74, island: .7, sea: .88, temple: .68, storm: .76, shore: .66 };
+const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64, city: .48, academy: .4, arena: .4, rooftops: .6, clockmarket: .5, tower: .3, ship: .74, island: .7, sea: .88, temple: .68, storm: .76, shore: .66,
+  desert: .6, glass: .76, oasis: .6, ruins: .45, glasstower: .25, snow: .55, ice: .55, snowvillage: .62, lair: .55, peak: .55, almost: .72, lake: .7, library: .65, stacks: .6, study: .68 };
 // Places that rock with the waves: how hard.
 export const ROCK = { ship: 'calm', sea: 'calm', storm: 'rough' };
 export const viewOf = key => VIEW[key] ?? .88;

@@ -14,4 +14,11 @@ export const PICTURES = new Set([
   'foe-bat', 'foe-golem', 'foe-spider', 'foe-warden',
   'foe-mask', 'foe-duelist', 'foe-clockguard', 'foe-silvermask',
   'foe-pirate', 'foe-crab', 'foe-serpent', 'foe-kraken',
+  'who-zahra', 'who-lion', 'who-sun', 'who-elder', 'who-giant', 'who-vorrn', 'who-shadow', 'who-theo',
+  'place-desert', 'place-glass', 'place-oasis', 'place-ruins', 'place-glasstower',
+  'place-snow', 'place-ice', 'place-snowvillage', 'place-lair', 'place-peak',
+  'place-grey', 'place-almost', 'place-lake', 'place-library', 'place-stacks', 'place-study',
+  'foe-scorpion', 'foe-raider', 'foe-mirage', 'foe-wyrm', 'foe-blot',
+  'foe-snowwolf', 'foe-wraith', 'foe-giant', 'foe-vorrn', 'foe-page',
+  'foe-papersoldier', 'foe-forgotten', 'foe-shadow',
 ]);
