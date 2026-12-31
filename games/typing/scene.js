@@ -24,7 +24,7 @@ const PLACES = {
   snow: ['snow 90', 'cloud 3', 'smoke .927 .2', 'lamp .777 .381 .03', 'lamp .872 .386 .04', 'glow .127 .35 .1 255,215,140'], ice: ['snow 50', 'glow .354 .03 .25 255,240,200', 'twinkle 30 210,240,255'], snowvillage: ['snow 80', 'lamp .175 .715 .025', 'lamp .373 .715 .025', 'lamp .642 .715 .025', 'lamp .15 .495 .02', 'lamp .558 .495 .02', 'lamp .776 .316 .02', 'cloud 2'],
   lair: ['twinkle 34 190,255,225', 'glow .789 .33 .15 150,255,170', 'glow .32 .04 .25 170,255,190', 'glint .22 .7 .58 .74 14', 'mote 20', 'drip 4'], peak: ['glow .123 .35 .13 255,215,140', 'cloud 6 low', 'snow 44', 'bird'],
   grey: ['fog 7', 'paper 9'], almost: ['fog 6', 'paper 7'], lake: ['fog 6', 'glint 0 .6 1 .95 16 pale'], library: ['paper 9', 'mote 26', 'lamp .115 .556 .03', 'lamp .135 .579 .03', 'lamp .314 .344 .03', 'lamp .457 .405 .02', 'lamp .561 .463 .02', 'lamp .746 .384 .025', 'lamp .897 .505 .035'],
-  stacks: ['paper 7', 'dust 20', 'lamp .094 .55 .05', 'lamp .128 .62 .03', 'lamp .458 .243 .04', 'lamp .622 .477 .02', 'lamp .795 .333 .035', 'lamp .965 .19 .045'], study: ['mote 24', 'lamp .455 .37 .1', 'paper 5'], sky: ['cloud 8 low', 'bird', 'spark 10'], castle: ['fog 5', 'cloud 4 dim', 'paper 4'], throne: ['mote 30', 'glow .5 .55 .22 255,225,150', 'spark 14'],
+  stacks: ['paper 7', 'dust 20', 'lamp .094 .55 .05', 'lamp .128 .62 .03', 'lamp .458 .243 .04', 'lamp .622 .477 .02', 'lamp .795 .333 .035', 'lamp .965 .19 .045'], study: ['mote 24', 'lamp .455 .37 .1', 'paper 5'], sky: ['glow .25 .39 .12 255,215,140', 'lamp .906 .239 .045', 'cloud 5 low', 'bird', 'spark 10'], castle: ['fog 5', 'cloud 4 dim', 'paper 4'], throne: ['mote 30', 'glow .499 .766 .12 255,235,180', 'glow .499 .03 .2 255,240,200', 'spark 14'],
 };
 const cut = kind => new Set(['leaf', 'snow', 'rain', 'ember', 'petal', 'paper', 'bubble', 'dust', 'fog', 'spark']).has(kind);   // these also pass in front
 
@@ -103,7 +103,8 @@ export const SCENES = Object.keys(PLACES);
 
 // How far down each picture the view sits, 0 to 1. Lower shows more sky.
 const VIEW = { river: .72, marsh: .72, foothills: .68, mine: .66, forge: .7, road: .64, city: .48, academy: .4, arena: .4, rooftops: .6, clockmarket: .5, tower: .3, ship: .74, island: .7, sea: .88, temple: .68, storm: .76, shore: .66,
-  desert: .6, glass: .76, oasis: .6, ruins: .45, glasstower: .25, snow: .55, ice: .55, snowvillage: .62, lair: .55, peak: .55, almost: .72, lake: .7, library: .65, stacks: .6, study: .68 };
+  desert: .6, glass: .76, oasis: .6, ruins: .45, glasstower: .25, snow: .55, ice: .55, snowvillage: .62, lair: .55, peak: .55, almost: .72, lake: .7, library: .65, stacks: .6, study: .68,
+  sky: .7, castle: .75, throne: .8 };
 // Places that rock with the waves: how hard.
 export const ROCK = { ship: 'calm', sea: 'calm', storm: 'rough' };
 export const viewOf = key => VIEW[key] ?? .88;
