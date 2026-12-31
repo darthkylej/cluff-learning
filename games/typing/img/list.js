@@ -1,7 +1,11 @@
 // Pictures that exist in this folder. A key with no picture yet uses the built-in drawing.
-// Backgrounds: place-<key>.webp   Foes: foe-<key>.webp   People: who-<key>.webp   Heroes: hero-1..4.webp
+// Backgrounds: place-<key>.webp   Foes: foe-<key>.webp   People: who-<key>.webp   Heroes: hero-1..4.webp, and hero-<n>-<pose>.webp, all one size with the feet at the bottom and the hips in the middle
 export const PICTURES = new Set([
   'hero-1', 'hero-2', 'hero-3', 'hero-4',
+  'hero-1-windup', 'hero-1-strike', 'hero-1-block', 'hero-1-run-a', 'hero-1-run-b', 'hero-1-hurt', 'hero-1-cheer',
+  'hero-2-windup', 'hero-2-strike', 'hero-2-block', 'hero-2-run-a', 'hero-2-run-b', 'hero-2-hurt', 'hero-2-cheer',
+  'hero-3-windup', 'hero-3-strike', 'hero-3-block', 'hero-3-run-a', 'hero-3-run-b', 'hero-3-hurt', 'hero-3-cheer',
+  'hero-4-windup', 'hero-4-strike', 'hero-4-block', 'hero-4-run-a', 'hero-4-run-b', 'hero-4-hurt', 'hero-4-cheer',
   'who-pip', 'who-bram', 'who-wren', 'who-corin', 'who-scribe', 'who-biscuit', 'who-mosstooth',
   'who-orla', 'who-isolde', 'who-silver', 'who-croak', 'who-bandit', 'who-warden', 'who-sable', 'who-turtle',
   'place-millbrook', 'place-wood', 'place-heartwood', 'place-bridge',
